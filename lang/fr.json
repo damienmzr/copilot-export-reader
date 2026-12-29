@@ -733,6 +733,7 @@
   "Owners, {n} in all": "Propriétaires, {n} au total",
   "Third-party publishers, {n} in all": "Éditeurs tiers, {n} au total",
   "{n} rows in the export, an agent with two entries counts once. In-house: created by your users or published by your organization.": "{n} lignes dans l'export, un agent qui a deux entrées compte une fois. En interne : créés par vos utilisateurs ou publiés par votre organisation.",
+  "Created by": "Créé par",
   "Priorities": "Priorités",
   "Capacity and limits to watch, from (%)": "Capacité et plafonds à surveiller, à partir de (%)",
   "concerned": "concernés",

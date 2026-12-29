@@ -1,6 +1,8 @@
 # Copilot Export Reader
 
-**Drop your Microsoft 365 Copilot CSV exports on a page. Get a dashboard with your name on it.**
+**Drop your Microsoft 365 Copilot CSV exports on a page. Get a dashboard with your logo on it.**
+
+Created by&nbsp; <a href="https://ouithink.fr"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ouithink-dark.png"><img src="docs/ouithink-light.png" alt="OuiThink" height="16"></picture></a>
 
 One HTML file, offline, no installation, no account. Your files never leave your computer.
 
@@ -13,11 +15,16 @@ Microsoft spreads Copilot usage, agents and credits over several admin centers. 
 | Tab | What you see |
 |---|---|
 | Overview | Everything on one screen |
+| Priorities | What deserves a decision: capacity, spending limits, agents with one user or no owner, idle licenses |
 | Adoption | Apps, regularity, licenses without usage, candidates for a license |
 | Agents | The whole registry by publisher, tool and status, then the agents really used |
 | Credits | Agents, automations and AI tools, capacity, environments, billed features |
 | People | One line per person, with filters |
 | Cowork | Tasks, estimated cost, spending limits, models |
+
+**Priorities** only shows counts and shares read in your exports, each with its list. The alert on capacity and spending limits is yours to set: 80% by default.
+
+![Priorities tab: allocated capacity, weight of the first names, agents used by one person](docs/priorities.png)
 
 **Click a person, an agent or an app** to open its sheet: instructions, owner, users, credits. Each sheet has its own export. **Present** shows one number at a time, full screen.
 
@@ -60,7 +67,7 @@ Your file only needs what you change from [`config.json`](config.json):
   "logo": "logo.png",
   "colors": { "header": "#0a2540" },
   "licenses": 300,
-  "tabs": ["overview", "agents", "credits"],
+  "tabs": ["overview", "priorities", "agents", "credits"],
   "icons": { "Word": "icons/word.svg", "HR Questions": "icons/hr.png" }
 }
 ```
@@ -91,7 +98,7 @@ The page comes with its own neutral icons. `icons` replaces them, by name of app
 The page cannot look for a new version by itself: it has no network access. On GitHub, **Watch > Custom > Releases** tells you when there is one.
 
 1. Download the new page and open it.
-2. **Customize > Load my settings**, then choose your old page or your `config.json`. Title, logo, colors, thresholds and tabs come back.
+2. **Customize > Load my settings**, then choose your old page or your `config.json`. Title, logo, colors, thresholds and tabs come back. A tab added since then is not ticked: choose it in **Tabs**.
 3. **Save my page**.
 
 With a clone, `git pull` and build again with the same configuration file.
@@ -121,6 +128,6 @@ If a file is not recognized, [send its header row](https://github.com/damienmzr/
 
 ## License
 
-[MIT](LICENSE). The Outfit font is under the [SIL Open Font License](src/fonts/OFL.txt).
+[MIT](LICENSE) for the code. The Outfit font is under the [SIL Open Font License](src/fonts/OFL.txt). The OuiThink name and logo are not covered by the MIT license.
 
 Independent project by [Damien Mazier](https://ouithink.fr), not affiliated with Microsoft. Microsoft, Microsoft 365, Copilot, Power BI and Excel are trademarks of the Microsoft group of companies.

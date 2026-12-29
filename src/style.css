@@ -66,6 +66,8 @@ main { outline: 0; display: grid; gap: 18px; grid-template-columns: minmax(0, 1f
 .view-welcome { padding-top: 24px }
 .pair { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .footer { color: var(--soft); font-size: 14px; padding-block: 0 32px; display: grid; gap: 4px }
+#author { display: flex; align-items: center; gap: 8px }
+#author a { display: inline-flex; padding: 3px 0 }
 
 /* ---------- big numbers */
 .figure { font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -.02em; color: inherit; font-variant-numeric: tabular-nums }

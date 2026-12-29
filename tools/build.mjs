@@ -53,7 +53,7 @@ const data = {
   examplesDate: '2026-12-29',
   examples: Object.fromEntries(folder('examples/csv/').map(language => [language, folder(`examples/csv/${language}/`).map(name => ({ name, content: fs.readFileSync(new URL(`examples/csv/${language}/${name}`, root), 'utf8') }))]))
 };
-const html = read('src/page.html').replace('/*STYLE*/', () => fonts + read('src/style.css')).replace('/*CONFIG*/', () => json(config)).replace('/*DATA*/', () => json(data)).replace('/*SCRIPT*/', () => code);
+const html = read('src/page.html').replace('/*SIGNATURE*/', () => `data:image/png;base64,${fs.readFileSync(new URL('src/signature.png', root)).toString('base64')}`).replace('/*STYLE*/', () => fonts + read('src/style.css')).replace('/*CONFIG*/', () => json(config)).replace('/*DATA*/', () => json(data)).replace('/*SCRIPT*/', () => code);
 fs.mkdirSync(new URL('dist/', root), { recursive: true });
 fs.writeFileSync(output, html);
 console.log(`${output instanceof URL ? 'dist/copilot-export-reader.html' : output}: ${Math.round(html.length / 1024)} KB`);
