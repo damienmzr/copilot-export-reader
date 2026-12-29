@@ -1,11 +1,14 @@
 // What every view shares: the state, and a few interface elements.
 import { t, tx, num, longDate, shortDate, setDictionaries } from './i18n.js';
-import { latestByType, pseudonymizer } from './reader.js';
+import { latestByType, pseudonymizer, isActive, sum } from './reader.js';
 
 const readJson = id => JSON.parse(document.getElementById(id).textContent);
 export const { schemas, examples, examplesDate, version, dictionaries } = readJson('data');
 export const config = readJson('config');
 setDictionaries(dictionaries);
+// Tabs of version 1.0 that moved: a page or a config.json saved back then keeps working.
+const MOVED = { licenses: 'adoption', indicators: 'overview' };
+config.tabs = [...new Set(config.tabs.map(id => MOVED[id] || id))];
 
 const noFilter = { search: '', license: '', profile: '', usage: '' };
 export const state = {
@@ -14,6 +17,7 @@ export const state = {
   sample: false,                // true while the fictional data is shown
   licenses: config.licenses,
   hideNames: config.hideNames,
+  replay: true,                 // true when the entrance of numbers and charts is animated
   sort: {},                     // sort order of each table
   filters: { ...noFilter }
 };
@@ -36,26 +40,31 @@ export function h(tag, props, ...children) {
   return e;
 }
 
-export function tooltip(e, content) {
+// The content is a text, or [name, value], or a function that returns one of them.
+export function tooltip(e, content, { manual = false } = {}) {
   const tip = document.getElementById('tip');
   const show = x => {
-    tip.textContent = content; tip.hidden = false;
+    const c = typeof content === 'function' ? content() : content; if (c == null) return hide();
+    if (Array.isArray(c)) tip.replaceChildren(h('b', {}, c[1]), c[0]); else tip.textContent = c;
+    layer().append(tip); tip.hidden = false;
     const r = e.getBoundingClientRect(), b = tip.getBoundingClientRect(), px = x.clientX ?? r.left + r.width / 2, py = x.clientY ?? r.top;
     tip.style.left = Math.max(8, Math.min(innerWidth - b.width - 8, px + 14)) + 'px';
     tip.style.top = Math.max(8, py - b.height - 12) + 'px';
   };
   const hide = () => { tip.hidden = true; };
-  e.addEventListener('pointermove', show); e.addEventListener('pointerleave', hide);
-  e.addEventListener('focus', show); e.addEventListener('blur', hide);
+  if (!manual) { e.addEventListener('pointermove', show); e.addEventListener('pointerleave', hide); e.addEventListener('focus', show); e.addEventListener('blur', hide); }
+  return [show, hide];
 }
+// An open dialog covers everything else: what floats goes inside it.
+const layer = () => [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
 
 // ---------- words
 export const credits = n => num(n, Math.abs(n) < 100 ? 2 : 0);
 export const people = n => n === 1 ? t('1 person') : t('{n} people', { n });
 export const rowCount = n => n === 1 ? t('1 row') : t('{n} rows', { n });
-export const periodText = f => f.schema.family === 'inventory' ? t('no period') : !f.period.end ? t('unknown period')
+export const periodText = f => f.schema.family === 'inventory' ? (f.period.end ? t('on {date}', { date: longDate(f.period.end) }) : t('no period')) : !f.period.end ? t('unknown period')
   : t(f.period.certain ? tx('{start} to {end}') : tx('{start} to {end}, to confirm'), { start: (f.period.start?.slice(0, 4) === f.period.end.slice(0, 4) ? shortDate : longDate)(f.period.start), end: longDate(f.period.end) });
-export const sourceText = f => `${t(f.schema.title)}, ${periodText(f)}.`;
+export const sourceText = f => `${t(f.schema.title)}, ${periodText(f)}`;
 
 const personLabel = () => t('Person');
 let alias = pseudonymizer(personLabel);
@@ -76,21 +85,28 @@ export function missingExport(type) {
 // Draws the card when the export is there, says where to find it otherwise.
 export const cardFor = (type, title, draw) => { const f = fileOf(type); return f ? draw(f) : card(title, null, missingExport(type)); };
 
-export const tile = ({ title, value, note, color = 'var(--usage)', link, missing }) => h('div', { class: 'card tile', style: `--c:${color}` },
-  h('p', { class: 'label' }, title),
-  missing ? h('p', { class: 'missing' }, t('Export not added')) : h('p', { class: 'value' }, value),
-  h('p', { class: 'note' }, missing ? t(schemas.find(s => s.id === missing).title) : note),
-  !missing && link && h('button', { type: 'button', class: 'see', onclick: link }, t('See the list')));
+// Where the numbers come from, in one discreet line.
+export const sources = (...files) => h('p', { class: 'source' }, files.filter(Boolean).map(f => h('span', {}, sourceText(f))));
+
+// A few buttons, one of them chosen.
+export function choices(list, chosen, action, label) {
+  const box = h('div', { class: 'choices', role: 'group', 'aria-label': label }, list.map(([id, name]) => h('button', { type: 'button', 'data-id': id, 'aria-pressed': String(id === chosen), onclick: () => { for (const b of box.children) b.setAttribute('aria-pressed', String(b.dataset.id === id)); action(id); } }, name)));
+  return box;
+}
+
+// ---------- the same questions, asked by several views
+export const activeRows = f => f.rows.filter(r => isActive(r, f.period));
+export const total = (f, field) => sum(f.rows, field);
 
 // A click on a header sorts. In a column: get reads the value, show formats it, num marks a number, main sorts first.
-export function table(id, rows, columns, { limit = 25, open } = {}) {
+export function table(id, rows, columns, { limit = 25, open, can = () => true } = {}) {
   const main = columns.findIndex(c => c.main), sort = state.sort[id] ||= { i: main >= 0 ? main : Math.max(0, columns.findIndex(c => c.num)), way: -1, all: false };
   const column = columns[sort.i] || columns[0];
   const sorted = [...rows].sort((a, b) => {
     const x = column.get(a), y = column.get(b); if (x == null || y == null) return (x == null) - (y == null);
     return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sort.way;
   });
-  const box = h('div', {}), again = () => box.replaceWith(table(id, rows, columns, { limit, open }));
+  const box = h('div', {}), again = () => box.replaceWith(table(id, rows, columns, { limit, open, can }));
   const sortBy = i => { sort.way = sort.i === i ? -sort.way : columns[i].num ? -1 : 1; sort.i = i; again(); };
   const head = (c, i) => h('th', { class: c.num && 'n', 'aria-sort': sort.i === i ? (sort.way < 0 ? 'descending' : 'ascending') : null },
     h('button', { type: 'button', onclick: () => sortBy(i) }, c.title, sort.i === i ? (sort.way < 0 ? ' ↓' : ' ↑') : ''));
@@ -100,7 +116,7 @@ export function table(id, rows, columns, { limit = 25, open } = {}) {
   };
   box.append(h('div', { class: sort.all ? 'scroll tall' : 'scroll', tabindex: 0 }, h('table', {},
     h('thead', {}, h('tr', {}, columns.map(head))),
-    h('tbody', {}, sorted.slice(0, sort.all ? Infinity : limit).map(r => h('tr', { class: open && 'clickable', onclick: open && (() => open(r)) }, columns.map(c => cell(c, r))))))));
+    h('tbody', {}, sorted.slice(0, sort.all ? Infinity : limit).map(r => h('tr', open && can(r) ? { class: 'clickable', tabindex: 0, onclick: () => open(r), onkeydown: e => { if (e.code === 'Enter' && e.target === e.currentTarget) open(r); } } : {}, columns.map(c => cell(c, r))))))));
   if (sorted.length > limit && !sort.all) box.append(button(t('Show all {n} rows', { n: sorted.length }), () => { sort.all = true; again(); }, 'link'));
   return box;
 }

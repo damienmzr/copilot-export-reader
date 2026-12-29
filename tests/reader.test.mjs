@@ -33,7 +33,6 @@ for (const [language, files] of Object.entries(FILES)) {
 test('English and French consoles give the same numbers', () => {
   const values = files => R.indicators(files, { licenses: 240 }).map(i => [i.id, i.value]);
   assert.deepEqual(values(FILES.en), values(FILES.fr));
-  assert.deepEqual(R.compareReports(FILES.en).map(t => t.measures.map(m => m.value)), R.compareReports(FILES.fr).map(t => t.measures.map(m => m.value)));
   const policies = files => type(files, 'costs-policies').rows.map(r => [r.credits, r.cost, r.limit, r.usedShare]);
   assert.deepEqual(policies(FILES.en), policies(FILES.fr));
 });
@@ -42,7 +41,7 @@ test('reference numbers of the sample', () => {
   const f = type(FILES.en, 'copilot-users'), active = f.rows.filter(r => R.isActive(r, f.period));
   assert.equal(active.length, 205); assert.equal(f.rows.length, 250); assert.equal(R.sum(f.rows, 'prompts'), 20553);
   assert.deepEqual(R.profileCounts(f).map(p => p.value), [45, 57, 77, 71]);
-  assert.deepEqual(R.indicators(FILES.en, { licenses: 240 }).map(i => i.value).map(v => +v.toFixed(2)), [85, 12, 45, 139, 18, 58482.83, 77297.3, 57]);
+  assert.deepEqual(R.indicators(FILES.en, { licenses: 240 }).map(i => i.value).map(v => +v.toFixed(2)), [85, 12, 45, 139, 41, 18, 58482.83, 77297.3, 57]);
   assert.equal(R.peopleTable(FILES.en).rows.length, 622);
 });
 
@@ -58,6 +57,37 @@ test('dates: every form seen so far', () => {
   for (const [written, kind, expected] of cases) assert.equal(R.parseDate(written, kind).date, expected, written);
   assert.ok(R.parseDate('soon').unreadable);
   assert.equal(R.parseDate('05/03/2026', 'date', 'fr').date, '2026-03-05'); assert.equal(R.parseDate('05/03/2026', 'date', 'en').date, '2026-05-03'); assert.ok(R.parseDate('05/03/2026').doubtful);
+});
+
+test('agents: usage and credits are linked by name, people by the credit export', () => {
+  const list = R.agentsTable(FILES.en), find = name => list.filter(a => a.name === name), [hr] = find('HR Questions');
+  assert.equal(list.length, 32 + 5 + 9);                                                                      // 32 agents used, 5 automations billed, 9 only in the registry
+  assert.equal(find('HR Questions').length, 1); assert.deepEqual([hr.users, hr.responses, hr.credits, hr.matchedByName], [182, 2412, 9244, true]);
+  assert.ok(list.filter(a => a.kind === 'automation').every(a => a.users === null && a.credits > 0));
+  assert.ok(Math.abs(R.sum(list, 'credits') - R.sum(type(FILES.en, 'pp-agents').rows, 'credits')) < 1e-6);
+  assert.equal(new Set(list.flatMap(a => a.people.map(p => p.user))).size, 194);
+  assert.ok(Math.abs(list.reduce((s, a) => s + R.sum(a.people, 'credits') + a.unidentified, 0) - R.sum(type(FILES.en, 'pp-users').rows, 'credits')) < 1e-6);
+  assert.ok(list.every(a => R.sum(a.people, 'credits') <= (a.credits || 0)));                             // the sample stays believable
+  const p = R.peopleTable(FILES.en).rows.find(x => x.agentCredits.length > 1); assert.ok(p.agentCredits.every(c => list.some(a => a.name === c.name && a.people.some(q => q.user === p.user))));
+});
+
+test('agents: two agents with the same name are never merged, unidentified use is kept apart, the pairs report is read', () => {
+  const make = (id, rows) => ({ schema: { id }, period: { end: TODAY }, rows }), used = (agentId, agent) => ({ agentId, agent, activeLicensed: 1, responses: 2 }), cost = (agentId, agent, credits) => ({ agentId, agent, credits, product: 'Copilot Studio', feature: 'Agent action' });
+  const twins = R.agentsTable([make('agents-agents', [used('T_1', 'Help'), used('T_2', 'Help')]), make('pp-agents', [cost('9', 'Help', 5)])]);
+  assert.equal(twins.length, 3); assert.ok(twins.every(a => !a.matchedByName)); assert.deepEqual(twins.map(a => a.origin), ['unknown', 'unknown', 'studio']);   // one of the two runs on Copilot Studio, nobody knows which
+  // One agent in two environments: one line, both credits. Two of the same name in one environment: apart, but known as Copilot Studio.
+  const at = (environment, ...x) => ({ ...cost(...x), environment, environmentId: environment }), copied = R.agentsTable([make('agents-agents', [{ ...used('T_1', 'Help'), creator: 'Agent created by user' }]), make('pp-agents', [at('Test', '8', 'Help', 5), at('Production', '9', 'Help', 7)]), make('pp-users', [{ agentId: '9', agent: 'Help', user: 'x@example.test', userId: '1', credits: 7 }])]);
+  assert.equal(copied.length, 1); assert.deepEqual([copied[0].origin, copied[0].harness, copied[0].credits, copied[0].environments.length, copied[0].people.length], ['studio', 'standard', 12, 2, 1]);
+  const both = R.agentsTable([make('agents-agents', [{ ...used('T_1', 'Help'), creator: 'Agent created by user' }]), make('pp-agents', [at('Test', '8', 'Help', 5), at('Test', '9', 'Help', 7)])]);
+  assert.equal(both.length, 3); assert.deepEqual([both[0].origin, both[0].harness, both[0].credits], ['studio', 'standard', null]);
+  // Renamed in the period: the rows of each name go to the agent of that name.
+  const renamed = R.agentsTable([make('agents-agents', [used('T_1', 'Help V1'), used('T_2', 'Help V2')]), make('pp-agents', [at('Test', '7', 'Help V1', 1), at('Production', '9', 'Help V1', 5), at('Production', '9', 'Help V2', 7)]), make('pp-users', [{ agentId: '9', agent: 'Help V2', user: 'x@example.test', userId: '1', credits: 7 }])]);
+  assert.deepEqual(renamed.map(a => [a.name, a.origin, a.credits, a.people.length]), [['Help V1', 'studio', 6, 0], ['Help V2', 'studio', 7, 1]]);
+  assert.equal(R.agentsTable([make('agents-agents', [used('T_1', 'Help')]), make('pp-agents', [cost('8', 'Help', 5), cost('9', 'Help', 5)])]).length, 3);
+  const [a] = R.agentsTable([make('agents-agents', [used('T_1', 'Help')]), make('pp-agents', [cost('9', 'Help', 5)]), make('agents-pairs', [{ agentId: 'T_1', user: 'x@example.test', responses: 7 }]),
+    make('pp-users', [{ agentId: '9', user: 'X@example.test', userId: '1', credits: 2, measured: 3 }, { agentId: '9', user: 'nobody', userId: '00000000-0000', credits: 4 }])]);
+  assert.deepEqual(a.people, [{ user: 'X@example.test', credits: 2, measured: 3, responses: 7 }]); assert.equal(a.unidentified, 4);
+  assert.deepEqual(R.agentsTable([]), []);
 });
 
 const registry = (dates, name = 'active_users_2026-12-29_120544.csv') => R.readExport(schemas, name, `User Principal Name,Total Agents Used,Total Sessions,Last Activity Date\n${dates.map(d => `a@example.test,1,1,${d}`).join('\n')}\n`, TODAY);
@@ -103,7 +133,7 @@ test('credit categories', () => {
 });
 
 test('indicators invent nothing when a file is missing', () => {
-  assert.equal(R.indicators([]).length, 8); assert.ok(R.indicators([]).every(i => !('value' in i)));
+  assert.equal(R.indicators([]).length, 9); assert.ok(R.indicators([]).every(i => !('value' in i)));
 });
 
 test('two windows of the same report: only the most recent is used', () => {
@@ -122,4 +152,72 @@ test('clean tables: pseudonyms, a source on every row, no address', () => {
 test('output CSV: neutralized formula, quotes, same content when read again', () => {
   const csv = R.writeCsv([{ a: '=1+1', b: 'x,"y"', c: -2.5 }]);
   assert.deepEqual(R.parseCsv(csv).rows[0], ["'=1+1", 'x,"y"', '-2.5']);
+});
+
+test('origin of an agent without the registry: the same in both languages, never guessed', () => {
+  for (const files of [FILES.en, FILES.fr]) {
+    const count = R.groupBy(R.agentsTable(files.filter(f => f.schema.id !== 'registry-agents')), 'origin', []).reduce((o, g) => ({ ...o, [g.group]: g.rows }), {});
+    assert.deepEqual(count, { studio: 5, builder: 18, microsoft: 3, org: 6, automation: 5 });
+  }
+  const from = (creator, more) => R.originOf({ id: 'usage:T_1', kind: 'agent', creator, category: null, sources: [], ...more });
+  assert.equal(from('Agent created by your organization'), 'org'); assert.equal(from('Agent created by user', { category: R.CATEGORIES[0] }), 'studio');
+  assert.equal(from('Agent created by user', { id: 'usage:SP_1' }), 'unknown'); assert.equal(from(null), 'unknown'); assert.equal(from('Agent créé par Microsoft Corporation'), 'microsoft');
+});
+
+test('agent registry: names the tool, brings the owner and the instructions, changes no number', () => {
+  for (const files of [FILES.en, FILES.fr]) {
+    const list = R.agentsTable(files), before = R.agentsTable(files.filter(f => f.schema.id !== 'registry-agents')), numbers = l => l.map(a => [a.name, a.users, a.responses, a.credits, a.harness]);
+    assert.deepEqual(numbers(list.filter(R.isUsed)), numbers(before)); assert.ok(before.every(R.isUsed));
+    assert.equal(new Set(list.map(a => a.id)).size, list.length);
+    assert.equal(list.filter(a => !R.isUsed(a)).length, 9);                                                // the second entry of the first agent is not added
+    assert.ok(list.filter(a => !R.isUsed(a)).every(a => (R.instructionsOf(a.registry) || a.origin === 'partner') && a.responses === null));
+    assert.deepEqual(R.groupBy(list, 'origin', []).reduce((o, g) => ({ ...o, [g.group]: g.rows }), {}), { studio: 5, builder: 19, sharepoint: 1, foundry: 1, microsoft: 3, org: 6, partner: 6, automation: 5 });
+    const used = list.filter(a => a.kind === 'agent'), [first] = used; assert.ok(used.every(a => a.registry));
+    assert.deepEqual([first.registry.publisherType, R.platformOf(first.registry)], ['LOB', 'studio']); assert.ok(R.instructionsOf(first.registry) && first.registry.owner);   // two entries, one agent
+    assert.equal(used.filter(a => a.matchedById).length, 4); assert.ok(!list.find(a => a.name === 'Researcher').registry.owner);
+    assert.deepEqual(R.actionsOf(used[1].registry), ['ServiceNow']); assert.deepEqual(R.actionsOf(first.registry), []);
+    assert.equal(type(files, 'registry-agents').period.end, TODAY);
+  }
+  assert.equal(R.instructionsOf({ instructions: "$[file('a.txt')]" }), null); assert.equal(R.instructionsOf({ instructions: '$[a] then more' }), '$[a] then more');
+});
+
+test('agent registry in numbers: every split adds up to the same agents', () => {
+  for (const files of [FILES.en, FILES.fr]) {
+    const facts = R.registryFacts(R.agentsTable(files), TODAY), sizes = split => Object.fromEntries(split.map(([id, list]) => [id, list.length])), add = split => split.reduce((s, [, list]) => s + list.length, 0);
+    assert.equal(facts.all.length, 41); assert.equal(type(files, 'registry-agents').rows.length, 42);                  // one agent has two entries
+    assert.deepEqual(sizes(facts.publishers), { users: 25, org: 7, third: 6, microsoft: 3 }); assert.equal(facts.inHouse.length, 32);
+    for (const split of [facts.publishers, facts.origins, facts.statuses]) assert.equal(add(split), 41);
+    assert.equal(add(facts.tools), 32); assert.equal(add(facts.owners) + facts.noOwner.length, 32);
+    assert.deepEqual([facts.thirdParties.length, facts.thirdParties[0][0], facts.thirdParties[0][1].length], [5, 'Planiscope SAS', 2]);
+    assert.equal(facts.months.length, 12); assert.equal(facts.months.at(-1)[0], '2026-12');
+  }
+  const one = more => ({ registry: { publisherType: 'Shared', createdOn: '2026-12-10', modifiedOn: '2026-05-01', ...more } }), few = R.registryFacts([one({ publisher: 'A' }), one({}), one({ publisherType: 'ThirdParty', publisher: 'B' }), one({ publisherType: '' }), { registry: null }], TODAY);
+  assert.deepEqual([few.all.length, few.inHouse.length, few.noOwner.length, few.old.length, few.recent.length, few.publishers.length], [4, 2, 1, 2, 2, 3]);   // a third party without owner is not “no owner”
+  assert.equal(R.registryFacts([], null).all.length, 0);
+});
+
+test('agent registry: IDs win over names, the most recent file is used, older exports are read', () => {
+  const make = (id, rows, end = TODAY) => ({ schema: { id }, period: { end }, rows }), used = (agentId, agent) => ({ agentId, agent, activeLicensed: 1, responses: 2 }), cost = (agentId, agent, credits) => ({ agentId, agent, credits, product: 'Copilot Studio', feature: 'Agent action' }), entry = (titleId, botId, platform, more) => ({ titleId, botId, platform, publisherType: 'Shared', ...more });
+  const table = (...registry) => R.agentsTable([make('agents-agents', [used('T_1', 'Help')]), make('pp-agents', [cost('9', 'Help', 5)]), ...registry]);
+  assert.equal(table().length, 1);
+  assert.equal(table(make('registry-agents', [entry('T_1', null, 'Agent Builder in Microsoft 365 Copilot')])).length, 2);   // same name, another tool
+  assert.equal(table(make('registry-agents', [entry('T_1', '8', 'Copilot Studio')])).length, 2);                         // same name, another agent
+  const renamed = R.agentsTable([make('agents-agents', [used('T_1', 'New name')]), make('pp-agents', [cost('AB', 'Old name', 5)]), make('registry-agents', [entry('t_1', 'ab', 'Copilot Studio')])]);
+  assert.equal(renamed.length, 1); assert.ok(renamed[0].matchedById); assert.equal(renamed[0].credits, 5);
+  const [a] = table(make('registry-agents', [entry('T_1', '9', 'Copilot Studio', { status: 'Draft' })], '2026-10-01'), make('registry-agents', [entry('T_1', '9', 'Copilot Studio', { status: 'Available' })])); assert.equal(a.registry.status, 'Available');
+  assert.equal(R.agentsTable([make('registry-agents', [entry('T_5', 'b5', 'Copilot Studio'), entry('T_6', 'B5', 'Copilot Studio'), entry('T_7', null, 'SharePoint')])]).length, 2);
+  const shared = entry('T_5', 'b5', 'Copilot Studio', { instructions: 'Purpose', status: 'Draft' }), published = entry('T_6', 'B5', '', { publisherType: 'LOB', instructions: "$[file('a.txt')]", status: 'Available' });
+  for (const rows of [[shared, published], [published, shared]]) { const [one, ...rest] = R.agentsTable([make('registry-agents', rows)]); assert.deepEqual([rest.length, one.id, one.origin, one.registry.instructions, one.registry.status], [0, 'registry:T_6', 'studio', 'Purpose', 'Available']); }   // the order in the file does not matter
+  const f = type(FILES.en, 'registry-agents'), alone = R.cleanTables([f], { alias: R.pseudonymizer() }).agents_registry; assert.ok(alone.length === f.rows.length && !JSON.stringify(alone).includes('Purpose'));
+  assert.ok(!says(f, /not found|Unknown columns/));
+});
+
+test('harness of a Copilot Studio agent: read from the billed feature, never guessed', () => {
+  for (const files of [FILES.en, FILES.fr]) assert.deepEqual(R.agentsTable(files).map(a => a.harness).filter(Boolean).sort(), ['copilot', 'standard', 'standard', 'standard', 'standard']);
+  const from = (feature, origin = 'studio') => R.harnessOf({ origin, details: feature ? [{ feature }] : [] });
+  assert.equal(from('Process Agent'), 'copilot'); assert.equal(from('Generative answer'), 'standard'); assert.equal(from('App'), null); assert.equal(from(null), null); assert.equal(from('Generative answer', 'org'), null);
+});
+
+test('CSV for Excel: separator and decimal of the language, formulas neutralized', () => {
+  assert.equal(R.writeCsv([{ a: 1.5, b: 'x;y', c: '=1+1' }], { separator: ';', decimal: ',' }), '\uFEFFa;b;c\r\n1,5;"x;y";\'=1+1\r\n');
 });

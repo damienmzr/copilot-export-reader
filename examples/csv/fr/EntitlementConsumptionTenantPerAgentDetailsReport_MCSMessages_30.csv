@@ -1,16 +1,16 @@
 ﻿Agent Name,Agent Id,Product,AI Feature/Billable Feature,Billed credit,Non-billed credit,Channel,Knowledge Sources,Tool Used,LLM Model,Scenario Name,Environment Id,Environment Name
-Questions RH,099c3186-a1a8-4a6a-4172-28a8a343c41c,Copilot Studio,Generative answer,1184,7021,M365 Copilot,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
-Questions RH,099c3186-a1a8-4a6a-4172-28a8a343c41c,Copilot Studio,Graph grounding,5920,31200,M365 Copilot,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
-Questions RH,099c3186-a1a8-4a6a-4172-28a8a343c41c,Copilot Studio,Generative answer,2140,0,Teams,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
-Aide informatique,67ddb56d-8007-6f68-5361-e55a032569e0,Copilot Studio,Agent action,6335,8600,M365 Copilot,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
+Questions RH,099c3186-a1a8-4a6a-4172-28a8a343c41c,Copilot Studio,Generative answer,1184,7021,M365 Copilot,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
+Questions RH,099c3186-a1a8-4a6a-4172-28a8a343c41c,Copilot Studio,Graph grounding,5920,31200,M365 Copilot,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
+Questions RH,099c3186-a1a8-4a6a-4172-28a8a343c41c,Copilot Studio,Generative answer,2140,0,Teams,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
+Aide informatique,67ddb56d-8007-6f68-5361-e55a032569e0,Copilot Studio,Agent action,6335,8600,M365 Copilot,,ServiceNow,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 Aide informatique,67ddb56d-8007-6f68-5361-e55a032569e0,Copilot Studio,Classic answer,412,960,M365 Copilot,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
-Notes de frais,c2d854ad-387c-955f-8695-c6201a80a857,Copilot Studio,Agent action,2850,400,M365 Copilot,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
+Notes de frais,c2d854ad-387c-955f-8695-c6201a80a857,Copilot Studio,Agent action,2850,400,M365 Copilot,,Excel Online (Business),,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 Relecture de contrats,e00728d3-c918-7bbc-b7c7-3928b17176db,Copilot Studio,Text and generative AI tools (premium),4280,0,,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
-Accueil des nouveaux,6a819c7a-04ca-296f-463b-5eeedb753dd0,Copilot Studio,Generative answer,640,1240,M365 Copilot,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
-Réponses aux appels d’offres,45324bfe-5a45-2179-ba86-a4a5b7fdea96,Copilot Studio,Generative answer,1310,220,Teams,,,,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Développement métier
+Accueil des nouveaux,6a819c7a-04ca-296f-463b-5eeedb753dd0,Copilot Studio,Generative answer,640,1240,M365 Copilot,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,Production RH
+Réponses aux appels d’offres,45324bfe-5a45-2179-ba86-a4a5b7fdea96,Copilot Studio,Process Agent,1310,220,M365 Copilot,,,,CopilotStudio_ProcessAgent,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Développement métier
 Tri des factures entrantes,221a2226-ac6c-f91c-876e-735bca1816d3,Power Automate,Text and generative AI tools (premium),16420,0,,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 Classement des e-mails,0eef3e40-c12e-0509-0b96-25f86a1d6d97,Power Automate,Text and generative AI tools (standard),7912.5,0,,,,,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Environnement par défaut
 Relance des dossiers,d3a465c5-a09d-844d-65b9-e291c0efb430,Copilot Studio,Agent flow actions,3040.13,0,,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 Contrôle des pièces,1cf81fce-c4e0-851f-83a2-4265ab26a633,Copilot Studio,Workflows,5105,0,workflow-agents,,,,CopilotStudio_Workflows,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Développement métier
-Aide informatique,67ddb56d-8007-6f68-5361-e55a032569e0,Copilot Studio,Agent action,0,1310,pva-studio,,,,,e77989ed-2175-8e78-331b-20e477fc5582,Développement
+Aide informatique,67ddb56d-8007-6f68-5361-e55a032569e0,Copilot Studio,Agent action,0,1310,pva-studio,,ServiceNow,,,e77989ed-2175-8e78-331b-20e477fc5582,Développement
 Résumé des tickets,1448daf1-91d5-461b-ba65-4a01b26b1ffb,Power Automate,Text and generative AI tools (basic),934.2,0,,,,,,e77989ed-2175-8e78-331b-20e477fc5582,Développement

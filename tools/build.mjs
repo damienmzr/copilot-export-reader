@@ -33,11 +33,14 @@ if (/<\/script/i.test(code)) throw new Error('</script in the code');
 // 2. The configuration. What your file leaves out comes from config.json. A logo given by its path is embedded.
 const defaults = JSON.parse(read('config.json')), chosen = JSON.parse(fs.readFileSync(configFile, 'utf8'));
 const config = { ...defaults, ...chosen, colors: { ...defaults.colors, ...chosen.colors } };
-if (config.logo && !config.logo.startsWith('data:')) {
-  const type = { '.png': 'png', '.jpg': 'jpeg', '.jpeg': 'jpeg', '.webp': 'webp', '.svg': 'svg+xml' }[path.extname(config.logo).toLowerCase()];
-  if (!type) throw new Error('Logo: png, jpg, webp or svg.');
-  config.logo = `data:image/${type};base64,${fs.readFileSync(config.logo).toString('base64')}`;
-}
+const embed = (what, file) => {
+  if (!file || file.startsWith('data:')) return file;
+  const type = { '.png': 'png', '.jpg': 'jpeg', '.jpeg': 'jpeg', '.webp': 'webp', '.svg': 'svg+xml' }[path.extname(file).toLowerCase()];
+  if (!type) throw new Error(`${what}: png, jpg, webp or svg.`);
+  return `data:image/${type};base64,${fs.readFileSync(file).toString('base64')}`;
+};
+config.logo = embed('Logo', config.logo);
+for (const list of ['icons', 'agentIcons']) config[list] = Object.fromEntries(Object.entries(config[list] || {}).map(([name, file]) => [name, embed(`Icon ${name}`, file)]));
 
 // 3. The page.
 const folder = name => fs.readdirSync(new URL(name, root)).sort();

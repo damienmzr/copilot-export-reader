@@ -96,6 +96,7 @@ const NO_PERIOD = { start: null, end: null, certain: false, source: msg(tx('unkn
 
 function findPeriod(schema, rows, fileName, modifiedOn) {
   const p = schema.period, period = (start, end, certain, source) => ({ start, end, certain, source }); let m;
+  if (p.origin === 'snapshot') { const on = fileName.match(new RegExp(p.pattern))?.[1] || modifiedOn; return on ? period(on, on, on !== modifiedOn, msg(tx('date of the export'))) : { ...NO_PERIOD }; }
   if (p.origin === 'column') {
     const end = rows.map(r => r[p.end]).filter(Boolean).sort().at(-1), days = Math.max(0, ...rows.map(r => r[p.column] || 0));
     if (end && days) return period(addDays(end, 1 - days), end, true, msg(tx('read in the file')));
@@ -221,73 +222,50 @@ const wholePercent = (a, b) => b ? Math.round(a / b * 100) : null;
 
 export function indicators(files, { licenses = null, regularDays = 8, sharedAgentUsers = 2 } = {}) {
   const latest = latestByType(files), list = [];
-  const add = (id, title, type, compute, advice) => {
+  const add = (id, title, type, compute) => {
     const source = latest[type] || null;
-    list.push({ id, title, type, advice, source, ...(source?.rows.length ? compute(source, source.rows) : { missing: source ? tx('This file is empty.') : null }) });
+    list.push({ id, title, type, source, ...(source?.rows.length ? compute(source, source.rows) : { missing: source ? tx('This file is empty.') : null }) });
   };
   const active = f => f.rows.filter(r => isActive(r, f.period));
   add('active', tx('Active Copilot users'), 'copilot-users', (f, rows) => {
     const n = active(f).length;
     return licenses ? { value: wholePercent(n, licenses), unit: '%', detail: msg(tx('{n} active for {licenses} assigned licenses'), { n, licenses }) }
       : { value: n, unit: tx('people'), detail: msg(tx('out of {rows} in the table, former licenses included. Enter your assigned licenses to get a rate.'), { rows: rows.length }) };
-  }, tx('Compare with the previous month, never with the Copilot Dashboard.'));
+  });
   add('regularity', tx('Regularity'), 'copilot-users', f => {
     const a = active(f);
     return { value: median(a.map(r => r.activeDays || 0)), unit: tx('active days'), detail: msg(tx('median of the {n} active people'), { n: a.length }) };
-  }, tx('A low median calls for use cases, not for more licenses.'));
+  });
   add('unused', tx('Licenses without usage'), 'copilot-users', (f, rows) => ({
     value: rows.length - active(f).length, unit: tx('people'),
     detail: licenses ? msg(tx('without activity in the period, former licenses included. The table counts {rows} people for {licenses} assigned licenses.'), { rows: rows.length, licenses }) : msg(tx('without activity in the period, former licenses included'))
-  }), tx('Check that the license is still assigned before you take it back.'));
+  }));
   add('candidates', tx('Candidates for a license'), 'chat-users', (f, rows) => ({
     value: rows.filter(r => (r.activeDays || 0) >= regularDays).length, unit: tx('people'),
     detail: msg(tx('without a license, with at least {days} active days. You can change this threshold.'), { days: regularDays })
-  }), tx('Compare this number with the licenses without usage.'));
-  add('shared', tx('Agents that are really shared'), 'agents-agents', (f, rows) => ({
+  }));
+  add('registry', tx('Agents in the registry'), 'registry-agents', f => {
+    const { all, inHouse, publishers } = registryFacts(agentsTable(files), f.period.end), of = id => publishers.find(p => p[0] === id)?.[1].length || 0;
+    return { value: all.length, unit: tx('agents'), detail: msg(tx('{inHouse} created in-house, {microsoft} from Microsoft, {third} from third parties'), { inHouse: inHouse.length, microsoft: of('microsoft'), third: of('third') }) };
+  });
+  add('shared', tx('Agents used by several people'), 'agents-agents', (f, rows) => ({
     value: rows.filter(a => (a.activeLicensed || 0) + (a.activeUnlicensed || 0) >= sharedAgentUsers).length, unit: tx('agents'),
     detail: msg(tx('with at least {n} people, out of {total} active agents'), { n: sharedAgentUsers, total: rows.length })
-  }), tx('An agent with a single user is a personal tool.'));
+  }));
   add('studio-credits', tx('Credits of agents and automations'), 'pp-agents', (f, rows) => {
     const g = groupBy(rows, creditCategory, ['credits']);
     return { value: sum(rows, 'credits'), unit: tx('billed credits'), parts: CATEGORIES.map(c => ({ name: c, value: g.find(x => x.group === c)?.credits || 0 })), detail: msg('Copilot Studio, Power Automate') };
-  }, tx('An automation consumes without anyone clicking: look at it first.'));
+  });
   add('service-credits', tx('Credits of Microsoft 365 services'), 'costs-services', (f, rows) => ({
     value: sum(rows, 'credits'), unit: tx('credits'),
     detail: msg(tx('estimated cost {cost} {currency}. Cowork and app hosting included.'), { cost: sum(rows, 'cost'), currency: rows.find(r => r.currency)?.currency || '' })
-  }), tx('Your Microsoft invoices are authoritative, not this estimate.'));
+  }));
   add('concentration', tx('Concentration'), 'pp-agents', (f, rows) => {
     const g = groupBy(rows, r => r.agentId || r.agent, ['credits']).sort((a, b) => b.credits - a.credits), total = sum(rows, 'credits');
     if (!total) return { value: 0, unit: tx('billed credits'), detail: msg(tx('nothing to split in this period')) };
     return { value: wholePercent(sum(g.slice(0, 3), 'credits'), total), unit: '%', detail: msg(tx('of billed credits come from the top 3, out of {n}'), { n: g.filter(x => x.credits > 0).length }) };
-  }, tx('Check these three first. The monthly limit of an agent does not stop the flows it calls.'));
+  });
   return list;
-}
-
-// The same notion counted by several reports: what explains the gap sits next to the number.
-const PEOPLE = tx('Active people'), EXCHANGES = tx('Exchanges'), WORK = tx('Sessions and tasks'), AGENTS = tx('Active agents'), CREDITS = tx('Credits');
-export function compareReports(files) {
-  const topics = [];
-  const put = (topic, file, value, what) => {
-    let x = topics.find(y => y.topic === topic); if (!x) topics.push(x = { topic, measures: [] });
-    x.measures.push({ file, value, what });
-  };
-  const RULES = {
-    'copilot-users'(f, r, n) { put(PEOPLE, f, n, tx('with a Copilot license, all apps')); put(EXCHANGES, f, sum(r, 'prompts'), tx('prompts sent by people with a license')); },
-    'chat-users'(f, r, n) { put(PEOPLE, f, n, tx('without a license, in Copilot Chat')); put(EXCHANGES, f, sum(r, 'prompts'), tx('prompts sent without a license')); },
-    'agents-users'(f, r) { put(PEOPLE, f, r.length, tx('on an agent, in Copilot Chat, Word, Excel or PowerPoint')); put(EXCHANGES, f, sum(r, 'responses'), tx('responses received from agents')); },
-    'registry-users'(f, r) { put(PEOPLE, f, r.length, tx('on an agent, every surface')); put(WORK, f, sum(r, 'sessions'), tx('sessions with agents')); },
-    'cowork-users'(f, r) { put(PEOPLE, f, r.filter(x => x.tasks > 0).length, tx('on Cowork')); put(WORK, f, sum(r, 'tasks'), tx('Cowork tasks, scheduled ones included')); },
-    'agents-agents'(f, r) { put(EXCHANGES, f, sum(r, 'responses'), tx('responses sent by agents')); put(AGENTS, f, r.length, tx('in Copilot Chat, Word, Excel or PowerPoint')); },
-    'pp-agents'(f, r) { put(CREDITS, f, sum(r, 'credits'), tx('billed credits, Copilot Studio and Power Automate')); put(AGENTS, f, new Set(r.filter(x => creditCategory(x) === CATEGORIES[0]).map(x => x.agentId || x.agent)).size, tx('Copilot Studio agents with credits, billed or not')); },
-    'pp-users'(f, r) { put(PEOPLE, f, distinct(r.filter(x => x.user && !/^0{8}-/.test(x.userId || '')), 'user'), tx('identified on a Copilot Studio agent')); put(CREDITS, f, sum(r, 'credits'), tx('billable credits linked to a person')); },
-    'pp-environments'(f, r) { put(CREDITS, f, sum(r, 'prepaid') + sum(r, 'payg'), tx('prepaid and pay-as-you-go, all environments')); },
-    'costs-services'(f, r) { put(CREDITS, f, sum(r, 'credits'), tx('Microsoft 365 services billed by usage')); put(WORK, f, sum(r, 'sessions'), tx('sessions billed by usage')); },
-    'costs-users'(f, r) { put(PEOPLE, f, r.filter(x => x.credits > 0).length, tx('with credits in Cost Management')); put(CREDITS, f, sum(r, 'credits'), tx('Microsoft 365 services, per person')); },
-    'costs-sessions'(f, r) { put(WORK, f, distinct(r, 'session'), tx('distinct sessions, all models')); },
-    'costs-policies'(f, r) { put(CREDITS, f, sum(r, 'credits'), tx('Microsoft 365 services, per spending policy')); }
-  };
-  for (const f of files) if (f.schema) RULES[f.schema.id]?.(f, f.rows, f.rows.filter(r => isActive(r, f.period)).length);
-  return topics;
 }
 
 // ---------- people
@@ -333,8 +311,131 @@ export function peopleTable(files) {
   add('search-users', (o, r) => { o.searches = r.searches; });
   add('cowork-users', (o, r) => { o.tasks = r.tasks; });
   add('costs-users', (o, r) => { o.serviceCredits = r.credits; });
-  add('pp-users', (o, r) => { o.credits = (o.credits || 0) + (r.credits || 0); if (r.agent) o.agentCredits.push({ name: r.agent, credits: r.credits || 0, measured: r.measured || 0 }); });
+  add('pp-users', (o, r) => { o.credits = (o.credits || 0) + (r.credits || 0); if (r.agent) o.agentCredits.push({ id: r.agentId || r.agent, name: r.agent, credits: r.credits || 0, measured: r.measured || 0 }); });
   return { rows: [...people.values()], matched, excluded };
+}
+
+// One line per agent, automation or tool. The Agents report and the Power Platform use different IDs for the same agent:
+// only the name links them, and only when it is unique on both sides. Usage and credits stay in separate fields.
+const NOBODY = /^0{8}-/;
+// Where an agent comes from. The agent registry names the tool. Without it, two facts tell it: the Power Platform export only lists what runs on
+// Copilot Studio credits, and Microsoft describes the agents created by a user as made “using tools like agent builder”. The others stay unspecified.
+export const ORIGINS = { studio: 'Copilot Studio', builder: 'Agent Builder', sharepoint: 'SharePoint', foundry: 'Microsoft Foundry', microsoft: 'Microsoft', partner: tx('Third party'), org: tx('Your organization'), automation: tx('Automation'), unknown: tx('not specified') };
+const PLATFORMS = [[/copilot studio/, 'studio'], [/agent builder/, 'builder'], [/sharepoint/, 'sharepoint'], [/foundry/, 'foundry']], PUBLISHERS = { firstparty: 'microsoft', thirdparty: 'partner' };
+export const platformOf = r => PLATFORMS.find(([name]) => name.test(normalize(r?.platform)))?.[1] || null;
+const namedOrigin = a => platformOf(a.registry) || PUBLISHERS[normalize(a.registry?.publisherType)];
+export const isUsed = a => a.sources.some(s => s !== 'registry-agents');
+// Deduced: the registry is missing, or does not name the tool.
+export const originDeduced = a => a.kind === 'agent' && !namedOrigin(a) && a.origin !== 'unknown';
+export function originOf(a) {
+  const named = namedOrigin(a);
+  if (named && a.kind !== 'automation') return named;
+  const creator = normalize(a.creator || ''), sharePoint = /^usage:SP_/.test(a.id);
+  if (a.kind === 'automation') return 'automation';
+  if (creator.includes('microsoft')) return 'microsoft';
+  if (/third|partner|tiers|partenaire/.test(creator)) return 'partner';
+  if (a.category === CATEGORIES[0] || a.details?.some(r => creditCategory(r) === CATEGORIES[0]) || (!a.category && a.sources.includes('pp-users'))) return 'studio';
+  if (a.namesakes?.length) return a.namesakes.length >= a.sameName ? 'studio' : 'unknown';
+  if (/user|utilisateur/.test(creator)) return sharePoint ? 'unknown' : 'builder';
+  return /org/.test(creator) || normalize(a.registry?.publisherType) === 'lob' ? 'org' : 'unknown';
+}
+
+// The harness of a Copilot Studio agent. Microsoft names “Process Agents” the ones powered by the Microsoft Copilot harness, and describes
+// the features below for the standard one. With anything else, the harness stays unspecified.
+export const HARNESSES = { copilot: tx('Copilot harness'), standard: tx('Standard harness') };
+const STANDARD_FEATURES = ['classic answer', 'generative answer', 'agent action', 'graph grounding', 'tenant graph grounding'];
+export function harnessOf(a) {
+  if (a.origin !== 'studio') return null;
+  const of = rows => { const features = rows.map(r => normalize(r.feature)); return features.includes('process agent') ? 'copilot' : features.some(x => STANDARD_FEATURES.includes(x)) ? 'standard' : null; };
+  const all = [...new Set((a.details?.length || !a.namesakes?.length ? [a.details || []] : a.namesakes).map(of))];
+  return all.length === 1 ? all[0] : null;
+}
+
+// Some agents keep their instructions in a separate file: the export then only has a reference such as $[file('…')].
+export const instructionsOf = r => !r?.instructions || /^\$\[[^\]]*\]$/.test(r.instructions) ? null : r.instructions;
+export function actionsOf(r) { try { return JSON.parse(r.actionList).map(x => x.name).filter(Boolean); } catch { return []; } }
+
+export function agentsTable(files) {
+  const latest = latestByType(files), rowsOf = type => latest[type]?.rows || [], list = [], byName = new Map(), byId = new Map();
+  const add = o => { const x = { id: '', name: null, kind: 'agent', creator: null, licensed: null, unlicensed: null, users: null, responses: null, lastActivity: null, credits: null, nonBilled: null, category: null, details: [], environments: [], namesakes: [], sameName: 0, people: [], unidentified: 0, sources: [], registry: null, matchedByName: false, matchedById: false, ...o }; list.push(x); return x; };
+  // The registry has both IDs. The same Copilot Studio agent can have two entries, shared by its creator and published by the organization.
+  const lower = v => String(v || '').toLowerCase(), titles = new Map(), bots = new Map();
+  for (const r of rowsOf('registry-agents')) { if (r.titleId) titles.set(lower(r.titleId), r); if (r.botId) bots.set(lower(r.botId), [...(bots.get(lower(r.botId)) || []), r]); }
+  const byTitle = new Map(), couldBe = (x, id) => { const r = titles.get(lower(x.id.slice(6))), platform = platformOf(r); return !r || ((!platform || platform === 'studio') && (!r.botId || lower(r.botId) === lower(id))); };
+  for (const r of rowsOf('agents-agents')) {
+    const x = add({ id: `usage:${r.agentId || r.agent}`, name: r.agent, creator: r.creator, licensed: r.activeLicensed, unlicensed: r.activeUnlicensed, users: (r.activeLicensed || 0) + (r.activeUnlicensed || 0), responses: r.responses, lastActivity: r.lastActivity, sources: ['agents-agents'] });
+    const k = normalize(r.agent); byName.set(k, [...(byName.get(k) || []), x]); byId.set(r.agentId, x); byTitle.set(lower(r.agentId), x);
+  }
+  const groups = new Map();
+  for (const r of rowsOf('pp-agents')) { const k = r.agentId || r.agent; if (k) groups.set(k, [...(groups.get(k) || []), r]); }
+  const billed = new Map(), holder = (id, name) => billed.get(`${id}|${normalize(name)}`) || billed.get(id), idsOf = x => new Set([...billed].filter(([, b]) => b === x).map(([k]) => k.split('|')[0]));
+  const isAutomation = rows => groupBy(rows, creditCategory, ['credits', 'nonBilled']).sort((a, b) => b.credits - a.credits || b.nonBilled - a.nonBilled)[0].group === CATEGORIES[1];
+  const attach = (x, rows, how) => {
+    const details = [...x.details, ...rows], category = groupBy(details, creditCategory, ['credits', 'nonBilled']).sort((a, b) => b.credits - a.credits || b.nonBilled - a.nonBilled)[0].group;
+    Object.assign(x, { kind: category === CATEGORIES[1] ? 'automation' : 'agent', credits: sum(details, 'credits'), nonBilled: sum(details, 'nonBilled'), category, details, environments: [...new Set(details.map(r => r.environment).filter(Boolean))], ...how });
+    if (!x.sources.includes('pp-agents')) x.sources.push('pp-agents');
+  };
+  // The registry links by ID. Without it, by name: an agent renamed in the period has rows under both names, and an agent copied from one
+  // environment to another has one ID in each. Two agents of the same name in the same environment, or in the Agents report, stay apart.
+  const named = new Map(), rest = new Map();
+  for (const [id, rows] of groups) {
+    const exact = !isAutomation(rows) && (bots.get(lower(id)) || []).map(r => byTitle.get(lower(r.titleId))).find(Boolean);
+    if (exact) { attach(exact, rows, { matchedById: true }); billed.set(id, exact); continue; }
+    rest.set(id, rows); if (isAutomation(rows)) continue;
+    for (const g of new Set(rows.map(r => normalize(r.agent)))) if ((byName.get(g) || []).some(x => couldBe(x, id))) named.set(g, [...(named.get(g) || []), { id, rows: rows.filter(r => normalize(r.agent) === g) }]);
+  }
+  for (const [name, parts] of named) {
+    const used = byName.get(name), places = parts.map(p => p.rows[0].environmentId || p.rows[0].environment || ''), free = used.length === 1 && !used[0].matchedById && parts.every(p => couldBe(used[0], p.id));
+    if (free && new Set(places).size === parts.length) for (const p of parts) { attach(used[0], p.rows, { matchedByName: true }); billed.set(`${p.id}|${name}`, used[0]); rest.set(p.id, rest.get(p.id).filter(r => !p.rows.includes(r))); }
+    else for (const x of used) if (!x.matchedById) { x.namesakes = parts.filter(p => couldBe(x, p.id)).map(p => p.rows); x.sameName = used.length; }
+  }
+  for (const [id, rows] of rest) { if (rows.length) { const x = add({ id: `credits:${id}`, name: rows[0].agent }); attach(x, rows, {}); billed.set(id, x); } else if (!billed.has(id)) billed.set(id, holder(id, groups.get(id)[0].agent)); }
+  const link = (x, type, r) => {
+    if (!x.sources.includes(type)) x.sources.push(type);
+    if (!r.user || NOBODY.test(r.userId || '')) { x.unidentified += r.credits || 0; return; }
+    let p = x.people.find(q => q.user.toLowerCase() === r.user.toLowerCase()); if (!p) x.people.push(p = { user: r.user, credits: null, measured: null, responses: null });
+    for (const k of ['credits', 'measured', 'responses']) if (r[k] != null) p[k] = (p[k] || 0) + r[k];
+  };
+  for (const r of rowsOf('pp-users')) {
+    const id = r.agentId || r.agent; if (!id) continue;
+    if (!holder(id, r.agent)) billed.set(id, add({ id: `credits:${id}`, name: r.agent }));
+    link(holder(id, r.agent), 'pp-users', r);
+  }
+  for (const r of rowsOf('agents-pairs')) if (byId.has(r.agentId)) link(byId.get(r.agentId), 'agents-pairs', r);
+  // Several entries for one agent: the published one wins, the others fill what it lacks.
+  const entriesOf = bot => [...(bots.get(lower(bot)) || [])].sort((a, b) => (a.publisherType === 'Shared') - (b.publisherType === 'Shared'));
+  const merge = (own, twin) => ({ ...twin, ...Object.fromEntries(Object.entries(own || {}).filter(([k, v]) => v != null && v !== '' && !(k === 'instructions' && !instructionsOf(own)))) });
+  for (const x of list) {
+    const own = titles.get(lower(x.id.replace(/^usage:/, ''))), entries = [own, ...(own?.botId ? entriesOf(own.botId) : []), ...[...idsOf(x)].flatMap(entriesOf)].filter(Boolean); if (!entries.length) continue;
+    x.registry = entries.reduce(merge); x.sources.push('registry-agents');
+  }
+  // The other agents of the registry, that no report counts. Two entries with the same Bot Id are the same agent.
+  const seen = new Set(list.flatMap(x => x.registry ? [lower(x.registry.titleId), x.registry.botId && lower(x.registry.botId)] : [])); for (const id of billed.keys()) seen.add(lower(id.split('|')[0]));
+  for (const r of rowsOf('registry-agents')) {
+    const bot = r.botId && lower(r.botId), title = lower(r.titleId); if ((title && seen.has(title)) || (bot && seen.has(bot))) continue;
+    const [first, ...others] = bot ? entriesOf(bot) : [r];
+    for (const e of [first, ...others]) if (e.titleId) seen.add(lower(e.titleId)); if (bot) seen.add(bot);
+    add({ id: `registry:${first.titleId || first.botId || first.agent}`, name: first.agent, registry: others.reduce(merge, first), sources: ['registry-agents'] });
+  }
+  for (const x of list) { x.origin = originOf(x); x.harness = harnessOf(x); }
+  return list;
+}
+
+// The agent registry in groups of agents. Each agent counts once, even with two entries.
+export const PUBLISHER_NAMES = { users: tx('Your users'), org: tx('Your organization'), microsoft: 'Microsoft', third: tx('Third parties'), other: tx('not specified') };
+const PUBLISHER_IDS = { shared: 'users', lob: 'org', firstparty: 'microsoft', thirdparty: 'third' };
+export const publisherOf = r => PUBLISHER_IDS[normalize(r.publisherType)] || 'other';
+export function registryFacts(agents, end) {
+  const all = agents.filter(a => a.registry), split = (list, of) => { const m = new Map(); for (const a of list) for (const k of [of(a)].flat()) if (k) m.set(k, [...(m.get(k) || []), a]); return [...m].sort((a, b) => b[1].length - a[1].length); };
+  const has = f => all.filter(a => f(a.registry)), inHouse = all.filter(a => ['users', 'org'].includes(publisherOf(a.registry))), own = f => inHouse.filter(a => f(a.registry)), ownerOrCreator = r => r.owner || (publisherOf(r) === 'users' && r.publisher) || null;
+  const last = (end || all.map(a => a.registry.createdOn || '').sort().at(-1) || '1970-01-01').slice(0, 7), months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(+last.slice(0, 4), +last.slice(5) - 12 + i, 1)).toISOString().slice(0, 7));
+  const created = split(inHouse, a => a.registry.createdOn?.slice(0, 7)), day = n => addDays(end || `${last}-28`, -n);
+  return {
+    all, inHouse, publishers: split(all, a => publisherOf(a.registry)), origins: split(all, a => a.origin), statuses: split(all, a => a.registry.status || 'unknown'), tools: split(inHouse, a => platformOf(a.registry) || 'unknown'),
+    owners: split(inHouse, a => ownerOrCreator(a.registry)?.toLowerCase()), thirdParties: split(all.filter(a => publisherOf(a.registry) === 'third'), a => a.registry.publisher), channels: split(all, a => [...new Set((a.registry.channel || '').split(';').map(x => x.trim()))]),
+    noOwner: own(r => !ownerOrCreator(r)), old: own(r => r.modifiedOn && r.modifiedOn < day(180)), opened: own(r => r.sharedUsers > 0 || r.sharedGroups > 0), recent: own(r => r.createdOn && r.createdOn > day(30)), months: months.map(m => [m, created.find(([k]) => k === m)?.[1] || []]),
+    abilities: { text: has(instructionsOf), code: has(r => r.code), images: has(r => r.images), actions: has(r => r.actions), files: has(r => r.readsItems || r.readsOneDrive || r.readsSharePoint), uploads: has(r => r.hasFiles), connector: has(r => r.graphConnector) }
+  };
 }
 
 // Four profiles, from the active days. “No usage” means no activity at all, not only zero counted days.
@@ -371,7 +472,7 @@ export function monthToDate(f, environment) {
 
 // Clean tables: one per topic, ISO dates, decimal point, and a source_id column that prevents mixing. Always in English.
 export function cleanTables(files, { alias = null } = {}) {
-  const T = { sources: [], usage_people: [], usage_apps: [], agents: [], agents_people: [], credits: [] };
+  const T = { sources: [], usage_people: [], usage_apps: [], agents: [], agents_people: [], agents_registry: [], credits: [] };
   const who = r => { const v = r.user || r.name; return v ? (alias ? alias(v) : v) : ''; };
   const fill = a => a.text.replace(/\{(\w+)\}/g, (_, k) => a.vars?.[k]?.text ?? a.vars?.[k] ?? '');
   files.filter(f => f.schema).forEach((f, i) => {
@@ -392,6 +493,8 @@ export function cleanTables(files, { alias = null } = {}) {
       'agents-users': r => agentPerson(r, r.responses, 'responses'),
       'agents-pairs': r => agentPerson(r, r.responses, 'responses'),
       'registry-users': r => agentPerson(r, r.sessions, 'sessions'),
+      // Free texts stay out: descriptions, instructions and file names can contain names that no pseudonym replaces.
+      'registry-agents': r => T.agents_registry.push({ source_id, agent_id: r.titleId || '', bot_id: r.botId || '', agent: r.agent || '', status: r.status || '', platform: r.platform || '', publisher_type: r.publisherType || '', channel: r.channel || '', owner: r.owner ? (alias ? alias(r.owner) : r.owner) : '', created: r.createdOn || '', modified: r.modifiedOn || '', shared_people: r.sharedUsers ?? '', shared_groups: r.sharedGroups ?? '', has_instructions: r.instructions ? 1 : 0, has_actions: r.actions ? 1 : 0 }),
       'pp-agents': r => credit({ environment: r.environment || '', category: creditCategory(r), item: r.agent || '', feature: r.feature || '', channel: r.channel || '', model: r.model || '', credits: r.credits ?? '', non_billed_credits: r.nonBilled ?? '' }),
       'pp-environments': r => { for (const [k, category] of [['prepaid', 'Prepaid'], ['payg', 'Pay-as-you-go']]) if (r[k]) credit({ date: r.date || '', environment: r.environment || '', category, credits: r[k] }); },
       'pp-users': r => credit({ item: r.agent || '', person: who(r), credits: r.credits ?? '', non_billed_credits: r.measured != null ? +(r.measured - (r.credits || 0)).toFixed(4) : '' }),
@@ -406,9 +509,10 @@ export function cleanTables(files, { alias = null } = {}) {
 }
 
 // Output CSV. A cell that starts like a formula is neutralized.
-export function writeCsv(rows) {
+// For Excel in a language with decimal commas: { separator: ';', decimal: ',' }.
+export function writeCsv(rows, { separator = ',', decimal = '.' } = {}) {
   if (!rows.length) return '';
   const columns = Object.keys(rows[0]);
-  const cell = v => { if (typeof v === 'number') return String(v); let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  return '\uFEFF' + [columns.join(','), ...rows.map(r => columns.map(k => cell(r[k])).join(','))].join('\r\n') + '\r\n';
+  const cell = v => { if (typeof v === 'number') return String(v).replace('.', decimal); let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return '\uFEFF' + [columns.join(separator), ...rows.map(r => columns.map(k => cell(r[k])).join(separator))].join('\r\n') + '\r\n';
 }

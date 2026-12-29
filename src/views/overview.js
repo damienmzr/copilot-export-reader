@@ -1,80 +1,65 @@
-// Overview: a few numbers, then the charts that explain them. The other tabs reuse these cards.
-import { t, tx, num, percent, longDate } from '../i18n.js';
-import { sum, groupBy, isActive, profileCounts, appColumns, appName, creditCategory, monthToDate, CATEGORIES } from '../reader.js';
-import { h, config, state, fileOf, credits, people, periodText, sourceText, card, cardFor, tile, group } from '../base.js';
-import { slices, bars, cumulative, columns, legend } from '../charts.js';
+// Overview: everything on one screen, in blocks of color. A block opens its tab.
+import { t, tx, num } from '../i18n.js';
+import { sum, groupBy, creditCategory, monthToDate, median, CATEGORIES, PUBLISHER_NAMES, isUsed } from '../reader.js';
+import { h, config, state, schemas, fileOf, credits, people, periodText, activeRows, total, goTo } from '../base.js';
+import { allAgents, isShared, agentsByUse, agentsByCredits, profileGroups, licenseGroups, personMark, appsOf, appMarks, useWords } from '../links.js';
+import { swarm, mix, inkOn } from '../swarm.js';
+import { bubbles, tiles, dots, calendar } from '../shapes.js';
+import { figure, share, palette } from '../look.js';
+import { fleet, fleetGroups, publisherImage } from './fleet.js';
 
-export const CATEGORY_COLORS = { [CATEGORIES[0]]: 'var(--agents)', [CATEGORIES[1]]: 'var(--credits)', [CATEGORIES[2]]: 'var(--gray)' };
-export const activeRows = f => f.rows.filter(r => isActive(r, f.period));
+// The environment with allocated capacity, else the one that consumes the most.
+export function capacityOf(f) {
+  const allocated = g => Math.max(0, ...f.rows.filter(r => r.environment === g.group).map(r => r.allocated || 0)), first = groupBy(f.rows, 'environment', ['prepaid', 'payg']).sort((a, b) => (allocated(b) > 0) - (allocated(a) > 0) || b.prepaid + b.payg - a.prepaid - a.payg)[0];
+  const days = first ? monthToDate(f, first.group).map(p => ({ date: p.date, value: p.total, limit: p.allocated })) : [];
+  return { environment: first?.group, days, used: days.at(-1)?.value ?? null, limit: days.at(-1)?.limit || null };
+}
+export const categoryShares = f => CATEGORIES.map(c => sum(f.rows.filter(r => creditCategory(r) === c), 'credits') / (total(f, 'credits') || 1) * 100);
+const CATEGORY_WORDS = [tx('agents'), tx('automations'), tx('AI tools')];
+export const categoryWord = i => t(CATEGORY_WORDS[i]);
+export const appsPerPerson = f => { const n = new Map(); for (const a of appsOf(f.schema.id)) for (const r of a.rows) n.set(r, (n.get(r) || 0) + 1); return n.size ? median([...n.values()]) : null; };
+export const reportedAgents = () => allAgents().filter(a => a.users != null);
+// Agents used by several people, and by fewer. Not the same as “shared” in the admin center, which is about who may open the agent.
+export const sharedAgents = () => reportedAgents().filter(isShared).length;
+export const severalPeople = () => config.sharedAgentUsers === 2 ? [t('by several people'), t('by one person')] : [t('by {n} people or more', { n: config.sharedAgentUsers }), t('by fewer people')];
 
-// Each tile reads a single export. config.json sets which ones are shown, and their order.
-export const TILES = {
-  licensed: { title: tx('Active with a Copilot license'), type: 'copilot-users', color: 'var(--usage)', read: f => ({ value: num(activeRows(f).length), note: `${state.licenses ? t('out of {n} assigned licenses', { n: state.licenses }) : t('out of {n} rows, former licenses included', { n: f.rows.length })}, ${periodText(f)}` }) },
-  unlicensed: { title: tx('Active in Copilot Chat, no license'), type: 'chat-users', color: 'var(--usage)', read: f => ({ value: num(activeRows(f).length), note: `${t('{n} prompts', { n: sum(f.rows, 'prompts') })}, ${periodText(f)}` }) },
-  prompts: { title: tx('Prompts per active person'), type: 'copilot-users', color: 'var(--usage)', read: f => ({ value: num(sum(f.rows, 'prompts') / Math.max(1, activeRows(f).length)), note: `${t('{n} prompts with a license', { n: sum(f.rows, 'prompts') })}, ${periodText(f)}` }) },
-  agentUsers: { title: tx('People using agents'), type: 'agents-users', color: 'var(--agents)', read: f => ({ value: num(f.rows.length), note: `${t('{n} responses received', { n: sum(f.rows, 'responses') })}, ${periodText(f)}` }) },
-  studioCredits: { title: tx('Copilot Studio credits billed'), type: 'pp-agents', color: 'var(--credits)', read: f => ({ value: credits(sum(f.rows, 'credits')), note: `${t('agents and automations')}, ${periodText(f)}` }) },
-  serviceCredits: { title: tx('Cowork and service credits'), type: 'costs-services', color: 'var(--credits)', read: f => ({ value: credits(sum(f.rows, 'credits')), note: `${t('Cost Management')}, ${periodText(f)}. ${t('Do not add to Copilot Studio')}` }) }
+const white = '#ffffff', black = '#0b0f0d', sunny = c => c.toLowerCase() === '#ff7452' ? '#ffd24d' : mix(c, white, .5);
+// Each block reads one export (type). config.json sets which ones are shown, and their order.
+export const BLOCKS = {
+  rate: { title: tx('Active licenses'), type: 'copilot-users', tab: 'adoption', color: c => c.usage, read(f, back) {
+    const n = activeRows(f).length, colors = [mix(back, white, .55), mix(back, white, .4), mix(back, white, .72), white], known = state.licenses;
+    return { value: known ? n / known * 100 : n, format: known ? share : num, after: known ? t('{n} out of {total}', { n, total: known }) : t('active people'), shape: dots(profileGroups('copilot-users', colors)) };
+  } },
+  apps: { title: tx('Copilot by app'), type: 'copilot-users', tab: 'adoption', color: () => white, read: f => ({ value: appsPerPerson(f), after: t('apps per person, median'), shape: bubbles(appMarks('copilot-users')) }) },
+  capacity: { title: tx('Capacity used'), type: 'pp-environments', tab: 'credits', color: c => sunny(c.credits), read(f) {
+    const { days, used, limit } = capacityOf(f); return { value: limit ? used / limit * 100 : used, format: limit ? share : credits, after: limit ? t('{n} out of {total}', { n: Math.round(used), total: limit }) : t('credits this month'), shape: calendar(days, { bare: true, color: black, line: black, limitName: t('allocated'), format: credits }) };
+  } },
+  licenses: { title: tx('Candidates for a license'), type: 'chat-users', tab: 'adoption', color: () => black, read() { const tones = palette(true), wanted = licenseGroups(tones.profiles[0], tones.usage).at(-1); return { value: wanted.count, after: t('{n} days or more', { n: config.regularDays }), shape: dots([wanted], { bare: true }) }; } },
+  credits: { title: tx('Copilot Studio credits'), type: 'pp-agents', tab: 'credits', color: c => c.credits, read(f, back) {
+    const tones = [mix(config.colors.agents, white, .72), white, mix(back, white, .62)]; return { value: total(f, 'credits'), format: credits, legend: [1, 0, 2].map(i => [tones[i], categoryWord(i)]), shape: tiles(agentsByCredits(a => tones[CATEGORIES.indexOf(a.category)] || white)) };
+  } },
+  agents: { title: tx('Agents'), type: 'agents-agents', or: 'registry-agents', tab: 'agents', color: c => c.agents, read(f, back) {
+    const light = mix(back, white, .5); const n = sharedAgents(), all = reportedAgents().length, names = severalPeople(), registry = fleet(), used = all > 0 && [[white, `${num(n)} ${names[0]}`], [light, `${num(all - n)} ${names[1]}`]];
+    if (registry) return { value: registry.all.length, after: t('in the registry'), facts: [...registry.publishers.filter(([id]) => id !== 'other').map(([id, list]) => [list.length, t(PUBLISHER_NAMES[id]), publisherImage(id)]), useWords() && [registry.all.filter(isUsed).length, useWords()[0]]], shape: all ? bubbles(agentsByUse(a => isShared(a) ? white : light)) : dots([{ name: t('Agents'), color: white, count: registry.all.length, items: fleetGroups(registry, 'publisher').flatMap(g => g.items) }], { look: 'icon', bare: true, unit: tx('1 icon = {n} agents') }) };
+    return { value: all, after: t('agents used'), legend: used, shape: bubbles(agentsByUse(a => isShared(a) ? white : light)) };
+  } },
+  cowork: { title: tx('Cowork tasks'), type: 'cowork-users', tab: 'cowork', color: () => white, read(f) {
+    const sessions = fileOf('costs-sessions'), days = sessions ? groupBy(sessions.rows, 'date', ['cost']).map(d => ({ date: d.group, value: d.cost })).sort((a, b) => a.date < b.date ? -1 : 1) : [], color = palette().credits;
+    return { value: total(f, 'tasks'), after: people(f.rows.filter(r => r.tasks > 0).length), legend: days.length > 0 && [[color, t('estimated cost per day')]], shape: days.length > 0 ? calendar(days, { color, format: v => num(v, 2) }) : dots([{ name: t('People'), color, count: f.rows.filter(r => r.tasks > 0).length, items: f.rows.filter(r => r.tasks > 0).sort((a, b) => b.tasks - a.tasks).map(r => ({ ...personMark(r), detail: t('{n} tasks', { n: r.tasks }) })) }], { bare: true }) };
+  } }
 };
-const tiles = () => config.tiles.filter(id => TILES[id]).map(id => {
-  const { title, type, color, read } = TILES[id], f = fileOf(type);
-  return tile({ title: t(title), color, ...(f ? read(f) : { missing: type }) });
-});
 
-export function regularity(type, title) {
-  const { regularDays, frequentDays } = config, notes = [null, t('under {n} days', { n: regularDays }), t('{a} to {b} days', { a: regularDays, b: frequentDays - 1 }), t('{n} days or more', { n: frequentDays })];
-  return cardFor(type, title, f => card(title, t('People by number of active days, {period}.', { period: periodText(f) }), slices(profileCounts(f, config).map((p, i) => ({ name: t(p.name), value: p.value, note: notes[i] })))));
-}
-
-export function appUsage(type, title) {
-  return cardFor(type, title, f => {
-    const n = activeRows(f).length, rows = appColumns(f.schema).map(c => ({ name: t(appName(c)), v: f.rows.filter(r => r[c.id] >= f.period.start && r[c.id] <= f.period.end).length })).sort((a, b) => b.v - a.v);
-    return card(title, t('Share of the {n} active people, {period}. One person counts in every app they used.', { n, period: periodText(f) }), bars(rows, [{ id: 'v', name: t('People'), color: 'var(--usage)' }], { max: n, format: people, label: r => percent(r.v, n) }));
-  });
-}
-
-// An agent can take several rows, one per feature and channel. Its category is the one that weighs the most.
-export const billedItems = f => groupBy(f.rows, r => r.agentId || r.agent, ['credits', 'nonBilled']).map(g => {
-  const rows = f.rows.filter(r => (r.agentId || r.agent) === g.group), weights = groupBy(rows, creditCategory, ['credits', 'nonBilled']).sort((a, b) => b.credits - a.credits || b.nonBilled - a.nonBilled);
-  return { ...g, name: rows[0].agent || t('Unnamed'), environment: [...new Set(rows.map(r => r.environment).filter(Boolean))].join(', '), category: weights[0].group };
-}).sort((a, b) => b.credits - a.credits);
-
-export function topConsumers(limit = 7) {
-  const title = t('Agents and automations that consume the most');
-  return cardFor('pp-agents', title, f => {
-    const total = sum(f.rows, 'credits'), rows = billedItems(f).filter(o => o.credits > 0).slice(0, limit).map(o => ({ name: o.name, v: o.credits, color: CATEGORY_COLORS[o.category] }));
-    return card(title, t('Billed credits and share of the total, {period}.', { period: periodText(f) }), legend(CATEGORIES.map(c => ({ name: t(c), color: CATEGORY_COLORS[c] }))),
-      bars(rows, [{ id: 'v', name: t('Credits'), color: 'var(--credits)' }], { format: credits, label: r => [credits(r.v), h('small', {}, ' ', percent(r.v, total))] }));
-  });
-}
-
-export function capacity() {
-  const title = t('Credits consumed and allocated capacity');
-  return cardFor('pp-environments', title, f => {
-    const total = g => g.prepaid + g.payg, allocated = g => Math.max(0, ...f.rows.filter(r => r.environment === g.group).map(r => r.allocated || 0));
-    const first = groupBy(f.rows, 'environment', ['prepaid', 'payg']).sort((a, b) => (allocated(b) > 0) - (allocated(a) > 0) || total(b) - total(a))[0], points = first ? monthToDate(f, first.group) : [];
-    if (!points.length) return card(title, null, h('p', { class: 'note' }, t('No day with consumption in this export.')));
-    return card(title, t('Environment “{name}”, total since {date}.', { name: first.group, date: longDate(points[0].date) }), cumulative(points, t('Consumed'), t('Allocated')));
-  });
-}
-
-export function topAgents(limit = 7) {
-  const title = t('Most used agents');
-  return cardFor('agents-agents', title, f => card(title, t('Active people, {period}. Do not add them up: one person counts on every agent.', { period: periodText(f) }),
-    bars(f.rows.map(r => ({ name: r.agent || t('Unnamed'), a: r.activeLicensed || 0, b: r.activeUnlicensed || 0 })).sort((x, y) => y.a + y.b - x.a - x.b).slice(0, limit), [{ id: 'a', name: t('With a license'), color: 'var(--agents)' }, { id: 'b', name: t('Without a license'), color: 'var(--agents-light)' }])));
-}
-
-export function costPerDay() {
-  const title = t('Cowork, estimated cost per day');
-  return cardFor('costs-sessions', title, f => card(title, sourceText(f), columns(groupBy(f.rows, 'date', ['cost']).map(d => ({ date: d.group, cost: d.cost })).sort((a, b) => a.date < b.date ? -1 : 1), [{ id: 'cost', name: t('Estimated cost'), color: 'var(--credits)' }])));
+function blockOf(id) {
+  const { title, type, tab, color, read } = BLOCKS[id], f = fileOf(type) || (BLOCKS[id].or && fileOf(BLOCKS[id].or)), back = f ? color(config.colors) : white, ink = inkOn(back);
+  if (!f) return h('div', { class: `block ${id} absent` }, h('h3', {}, t(title)), h('p', {}, t('Export not added')), h('small', {}, t(schemas.find(s => s.id === type).title)));
+  const r = read(f, back), open = () => goTo(tab);
+  return h('div', { class: `block ${id}`, style: `--back:${back};--front:${ink}`, onclick: open }, h('h3', {}, h('button', { type: 'button', 'aria-label': `${t(title)}, ${periodText(f)}` }, t(title))),
+    h('div', { class: 'line' }, figure(r.value, { format: r.format, after: r.after }), r.legend && h('p', { class: 'legend' }, r.legend.map(([c, name]) => h('span', {}, h('i', { style: `background:${c}` }), name)))),
+    r.facts && h('p', { class: 'facts' }, r.facts.filter(Boolean).map(([n, name, icon]) => h('span', {}, icon && h('img', { src: icon, alt: '', width: 16, height: 16 }), h('b', {}, num(n)), ' ', name))),
+    r.shape && swarm({ ink, paper: back }).set(r.shape, t(title)).host);
 }
 
 export const overview = {
   id: 'overview', title: tx('Overview'),
-  draw: () => [
-    group('tiles', tiles()),
-    group('pair', group('stack', regularity('copilot-users', t('Regularity, with a license')), regularity('chat-users', t('Regularity, without a license'))), appUsage('copilot-users', t('Copilot by app'))),
-    group('pair', capacity(), topConsumers()),
-    group('pair', topAgents(), costPerDay())
-  ]
+  draw() { const chosen = config.tiles.filter(id => BLOCKS[id]); return h('div', { class: 'mosaic' }, (chosen.length ? chosen : Object.keys(BLOCKS)).map(blockOf)); }
 };

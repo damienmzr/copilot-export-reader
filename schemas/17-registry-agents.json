@@ -1,0 +1,282 @@
+{
+  "id": "registry-agents",
+  "order": 17,
+  "title": "Agent registry, list of agents",
+  "family": "inventory",
+  "console": "Microsoft 365 admin center",
+  "path": "Agents > All agents > Registry > Export > A list of agents",
+  "file": "Agents_2026-12-29_09_13_20.csv",
+  "pattern": "^Agents_\\d{4}-\\d{2}-\\d{2}_",
+  "grain": "One row per entry in the registry.",
+  "population": "Every agent available in your organization, used or not.",
+  "period": {
+    "origin": "snapshot",
+    "pattern": "_(\\d{4}-\\d{2}-\\d{2})_",
+    "text": "None: this is an inventory. The export date is in the file name."
+  },
+  "freshness": "Not specified by Microsoft.",
+  "learn": "https://learn.microsoft.com/microsoft-agent-365/admin/agent-registry-overview",
+  "pitfalls": [
+    "Contains names, addresses and the full instructions of every agent: do not share this file.",
+    "The same Copilot Studio agent can appear twice, shared by its creator and published by your organization. Microsoft describes this as expected.",
+    "Title ID matches the Agents report, Bot Id matches the Power Platform credit reports: this file links the two.",
+    "The file has far more agents than the Agents report, which only lists the ones used in the period."
+  ],
+  "verified": {
+    "headers": "en",
+    "note": "headers read in real files, older than the other exports"
+  },
+  "columns": [
+    {
+      "id": "agent",
+      "type": "text",
+      "names": ["Name"],
+      "meaning": "Name of the agent."
+    },
+    {
+      "id": "status",
+      "type": "text",
+      "names": ["Status"],
+      "meaning": "Status in the registry: Available, Not available, Draft or Not activated."
+    },
+    {
+      "id": "channel",
+      "type": "text",
+      "names": ["Channel"],
+      "meaning": "Where the agent can be used: Copilot, Teams, Outlook, Office. Several values are separated by a semicolon."
+    },
+    {
+      "id": "createdOn",
+      "type": "date",
+      "names": ["Date created"],
+      "meaning": "Creation date."
+    },
+    {
+      "id": "modifiedOn",
+      "type": "date",
+      "names": ["Last Modified"],
+      "meaning": "Last change."
+    },
+    {
+      "id": "publisher",
+      "type": "person",
+      "names": ["Publisher"],
+      "meaning": "Who publishes the agent. For a shared agent, the name of its creator."
+    },
+    {
+      "id": "publisherType",
+      "type": "text",
+      "names": ["Publisher Type"],
+      "meaning": "Who owns and distributes the agent: FirstParty (Microsoft), ThirdParty (partner), LOB (published by your organization), Shared (shared by its creator)."
+    },
+    {
+      "id": "version",
+      "type": "text",
+      "names": ["Version"],
+      "meaning": "Version of the agent."
+    },
+    {
+      "id": "owner",
+      "type": "person",
+      "names": ["Owner"],
+      "meaning": "Sign-in name of the owner. Empty for agents from Microsoft and partners, and for agents without an owner."
+    },
+    {
+      "id": "description",
+      "type": "text",
+      "names": ["Description"],
+      "meaning": "Description written by the creator."
+    },
+    {
+      "id": "platform",
+      "type": "text",
+      "names": ["Platform"],
+      "meaning": "Tool used to create the agent: Agent Builder in Microsoft 365 Copilot, Copilot Studio, SharePoint, Microsoft Foundry. Empty for agents from Microsoft, from partners or published by the organization."
+    },
+    {
+      "id": "creatorId",
+      "type": "identifier",
+      "names": ["Creator Id"],
+      "meaning": "Technical ID of the creator."
+    },
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment Id"],
+      "meaning": "Power Platform environment."
+    },
+    {
+      "id": "botId",
+      "type": "identifier",
+      "names": ["Bot Id"],
+      "meaning": "ID of a Copilot Studio agent. The same as Agent Id in the Power Platform credit reports."
+    },
+    {
+      "id": "foundryId",
+      "type": "identifier",
+      "names": ["Foundry resource Id"],
+      "optional": true,
+      "meaning": "Azure resource of the agent.",
+      "note": "Missing from older exports."
+    },
+    {
+      "id": "actions",
+      "type": "boolean",
+      "names": ["Custom actions"],
+      "meaning": "Yes when the agent has actions."
+    },
+    {
+      "id": "actionList",
+      "type": "text",
+      "names": ["Custom action list"],
+      "meaning": "Actions, as a JSON list with name and description."
+    },
+    {
+      "id": "titleId",
+      "type": "identifier",
+      "names": ["Title ID"],
+      "meaning": "ID of the agent in Microsoft 365. The same as Agent ID in the Agents report."
+    },
+    {
+      "id": "entraId",
+      "type": "identifier",
+      "names": ["Entra agent ID"],
+      "optional": true,
+      "meaning": "Identity of the agent in Microsoft Entra.",
+      "note": "Missing from older exports."
+    },
+    {
+      "id": "sensitivity",
+      "type": "text",
+      "names": ["Sensitivity"],
+      "meaning": "Sensitivity label."
+    },
+    {
+      "id": "readsItems",
+      "type": "boolean",
+      "names": ["Can read OneDrive and Sharepoint items"],
+      "meaning": "Yes when files or sites are among its knowledge sources."
+    },
+    {
+      "id": "items",
+      "type": "text",
+      "names": ["OneDrive and Sharepoint items"],
+      "meaning": "Addresses or IDs of these files and sites."
+    },
+    {
+      "id": "readsOneDrive",
+      "type": "boolean",
+      "names": ["Can read OneDrive files"],
+      "meaning": "Inferred from its name."
+    },
+    {
+      "id": "oneDriveFiles",
+      "type": "text",
+      "names": ["OneDrive files"],
+      "meaning": "Inferred from its name."
+    },
+    {
+      "id": "oneDriveSites",
+      "type": "text",
+      "names": ["OneDrive sites"],
+      "meaning": "Inferred from its name."
+    },
+    {
+      "id": "readsSharePoint",
+      "type": "boolean",
+      "names": ["Can read Sharepoint sites and files"],
+      "meaning": "Inferred from its name."
+    },
+    {
+      "id": "sharePointFiles",
+      "type": "text",
+      "names": ["Sharepoint files"],
+      "meaning": "Inferred from its name."
+    },
+    {
+      "id": "sharePointSites",
+      "type": "text",
+      "names": ["Sharepoint sites"],
+      "meaning": "Inferred from its name."
+    },
+    {
+      "id": "graphConnector",
+      "type": "boolean",
+      "names": ["Can extend to Graph connector"],
+      "meaning": "Yes when the agent uses a Copilot connector."
+    },
+    {
+      "id": "graphDetails",
+      "type": "text",
+      "names": ["Graph connector details"],
+      "meaning": "Inferred from its name."
+    },
+    {
+      "id": "images",
+      "type": "boolean",
+      "names": ["Can generate images using user prompt"],
+      "meaning": "Yes when the agent can create images."
+    },
+    {
+      "id": "code",
+      "type": "boolean",
+      "names": ["Can use code interpreter"],
+      "meaning": "Yes when the agent can run code."
+    },
+    {
+      "id": "hasFiles",
+      "type": "boolean",
+      "names": ["Contains uploaded files"],
+      "meaning": "Yes when files were uploaded into the agent."
+    },
+    {
+      "id": "uploadedFiles",
+      "type": "text",
+      "names": ["Uploaded files"],
+      "meaning": "Names of these files, separated by a semicolon."
+    },
+    {
+      "id": "instructions",
+      "type": "text",
+      "names": ["Instructions"],
+      "meaning": "Instructions written by the creator, in full.",
+      "note": "Some agents only show a reference to a file, such as $[file('…')]."
+    },
+    {
+      "id": "sharedGroups",
+      "type": "integer",
+      "names": ["Groups shared"],
+      "meaning": "Number of groups the agent is shared with."
+    },
+    {
+      "id": "sharedUsers",
+      "type": "integer",
+      "names": ["Users shared"],
+      "meaning": "Number of people the agent is shared with."
+    },
+    {
+      "id": "deployment",
+      "type": "text",
+      "names": ["Deployment"],
+      "meaning": "Deployment status."
+    },
+    {
+      "id": "runtime",
+      "type": "integer",
+      "names": ["Run Time"],
+      "meaning": "Inferred from its name. Only zeros in the files read so far."
+    },
+    {
+      "id": "tags",
+      "type": "text",
+      "names": ["Tags"],
+      "meaning": "Inferred from its name. Empty in the files read so far."
+    },
+    {
+      "id": "lastUsed",
+      "type": "date",
+      "names": ["Last used"],
+      "meaning": "Inferred from its name. Empty in the files read so far: take the last activity from the Agents report."
+    }
+  ]
+}

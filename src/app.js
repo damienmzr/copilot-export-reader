@@ -1,16 +1,15 @@
 // Start-up, file reading and navigation.
-import { t, tx, num, percent, languages, currentLanguage, setLanguage } from './i18n.js';
-import { readExport, profileCounts, sum } from './reader.js';
-import { h, config, state, screen, schemas, examples, examplesDate, version, fileOf, periodText, button, forgetPeople } from './base.js';
-import { ring } from './charts.js';
-import { overview, activeRows } from './views/overview.js';
+import { t, languages, currentLanguage, setLanguage } from './i18n.js';
+import { readExport } from './reader.js';
+import { h, config, state, screen, schemas, examples, examplesDate, version, button, forgetPeople } from './base.js';
+import { search } from './sheet.js';
+import { present, canPresent } from './present.js';
+import { overview } from './views/overview.js';
+import { adoption } from './views/adoption.js';
 import { users } from './views/users.js';
-import { licenses } from './views/licenses.js';
 import { agents } from './views/agents.js';
 import { creditsView } from './views/credits.js';
 import { cowork } from './views/cowork.js';
-import { indicatorsView } from './views/indicators.js';
-import { compare } from './views/compare.js';
 import { welcome, files } from './views/files.js';
 import { exportView } from './views/export.js';
 import { customize } from './views/customize.js';
@@ -20,7 +19,7 @@ const $ = id => document.getElementById(id);
 const address = new URLSearchParams(location.search);                          // ?lang=fr and ?demo
 
 // To add a tab: write its view in src/views/, import it above, add it here, then name it in config.json.
-const TABS = [overview, users, licenses, agents, creditsView, cowork, indicatorsView, compare];
+const TABS = [overview, adoption, agents, creditsView, users, cowork];
 const customizeView = customize(TABS, originalPage);
 const TOOLS = [files, exportView, customizeView];
 
@@ -43,7 +42,7 @@ async function addFiles(list) {
     if (i >= 0) state.files[i] = read; else state.files.push(read);
   }
   sortFiles();
-  state.tab = state.files.some(f => !f.schema || f.alerts.some(a => a.level === 'error')) ? 'files' : firstTab();
+  state.tab = state.files.some(f => f.schema && f.rows.length) ? firstTab() : 'files';
   draw(true);
 }
 
@@ -89,35 +88,28 @@ function applyConfig() {
   root.setProperty('--on-header', isLight(config.colors.header) ? '#0b0f0d' : '#ffffff');
   document.title = [pageTitle(), config.organization].filter(Boolean).join(' · ');
   const logo = IMAGE.test(config.logo || '') ? h('img', { src: config.logo, alt: config.organization || 'Logo' }) : config.organization && h('span', {}, config.organization);
-  $('brand').replaceChildren(...(logo ? [logo] : [])); $('note').textContent = config.note || '';
-}
-
-// A translated sentence whose numbers are in bold.
-const sentence = (text, vars) => t(text).split(/(\{\w+\})/).map(part => { const name = part.match(/^\{(\w+)\}$/)?.[1]; return !name ? part : typeof vars[name] === 'number' ? h('b', {}, num(vars[name])) : vars[name]; });
-
-function headline() {
-  const f = state.files.length ? fileOf('copilot-users') : null, title = h('h1', {}, pageTitle());
-  if (!f) return [h('div', {}, title, h('p', {}, state.files.length ? t('Add the export of the Copilot report to see your usage rate.') : t('Who uses Copilot, which agents are useful, where credits go: your Microsoft exports, readable at last.')))];
-  const n = activeRows(f).length, regular = sum(profileCounts(f, config).slice(2), 'value'), period = periodText(f);
-  if (!state.licenses) return [h('div', {}, title, h('p', {}, sentence(tx('{n} people with a license used Copilot, {period}.'), { n, period })),
-    h('label', { class: 'licenses' }, t('Assigned licenses, to get a rate'), h('input', { type: 'number', min: 1, onchange: e => { state.licenses = Math.round(+e.target.value) || null; draw(); } })))];
-  return [ring(n / state.licenses, percent(n, state.licenses), t('active')), h('div', {}, title,
-    h('p', {}, sentence(tx('{n} people used Copilot out of {licenses} assigned licenses, and {regular} of them on at least {days} days. Period: {period}.'), { n, licenses: state.licenses, regular, days: String(config.regularDays), period })))];
+  $('brand').replaceChildren(...[logo, h('h1', {}, pageTitle())].filter(Boolean)); $('note').textContent = config.note || '';
 }
 
 function draw(top) {
+  state.replay = !!top;
   const filled = state.files.length > 0, current = [...TABS, ...TOOLS].find(v => v.id === state.tab) || files;
   $('tip').hidden = true; applyConfig();
   const link = v => h('button', { type: 'button', 'aria-current': v === current ? 'page' : null, onclick: () => { state.tab = v.id; draw(true); } }, t(v.title));
-  $('headline').replaceChildren(...headline());
   $('tabs').hidden = !filled; $('tabs').replaceChildren(...visibleTabs().map(link));
   $('tools').replaceChildren(...(filled ? TOOLS : [customizeView]).map(link));
-  $('hide-block').hidden = !filled; $('hide').checked = state.hideNames;
+  $('find').replaceChildren(...(filled ? [search()] : []));
+  $('present').hidden = !filled || !canPresent(); $('hide-block').hidden = !filled; $('hide').checked = state.hideNames;
   const banner = state.sample && h('div', { class: 'sample' }, h('b', {}, t('Fictional data')), h('span', {}, t('None of these people exist.')), button(t('Read my files'), () => $('picker').click(), 'link'));
-  $('view').replaceChildren(...[banner, filled || current === customizeView ? current.draw() : welcome(trySample)].flat(9).filter(Boolean));
+  const wrong = state.files.filter(f => f.schema && f.alerts.some(a => a.level === 'error')).length, aside = state.files.filter(f => !f.schema).length, periods = state.files.filter(f => f.schema && f.schema.family !== 'inventory' && !(f.period.start && f.period.end)).length;
+  const check = filled && !state.sample && current !== files && wrong + aside + periods > 0 && h('div', { class: 'sample check' }, wrong > 0 && h('span', {}, t('Files without usable data: {n}', { n: wrong })), aside > 0 && h('span', {}, t('Files not recognized: {n}', { n: aside })), periods > 0 && h('span', {}, t('Periods to fill in: {n}', { n: periods })), button(t('See the files'), () => { state.tab = 'files'; draw(true); }, 'link'));
+  $('view').className = `view-${filled || current === customizeView ? current.id : 'welcome'}`;
+  $('notice').replaceChildren(...[banner, check].filter(Boolean)); document.body.classList.toggle('fit', filled && current === overview);
+  $('view').replaceChildren(...[filled || current === customizeView ? current.draw() : welcome(trySample)].flat(9).filter(Boolean));
   if (top) { scrollTo(0, 0); $('tabs').querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 }
 
+$('present').addEventListener('click', present);
 screen.draw = draw;
 chooseLanguage(address.get('lang') || config.language);
 state.tab = firstTab();

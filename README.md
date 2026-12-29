@@ -19,7 +19,7 @@ This page reads the native exports and shows, for each number, **where it comes 
 | Overview | Where do we stand? |
 | Users | Who uses what? Filters, sorting, one sheet per person |
 | Licenses | Which licenses are unused, who could use one? |
-| Agents | Which agents are really shared? |
+| Agents | Which agents are used, by how many people? |
 | Credits | Which agents and automations consume the most? |
 | Cowork | Tasks, estimated cost, spending limits |
 | Indicators | Eight numbers for a monthly review, ready to copy |

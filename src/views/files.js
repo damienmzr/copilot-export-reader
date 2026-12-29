@@ -34,10 +34,15 @@ export const files = {
           button(t('Remove'), () => { state.files = state.files.filter(x => x !== f); if (!state.files.length) state.sample = false; screen.draw(); }, 'link')),
         alerts.length > 0 && h('ul', { class: 'alerts' }, alerts.map(a => h('li', { class: a.level }, h('b', {}, t(LEVELS[a.level])), h('span', {}, t(a.text, a.vars))))));
     };
+    // A folder dropped as a whole brings files that have nothing to do with Copilot: one line for all of them.
+    // A name that looks like an export stays in the list with its error, because Microsoft may have changed its columns.
+    const other = f => !f.schema && !schemas.some(s => s.pattern !== '^$' && new RegExp(s.pattern, 'i').test(f.name)), others = state.files.filter(other), kept = state.files.filter(f => !other(f));
     return [
-      h('div', { class: 'intro' }, h('h2', {}, t('Your files and their checks')), h('p', {}, t('Correct an assumed period here: every screen is recalculated.')), h('div', { class: 'actions' }, button(t('Add files'), pick, 'primary'), button(t('Remove everything'), () => { state.files = []; state.sample = false; screen.draw(true); }))),
-      h('section', { class: 'card' }, h('ul', { class: 'files' }, state.files.map(line))),
-      card(t('Recognized exports'), t('The path in the admin center, what each file contains and its pitfalls.'), knownExports())
+      h('div', { class: 'intro' }, h('h2', {}, t('Your files and their checks')), h('div', { class: 'actions' }, button(t('Add files'), pick, 'primary'), button(t('Remove everything'), () => { state.files = []; state.sample = false; screen.draw(true); }))),
+      h('section', { class: 'card' }, kept.length > 0 && h('ul', { class: 'files' }, kept.map(line)),
+        others.length > 0 && h('details', { class: 'others', open: !kept.length }, h('summary', {}, others.length === 1 ? t('1 file set aside: not a Copilot export') : t('{n} files set aside: not Copilot exports', { n: others.length })), h('ul', {}, others.map(f => h('li', {}, f.name))),
+          button(t('Remove them'), () => { state.files = kept; if (!kept.length) state.sample = false; screen.draw(); }, 'link'))),
+      card(t('Recognized exports'), null, knownExports())
     ];
   }
 };

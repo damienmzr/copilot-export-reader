@@ -8,7 +8,7 @@
   "file": "EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv",
   "pattern": "^EntitlementConsumptionTenantPerUserDetailsReport",
   "grain": "One row per person and agent.",
-  "population": "People who used a Copilot Studio agent powered by the Standard harness.",
+  "population": "People who used a Copilot Studio agent.",
   "period": {
     "origin": "name",
     "pattern": "_(\\d+)(?: \\(\\d+\\))?\\.csv$",
@@ -17,6 +17,7 @@
   "freshness": "Not specified for this file.",
   "learn": "https://learn.microsoft.com/power-platform/admin/manage-copilot-studio-copilot-credits-capacity",
   "pitfalls": [
+    "Microsoft describes this report as limited to the Standard harness. Real exports also list agents of the Copilot harness, with the “Process Agent” feature in the per-agent report.",
     "Addresses in clear text, even when the Microsoft 365 reports hide names.",
     "Credits are charged to the environment, not to the person: this file shows who used, not who pays.",
     "The ID 00000000-0000-0000-0000-000000000000, without a name, groups the sessions where the person was not signed in."
