@@ -1,0 +1,73 @@
+{
+  "id": "pp-users",
+  "order": 15,
+  "title": "Copilot Studio credits, per person and agent",
+  "family": "credits",
+  "console": "Power Platform admin center",
+  "path": "Licensing > Copilot Studio > Download report > User-Level Credit Consumption",
+  "file": "EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv",
+  "pattern": "^EntitlementConsumptionTenantPerUserDetailsReport",
+  "grain": "One row per person and agent.",
+  "population": "People who used a Copilot Studio agent powered by the Standard harness.",
+  "period": {
+    "origin": "name",
+    "pattern": "_(\\d+)(?: \\(\\d+\\))?\\.csv$",
+    "text": "30, 60, 90 or 180 days, at the end of the file name. No date in the content."
+  },
+  "freshness": "Not specified for this file.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/manage-copilot-studio-copilot-credits-capacity",
+  "pitfalls": [
+    "Addresses in clear text, even when the Microsoft 365 reports hide names.",
+    "Credits are charged to the environment, not to the person: this file shows who used, not who pays.",
+    "The ID 00000000-0000-0000-0000-000000000000, without a name, groups the sessions where the person was not signed in."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "userId",
+      "type": "identifier",
+      "names": ["User Id"],
+      "meaning": "Technical ID of the person."
+    },
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["User Email"],
+      "meaning": "Address of the person, in clear text."
+    },
+    {
+      "id": "agentId",
+      "type": "identifier",
+      "names": ["Agent Id"],
+      "meaning": "ID of the agent."
+    },
+    {
+      "id": "agent",
+      "type": "text",
+      "names": ["Agent Name"],
+      "meaning": "Name of the agent."
+    },
+    {
+      "id": "credits",
+      "type": "number",
+      "names": ["Billable credit used"],
+      "meaning": "Billable credits."
+    },
+    {
+      "id": "measured",
+      "type": "number",
+      "names": ["Credits used"],
+      "meaning": "Credits measured, billable or not."
+    },
+    {
+      "id": "licensed",
+      "type": "boolean",
+      "names": ["M365 Copilot Licensed"],
+      "meaning": "The person has a Microsoft 365 Copilot license."
+    }
+  ]
+}

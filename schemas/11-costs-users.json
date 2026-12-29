@@ -1,0 +1,106 @@
+{
+  "id": "costs-users",
+  "order": 11,
+  "title": "Cost Management, users",
+  "family": "credits",
+  "console": "Microsoft 365 admin center",
+  "path": "Copilot > Cost Management > Consumption > Users and groups > Export",
+  "file": "neptuneconsumptionusers_29_12_2026 12_01_17.csv",
+  "pattern": "^neptuneconsumptionusers",
+  "grain": "One row per person.",
+  "population": "People who consumed credits in the Cost Management services.",
+  "period": {
+    "origin": "name",
+    "pattern": "_(\\d{2}_\\d{2}_\\d{4}) ",
+    "month": true,
+    "text": "Month to date by default. The export date is in the file name."
+  },
+  "freshness": "Every 2 hours for the Consumption tab.",
+  "learn": "https://learn.microsoft.com/copilot/implement/usage-based-billing-copilot-credits-monitor-spending",
+  "pitfalls": [
+    "The columns change with the language of the admin center, and the French version lacks the “Agents and Services” column.",
+    "Decimal comma in the French version: “4,20”.",
+    "Names and addresses in clear text, even when the usage reports hide them.",
+    "Microsoft states that this data is not meant to evaluate a person.",
+    "The total per group and the total per person can differ: someone can belong to several groups and policies."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "fr, en"
+  },
+  "columns": [
+    {
+      "id": "name",
+      "type": "person",
+      "names": ["Display Name"],
+      "names_fr": ["Nom d’affichage"],
+      "meaning": "Display name."
+    },
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["User Principal Name"],
+      "names_fr": ["Nom d’utilisateur principal"],
+      "meaning": "Sign-in name, in clear text."
+    },
+    {
+      "id": "limit",
+      "type": "number",
+      "names": ["Monthly credit limit"],
+      "names_fr": ["Limite de crédit mensuelle"],
+      "meaning": "Monthly limit of the person, in credits.",
+      "note": "The screen shows it in dollars."
+    },
+    {
+      "id": "credits",
+      "type": "number",
+      "names": ["Monthly credits used"],
+      "names_fr": ["Crédits mensuels consommés"],
+      "meaning": "Credits consumed since the start of the month."
+    },
+    {
+      "id": "userId",
+      "type": "identifier",
+      "names": ["User ID"],
+      "names_fr": ["ID utilisateur"],
+      "meaning": "Technical ID of the person."
+    },
+    {
+      "id": "licensed",
+      "type": "boolean",
+      "names": ["Microsoft 365 Copilot license"],
+      "names_fr": ["Microsoft 365 Copilot licence"],
+      "meaning": "The person has a Microsoft 365 Copilot license."
+    },
+    {
+      "id": "services",
+      "type": "text",
+      "names": ["Agents and Services"],
+      "meaning": "Services and agents used.",
+      "note": "Missing from the French version.",
+      "optional": true
+    },
+    {
+      "id": "lastActivity",
+      "type": "date",
+      "names": ["Last activity date"],
+      "names_fr": ["Date de la dernière activité"],
+      "meaning": "Last consumption."
+    },
+    {
+      "id": "sessions",
+      "type": "integer",
+      "names": ["Session Count"],
+      "names_fr": ["Nombre de sessions"],
+      "meaning": "Number of sessions."
+    },
+    {
+      "id": "usedShare",
+      "type": "number",
+      "names": ["% Used"],
+      "names_fr": ["% utilisé"],
+      "meaning": "Share of the monthly limit consumed, in percent."
+    }
+  ]
+}

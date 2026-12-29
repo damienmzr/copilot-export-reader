@@ -1,0 +1,10 @@
+[
+  { "name": "Active people", "table": "copilot_users", "indicator": "active", "dax": "COUNTROWS(FILTER(copilot_users, copilot_users[latest_export] && (copilot_users[prompts] > 0 || copilot_users[activeDays] > 0 || (copilot_users[lastActivity] >= copilot_users[period_start] && copilot_users[lastActivity] <= copilot_users[period_end])))) + 0" },
+  { "name": "Active days, median", "table": "copilot_users", "indicator": "regularity", "dax": "MEDIANX(FILTER(copilot_users, copilot_users[latest_export] && (copilot_users[prompts] > 0 || copilot_users[activeDays] > 0 || (copilot_users[lastActivity] >= copilot_users[period_start] && copilot_users[lastActivity] <= copilot_users[period_end]))), copilot_users[activeDays])" },
+  { "name": "People without activity", "table": "copilot_users", "indicator": "unused", "dax": "COUNTROWS(FILTER(copilot_users, copilot_users[latest_export])) - [Active people]" },
+  { "name": "Candidates for a license", "table": "chat_users", "indicator": "candidates", "dax": "COUNTROWS(FILTER(chat_users, chat_users[latest_export] && chat_users[activeDays] >= 8)) + 0" },
+  { "name": "Shared agents", "table": "agents_agents", "indicator": "shared", "dax": "COUNTROWS(FILTER(agents_agents, agents_agents[latest_export] && agents_agents[activeLicensed] + agents_agents[activeUnlicensed] >= 2)) + 0" },
+  { "name": "Power Platform billed credits", "table": "pp_agents", "indicator": "studio-credits", "dax": "SUMX(FILTER(pp_agents, pp_agents[latest_export]), pp_agents[credits])" },
+  { "name": "Microsoft 365 service credits", "table": "costs_services", "indicator": "service-credits", "dax": "SUMX(FILTER(costs_services, costs_services[latest_export]), costs_services[credits])" },
+  { "name": "Share of the top three", "table": "pp_agents", "indicator": "concentration", "dax": "DIVIDE(SUMX(TOPN(3, SUMMARIZE(FILTER(pp_agents, pp_agents[latest_export]), pp_agents[agentId], \"total\", SUM(pp_agents[credits])), [total], DESC), [total]), [Power Platform billed credits])" }
+]

@@ -1,0 +1,74 @@
+{
+  "id": "cowork-users",
+  "order": 8,
+  "title": "Cowork, user details",
+  "family": "usage",
+  "console": "Microsoft 365 admin center",
+  "path": "Copilot > Cowork > Usage > Export",
+  "file": "CoworkUserDetails.csv",
+  "pattern": "^CoworkUserDetails",
+  "grain": "One row per person.",
+  "population": "People who started at least one Cowork task.",
+  "period": {
+    "origin": "none",
+    "days": 28,
+    "text": "28 days on screen. Nothing in the file or in its name: write down the export date."
+  },
+  "freshness": "The day before, on December 29, 2026.",
+  "learn": "https://learn.microsoft.com/microsoft-365/admin/activity-reports/cowork-usage-report",
+  "pitfalls": [
+    "A task is not a session: over similar periods, Cost Management counted 3 sessions and Cowork 6 tasks.",
+    "This file contains no credits.",
+    "According to Microsoft, the table can go back to 1 April 2026: check the last activity date of each row."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["UserPrincipalName"],
+      "meaning": "Sign-in name, or a code when names are hidden."
+    },
+    {
+      "id": "name",
+      "type": "person",
+      "names": ["DisplayName"],
+      "meaning": "Display name, or the same code."
+    },
+    {
+      "id": "tasks",
+      "type": "integer",
+      "names": ["TotalTasks"],
+      "meaning": "Total number of tasks."
+    },
+    {
+      "id": "scheduledTasks",
+      "type": "integer",
+      "names": ["ScheduledTasks"],
+      "meaning": "Tasks started by a schedule.",
+      "note": "They consume credits without any action from the person."
+    },
+    {
+      "id": "userTasks",
+      "type": "integer",
+      "names": ["UserInitiatedTasks"],
+      "meaning": "Tasks started by the person."
+    },
+    {
+      "id": "activeDays",
+      "type": "integer",
+      "names": ["ActiveDays"],
+      "meaning": "Days with at least one task."
+    },
+    {
+      "id": "lastActivity",
+      "type": "date",
+      "names": ["LastActivityDate"],
+      "meaning": "Last activity, in UTC, down to fractions of a second."
+    }
+  ]
+}

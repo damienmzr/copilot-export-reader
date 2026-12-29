@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Reads, explains and checks the CSV usage and credit exports of Microsoft 365 Copilot. Open source, one offline page.">
+<title>Copilot usage</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header class="header"><div class="wrap">
+  <div class="topbar">
+    <div id="brand"></div>
+    <nav id="tools" aria-label="Tools"></nav>
+    <label class="toggle" id="hide-block"><input type="checkbox" id="hide"> <span data-t="Hide names"></span></label>
+    <select id="language"></select>
+  </div>
+  <div id="headline"></div>
+</div></header>
+<div class="wrap content">
+  <nav id="tabs" aria-label="Tabs"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<footer class="wrap footer">
+  <p id="note"></p>
+  <p data-t="Your files are read in this page, on your computer. Nothing is sent, nothing is kept after you close it."></p>
+  <p id="version"></p>
+</footer>
+<div id="tip" role="status" hidden></div>
+<input type="file" id="picker" accept=".csv,text/csv" multiple hidden>
+<script type="application/json" id="config">/*CONFIG*/</script>
+<script type="application/json" id="data">/*DATA*/</script>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>

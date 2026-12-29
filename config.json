@@ -1,0 +1,15 @@
+{
+  "language": "auto",
+  "title": "",
+  "organization": "",
+  "logo": "",
+  "colors": { "header": "#0b0f0d", "usage": "#0b7a5c", "agents": "#5a68d8", "credits": "#b86e14" },
+  "licenses": null,
+  "regularDays": 8,
+  "frequentDays": 16,
+  "sharedAgentUsers": 2,
+  "hideNames": true,
+  "tabs": ["overview", "users", "licenses", "agents", "credits", "cowork", "indicators", "compare"],
+  "tiles": ["licensed", "unlicensed", "prompts", "agentUsers", "studioCredits", "serviceCredits"],
+  "note": ""
+}

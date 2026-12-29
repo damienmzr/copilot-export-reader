@@ -1,0 +1,133 @@
+// Entirely fictional data, in the shape of the real exports and with their traps. Same seed, same files.
+// Two sets with the same numbers: examples/csv/en (English headers) and examples/csv/fr (as a French admin center writes them).
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { schemas } from '../tools/schemas.mjs';
+
+const TODAY = Date.UTC(2026, 11, 29);
+const two = n => String(n).padStart(2, '0');
+const day = n => new Date(TODAY - n * 864e5);                     // n days before the export date
+const iso = n => day(n).toISOString().slice(0, 10);
+const guid = s => createHash('md5').update(s).digest('hex').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
+const longCode = s => createHash('sha512').update(s).digest('base64').slice(0, 64);
+
+const TEXTS = {
+  fr: {
+    months: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+    weekdays: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+    surnames: 'Fictif Exemple Modele Specimen Essai Maquette Gabarit Patron Echantillon Prototype Brouillon Croquis Esquisse Canevas Calque Ebauche Demo Factice Simule Invente Imagine Theorique Hypothese', domain: 'exemple.test',
+    agents: ['Questions RH', 'Aide informatique', 'Notes de frais', 'Researcher', 'Analyst', 'Relecture de contrats', 'Accueil des nouveaux', 'Fiches produits', 'Veille réglementaire', 'Préparation des comités', 'Traduction technique', 'Réponses aux appels d’offres', 'Prompt Coach', 'Suivi des chantiers', 'Synthèse de réunions', 'Plan de communication', 'Rédaction d’e-mails', 'Tri de ma messagerie', 'Analyse des ventes', 'Questions d’audit', 'Idées d’ateliers', 'Résumé de lectures', 'Contrôle orthographique', 'Budget de service', 'Quiz sécurité', 'Agenda partagé', 'Fiche de poste', 'Compte rendu express', 'Essai de Sam', 'Test du mardi', 'Copie de Questions RH', 'Nouvel agent'],
+    flows: ['Tri des factures entrantes', 'Classement des e-mails', 'Relance des dossiers', 'Contrôle des pièces', 'Résumé des tickets'],
+    creators: { org: 'Agent créé par votre organisation', me: 'Agent créé par l’utilisateur(-trice)', ms: 'Agent créé par Microsoft Corporation' },
+    environments: ['Production', 'Production RH', 'Développement métier', 'Environnement par défaut', 'Développement'],
+    policies: [['Pilotes Cowork', 'Groupe Pilotes'], ['Applications internes', 'Toute l’organisation']], billing: 'Paiement à l’utilisation', active: 'Active', yes: 'Oui',
+    apps: ['Réservation de salles', 'Suivi des visites', 'Demande de matériel', 'Annuaire des compétences', 'Boîte à idées', 'Planning des astreintes', 'Prêt de véhicules'], states: ['Brouillon', 'Publiée'],
+    files: { users: 'Utilisateurs', pairs: 'Utilisateurs_et_agents', apps: 'Toutes les applications.csv' }
+  },
+  en: {
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    surnames: 'Fictional Example Model Specimen Trial Mockup Template Pattern Sample Prototype Draft Sketch Outline Canvas Tracing Rough Demo Dummy Simulated Invented Imagined Theoretical Hypothesis', domain: 'example.test',
+    agents: ['HR Questions', 'IT Help', 'Expense Reports', 'Researcher', 'Analyst', 'Contract Review', 'New Hire Welcome', 'Product Sheets', 'Regulatory Watch', 'Committee Preparation', 'Technical Translation', 'Tender Responses', 'Prompt Coach', 'Site Follow-up', 'Meeting Summary', 'Communication Plan', 'Email Writing', 'My Inbox Sorter', 'Sales Analysis', 'Audit Questions', 'Workshop Ideas', 'Reading Digest', 'Spell Checker', 'Department Budget', 'Security Quiz', 'Shared Calendar', 'Job Description', 'Quick Minutes', 'Sam’s Trial', 'Tuesday Test', 'Copy of HR Questions', 'New Agent'],
+    flows: ['Incoming Invoice Sorting', 'Email Filing', 'Case Reminders', 'Document Checks', 'Ticket Summary'],
+    creators: { org: 'Agent created by your organization', me: 'Agent created by user', ms: 'Agent created by Microsoft Corporation' },
+    environments: ['Production', 'HR Production', 'Business Development', 'Default Environment', 'Development'],
+    policies: [['Cowork Pilots', 'Pilot Group'], ['Internal Apps', 'Entire organization']], billing: 'Pay-as-you-go', active: 'Active', yes: 'Yes',
+    apps: ['Room Booking', 'Visit Tracking', 'Equipment Requests', 'Skills Directory', 'Idea Box', 'On-call Planning', 'Vehicle Loans'], states: ['Draft', 'Published'],
+    files: { users: 'Users', pairs: 'Users_and_agents', apps: 'All apps.csv' }
+  }
+};
+// Agents: creator, active people with a license, without a license, responses.
+const AGENT_FIGURES = [['org', 118, 64, 2412], ['org', 86, 71, 1968], ['org', 61, 38, 871], ['ms', 74, 0, 857], ['ms', 52, 0, 664], ['org', 34, 0, 743], ['org', 19, 27, 422], ['org', 28, 11, 396], ['org', 22, 0, 351], ['org', 17, 0, 288], ['org', 15, 6, 204], ['org', 12, 0, 197], ['ms', 21, 0, 143], ['org', 9, 5, 126], ['me', 4, 0, 118], ['me', 3, 0, 61], ['me', 1, 0, 89], ['me', 1, 0, 74], ['me', 2, 0, 58], ['me', 1, 0, 47], ['me', 1, 0, 39], ['me', 1, 0, 33], ['me', 1, 0, 28], ['me', 1, 0, 21], ['me', 2, 0, 19], ['me', 1, 0, 14], ['me', 1, 0, 12], ['me', 1, 0, 9], ['me', 1, 0, 6], ['me', 1, 0, 4], ['me', 1, 0, 3], ['me', 1, 0, 1]];
+
+function generate(language) {
+  const T = TEXTS[language], french = language === 'fr';
+  const folder = new URL(`./csv/${language}/`, import.meta.url);
+  fs.rmSync(folder, { recursive: true, force: true }); fs.mkdirSync(folder, { recursive: true });
+
+  // ---------- tools
+  let seed = 20261229;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647, integer = (a, b) => a + Math.floor(random() * (b - a + 1)), pick = list => list[Math.floor(random() * list.length)];
+  const cell = v => /[",]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
+  const headersOf = id => schemas.find(s => s.id === id).columns.filter(c => !c.optional).map(c => (french && c.names_fr || c.names)[0]);
+  const write = (id, name, rows, { bom = true, end = '\r\n' } = {}) => fs.writeFileSync(new URL(name, folder), (bom ? '\uFEFF' : '') + [headersOf(id), ...rows].map(r => r.map(cell).join(',')).join(end) + end);
+  const wordDate = n => { const d = day(n), m = T.months[d.getUTCMonth()]; return french ? `${d.getUTCDate()} ${m} ${d.getUTCFullYear()}` : `${m} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+  const weekdayDate = n => `${T.weekdays[day(n).getUTCDay()]}${french ? ' ' : ', '}${wordDate(n)}`;
+  const decimal = n => french ? n.toFixed(2).replace('.', ',') : n.toFixed(2);
+  const thousands = n => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, french ? '\u202F' : ',');
+  const money = n => french ? `${decimal(n)}\u00A0$US` : `$${decimal(n)}`;
+
+  // ---------- 670 invented people. 250 rows in the Copilot report for 240 assigned licenses: ten former ones, as in a real export.
+  const firstNames = 'Alix Camille Charlie Claude Dominique Eden Gaby Jo Lou Maxime Morgan Noa Sacha Sam Swann Andrea Ange Celeste Dany Elie Florence Jackie Kim Leslie Marie Nour Pascal Robin Stephane Yael'.split(' '), surnames = T.surnames.split(' ');
+  const people = Array.from({ length: 670 }, (_, i) => { const name = `${firstNames[i % 30]} ${surnames[Math.floor(i / 30)]}`; return { name, address: `${name.toLowerCase().replace(' ', '.')}@${T.domain}`, id: guid(name) }; });
+  const licensed = people.slice(0, 250), others = people.slice(250);
+
+  // ---------- usage reports
+  const appShares = [.93, .34, .81, .46, .38, .29, .67, .06, .17, .55, .12];
+  write('copilot-users', 'FastCopilotActivityUserDetail12_29_2026 9_05_11 AM.csv', licensed.map((p, i) => {
+    const active = i < 205, former = !active && i < 236;
+    const days = active ? Math.max(1, Math.min(20, Math.round(21 * random() ** .75))) : 0, prompts = days * integer(3, 14), work = Math.round(prompts * (.6 + random() * .3));
+    return [iso(2), p.address, p.name, active ? iso(integer(2, 9)) : former ? iso(integer(40, 120)) : '', 28, prompts, work, prompts - work, days, ...appShares.map(share => active && random() < share ? iso(integer(2, 26)) : former && random() < .3 ? iso(integer(40, 150)) : '')];
+  }));
+  write('chat-users', 'FastCopilotChatActivityUserDetail12_29_2026 9_06_40 AM.csv', others.slice(0, 372).map(p => {
+    const days = Math.max(1, Math.round(19 * random() ** 2.1));
+    return [iso(2), p.id, p.address, p.name, 28, days * integer(1, 7), days, iso(integer(2, 12)), ...[.8, .2, .15, .1, .02, .3, .4, .35, .2].map(share => random() < share ? iso(integer(2, 26)) : '')];
+  }));
+  write('search-users', 'UserSearchData.csv', licensed.slice(0, 88).map(p => { const n = integer(1, 25); return [p.address, p.name, integer(1, 30), weekdayDate(n)]; }), { end: '\n' });
+
+  // ---------- agents
+  const spread = (total, n) => { const w = Array.from({ length: n }, () => random() + .05), s = w.reduce((a, b) => a + b), r = w.map(x => Math.max(1, Math.floor(x / s * total))); r[0] += total - r.reduce((a, b) => a + b); return r; };
+  write('agents-agents', 'DeclarativeAgents_Agents_30_2026-12-29T09-10-02.csv', AGENT_FIGURES.map(([creator, a, b, responses], i) => ['T_' + guid(T.agents[i]), T.agents[i], T.creators[creator], a, b, responses, wordDate(i % 9 + (i > 9 ? 12 : 0))]));
+  const agentUsers = [...licensed.slice(0, 164), ...others.slice(0, 97)];
+  write('agents-users', `DeclarativeAgents_${T.files.users}_30_2026-12-29T09-10-31.csv`, spread(AGENT_FIGURES.reduce((s, x) => s + x[3], 0), agentUsers.length).map((n, i) => [agentUsers[i].address, agentUsers[i].name, 1 + Math.floor(5 * random() ** 2), n, wordDate(integer(0, 28))]));
+  write('agents-pairs', `DeclarativeAgents_${T.files.pairs}_30_2026-12-29T09-11-04.csv`, Array.from({ length: 4 }, () => Array(6).fill("'-")));
+  // Reproduced trap: up to the 12th of the month, day and month are swapped and the format changes.
+  const registryDate = n => {
+    const x = day(n), d = x.getUTCDate(), m = x.getUTCMonth() + 1, y = x.getUTCFullYear();
+    return d > 12 ? `${two(d)}/${two(m)}/${y} ${two(integer(7, 19))}:${two(integer(0, 59))}:${two(integer(0, 59))}` : `${y}-${two(d)}-${two(m)}`;
+  };
+  write('registry-users', 'active_users_2026-12-29_091210.csv', [...agentUsers, ...licensed.slice(164, 198)].map(p => [longCode(p.address), integer(1, 7), integer(1, 48), registryDate(integer(0, 28))]));
+
+  // ---------- Cowork and Cost Management
+  const pilots = licensed.slice(0, 38);
+  write('cowork-users', 'CoworkUserDetails.csv', pilots.map((p, i) => { const scheduled = i % 3 ? 0 : integer(4, 20), started = integer(1, 16); return [p.address, p.name, scheduled + started, scheduled, started, integer(1, 12), `${iso(integer(1, 14))}T${two(integer(7, 19))}:12:41.0831200Z`]; }));
+  const sessions = [];
+  pilots.forEach((p, i) => {
+    for (let k = 0; k < integer(1, 7); k++) sessions.push([iso(integer(1, 28)), guid('s' + i + k), p, pick(['claude-opus-5-6', 'claude-sonnet-5-6']), +(random() ** 2 * 14 + .4).toFixed(2)]);
+    if (i % 3 === 0) for (const n of [1, 8, 15, 22]) sessions.push([iso(n), guid('plan' + i), p, 'claude-sonnet-5-6', +(random() + .2).toFixed(2)]);
+  });
+  sessions.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  write('costs-sessions', 'M365AIConsumptionBySession.csv', sessions.map(([d, session, p, model, cost]) => [d, session, p.id, p.name, p.address, 'Anthropic', model, 'Copilot Cowork', cost]), { bom: false, end: '\n' });
+  const perPerson = pilots.map(p => { const own = sessions.filter(s => s[2] === p); return { p, credits: +(own.reduce((a, s) => a + s[4], 0) * 100).toFixed(2), count: new Set(own.map(s => s[1])).size, last: own.at(-1)[0] }; }), total = perPerson.reduce((a, x) => a + x.credits, 0), hosting = 3486.3;
+  write('costs-users', 'neptuneconsumptionusers_29_12_2026 09_14_22.csv', perPerson.map(x => [x.p.name, x.p.address, 10000, decimal(x.credits), x.p.id, T.yes, `${x.last}T16:20:05`, x.count, decimal(x.credits / 100)]));
+  write('costs-services', 'M365AIConsumptionByResource.csv', [['Copilot Cowork', 38, new Set(sessions.map(s => s[1])).size, total.toFixed(2), (total / 100).toFixed(2), 'USD', '2026-12-28T17:41:09.220'], ['Copilot Managed Runtime', 57, 1304, hosting.toFixed(2), '34.86', 'USD', '2026-12-28T15:02:44.100']], { bom: false, end: '\n' });
+  const limit = n => `\u200E${thousands(n)}\u200E ${french ? 'crédits' : 'credits'}`, share = n => `${n}${french ? '\u00A0' : ''}%`;
+  write('costs-policies', 'spending-policies-2026-12-29.csv', [[...T.policies[0], 38, thousands(total), money(total / 100), limit(100000), share(Math.round(total / 1000)), T.billing, T.active], [...T.policies[1], 57, thousands(hosting), money(34.86), limit(10000), share(35), T.billing, T.active]], { end: '\n' });
+
+  // ---------- Power Platform
+  const [prod, hr, business, fallback, dev] = T.environments.map((name, i) => ({ name, id: guid(['prod', 'rh', 'metier', 'defaut', 'dev'][i]) })), environments = [prod, hr, business, fallback, dev];
+  const [hrAgent, itAgent, expenses, , , contracts, welcome, , , , , tenders] = T.agents, [invoices, mails, reminders, documents, tickets] = T.flows;
+  const studio = 'Copilot Studio', automate = 'Power Automate', chat = 'M365 Copilot', answer = 'Generative answer', action = 'Agent action', tools = 'Text and generative AI tools';
+  const items = [ // name, product, feature, billed, non-billed, channel, scenario, environment
+    [hrAgent, studio, answer, 1184, 7021, chat, '', hr], [hrAgent, studio, 'Graph grounding', 5920, 31200, chat, '', hr], [hrAgent, studio, answer, 2140, 0, 'Teams', '', hr],
+    [itAgent, studio, action, 6335, 8600, chat, '', prod], [itAgent, studio, 'Classic answer', 412, 960, chat, '', prod], [expenses, studio, action, 2850, 400, chat, '', prod],
+    [contracts, studio, `${tools} (premium)`, 4280, 0, '', '', prod], [welcome, studio, answer, 640, 1240, chat, '', hr], [tenders, studio, answer, 1310, 220, 'Teams', '', business],
+    [invoices, automate, `${tools} (premium)`, 16420, 0, '', '', prod], [mails, automate, `${tools} (standard)`, 7912.5, 0, '', '', fallback], [reminders, studio, 'Agent flow actions', 3040.13, 0, '', '', prod],
+    [documents, studio, 'Workflows', 5105, 0, 'workflow-agents', 'CopilotStudio_Workflows', business], [itAgent, studio, action, 0, 1310, 'pva-studio', '', dev], [tickets, automate, `${tools} (basic)`, 934.2, 0, '', '', dev]];
+  write('pp-agents', 'EntitlementConsumptionTenantPerAgentDetailsReport_MCSMessages_30.csv', items.map(([name, product, feature, billed, nonBilled, channel, scenario, e]) => [name, guid('a' + name), product, feature, billed, nonBilled, channel, '', '', '', scenario, e.id, e.name]));
+  const days = [];
+  for (const e of environments) {
+    const target = items.filter(x => x[7] === e).reduce((s, x) => s + x[3], 0);
+    const weights = Array.from({ length: 30 }, (_, n) => { const w = day(n + 1).getUTCDay(); return (w === 0 || w === 6 ? .25 : 1) * (.6 + random() * .8) * (e === prod && n < 9 ? 1.9 : 1); }), all = weights.reduce((a, b) => a + b);
+    weights.forEach((x, n) => {
+      const quantity = +(target * x / all).toFixed(2), d = day(n + 1);
+      if (quantity) days.push(['', '', e.id, e.name, 'MCSMessages', e === prod ? 40000 : 0, e === prod ? quantity : 0, e === prod ? 0 : quantity, `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()} 12:00:00 AM`]);
+    });
+  }
+  write('pp-environments', 'EntitlementConsumptionTenantDetailsReport_MCSMessages_30.csv', days);
+  const main = [hrAgent, itAgent, expenses];
+  write('pp-users', 'EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv', [...others.slice(0, 74).map((p, i) => [p, main[i % 3], integer(20, 420), 0]), ...licensed.slice(0, 120).map((p, i) => [p, main[i % 3], 0, integer(20, 380)])].map(([p, agent, billable, covered]) => [p.id, p.address, guid('a' + agent), agent, billable, billable + covered, covered ? 'True' : 'False']));
+  write('apps', T.files.apps, T.apps.map((name, i) => [name, people[i].name, people[i].id, T.states[i % 3 ? 1 : 0], prod.name, prod.name, '2026-11-1' + i, people[i].name, 'Cowork', '2026-12-0' + (i + 3), people[i].name, guid(name)]));
+  console.log(`${language}: ${fs.readdirSync(folder).length} fictional exports written`);
+}
+Object.keys(TEXTS).forEach(generate);

@@ -1,0 +1,112 @@
+{
+  "id": "pp-agents",
+  "order": 14,
+  "title": "Copilot Studio credits, per agent and feature",
+  "family": "credits",
+  "console": "Power Platform admin center",
+  "path": "Licensing > Copilot Studio > Download report > Agent-Level Credit Consumption",
+  "file": "EntitlementConsumptionTenantPerAgentDetailsReport_MCSMessages_30.csv",
+  "pattern": "^EntitlementConsumptionTenantPerAgentDetailsReport",
+  "grain": "One row per agent, automation, feature and channel.",
+  "population": "Copilot Studio agents, agent flows, workflows and AI tools called from Power Automate.",
+  "period": {
+    "origin": "name",
+    "pattern": "_(\\d+)(?: \\(\\d+\\))?\\.csv$",
+    "text": "30, 60, 90 or 180 days, at the end of the file name. No date in the content: write down the export day."
+  },
+  "freshness": "Not specified for this file.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/manage-copilot-studio-copilot-credits-capacity",
+  "pitfalls": [
+    "This is the file that separates agents from automations: read Product and AI Feature together.",
+    "An agent takes several rows: one per feature and channel.",
+    "Non-billed credits are informative, not a future invoice.",
+    "The “Process Agent” feature means agents powered by the Microsoft Copilot harness.",
+    "The report does not give the detail per conversation, the number of tokens, or why a row is not billed."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "agent",
+      "type": "text",
+      "names": ["Agent Name"],
+      "meaning": "Name of the agent, flow or workflow."
+    },
+    {
+      "id": "agentId",
+      "type": "identifier",
+      "names": ["Agent Id"],
+      "meaning": "Technical ID."
+    },
+    {
+      "id": "product",
+      "type": "text",
+      "names": ["Product"],
+      "meaning": "Copilot Studio or Power Automate."
+    },
+    {
+      "id": "feature",
+      "type": "text",
+      "names": ["AI Feature/Billable Feature"],
+      "meaning": "Billed feature: classic answer, generative answer, agent action, agent flow actions, workflows, basic, standard or premium AI tools."
+    },
+    {
+      "id": "credits",
+      "type": "number",
+      "names": ["Billed credit"],
+      "meaning": "Billed credits."
+    },
+    {
+      "id": "nonBilled",
+      "type": "number",
+      "names": ["Non-billed credit"],
+      "meaning": "Credits measured and not billed, for example usage covered by a license."
+    },
+    {
+      "id": "channel",
+      "type": "text",
+      "names": ["Channel"],
+      "meaning": "Where the agent replied: Teams, M365 Copilot, Autonomous.",
+      "note": "Also seen: pva-studio and pva-eval-generation, which by their names mean tests and evaluations in the studio."
+    },
+    {
+      "id": "knowledge",
+      "type": "text",
+      "names": ["Knowledge Sources"],
+      "meaning": "Knowledge sources used."
+    },
+    {
+      "id": "tool",
+      "type": "text",
+      "names": ["Tool Used"],
+      "meaning": "Tool called."
+    },
+    {
+      "id": "model",
+      "type": "text",
+      "names": ["LLM Model"],
+      "meaning": "Language model."
+    },
+    {
+      "id": "scenario",
+      "type": "text",
+      "names": ["Scenario Name"],
+      "meaning": "Technical scenario, often empty."
+    },
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment Id"],
+      "meaning": "ID of the environment."
+    },
+    {
+      "id": "environment",
+      "type": "text",
+      "names": ["Environment Name"],
+      "meaning": "Name of the environment."
+    }
+  ]
+}

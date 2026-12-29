@@ -1,0 +1,111 @@
+// What every view shares: the state, and a few interface elements.
+import { t, tx, num, longDate, shortDate, setDictionaries } from './i18n.js';
+import { latestByType, pseudonymizer } from './reader.js';
+
+const readJson = id => JSON.parse(document.getElementById(id).textContent);
+export const { schemas, examples, examplesDate, version, dictionaries } = readJson('data');
+export const config = readJson('config');
+setDictionaries(dictionaries);
+
+const noFilter = { search: '', license: '', profile: '', usage: '' };
+export const state = {
+  files: [],                    // exports that were read
+  tab: config.tabs[0] || 'files',
+  sample: false,                // true while the fictional data is shown
+  licenses: config.licenses,
+  hideNames: config.hideNames,
+  sort: {},                     // sort order of each table
+  filters: { ...noFilter }
+};
+
+// app.js puts the function that redraws the screen here.
+export const screen = { draw: () => {} };
+export const goTo = (tab, filters) => { state.tab = tab; if (filters) state.filters = { ...noFilter, ...filters }; screen.draw(true); };
+
+// ---------- HTML elements
+export function h(tag, props, ...children) {
+  const e = document.createElement(tag);
+  for (const [name, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (name.startsWith('on')) e.addEventListener(name.slice(2), v);
+    else if (name === 'style') e.style.cssText = v;
+    else if (name === 'tip') tooltip(e, v);
+    else e.setAttribute(name, v === true ? '' : v);
+  }
+  e.append(...children.flat(9).filter(x => x != null && x !== false));
+  return e;
+}
+
+export function tooltip(e, content) {
+  const tip = document.getElementById('tip');
+  const show = x => {
+    tip.textContent = content; tip.hidden = false;
+    const r = e.getBoundingClientRect(), b = tip.getBoundingClientRect(), px = x.clientX ?? r.left + r.width / 2, py = x.clientY ?? r.top;
+    tip.style.left = Math.max(8, Math.min(innerWidth - b.width - 8, px + 14)) + 'px';
+    tip.style.top = Math.max(8, py - b.height - 12) + 'px';
+  };
+  const hide = () => { tip.hidden = true; };
+  e.addEventListener('pointermove', show); e.addEventListener('pointerleave', hide);
+  e.addEventListener('focus', show); e.addEventListener('blur', hide);
+}
+
+// ---------- words
+export const credits = n => num(n, Math.abs(n) < 100 ? 2 : 0);
+export const people = n => n === 1 ? t('1 person') : t('{n} people', { n });
+export const rowCount = n => n === 1 ? t('1 row') : t('{n} rows', { n });
+export const periodText = f => f.schema.family === 'inventory' ? t('no period') : !f.period.end ? t('unknown period')
+  : t(f.period.certain ? tx('{start} to {end}') : tx('{start} to {end}, to confirm'), { start: (f.period.start?.slice(0, 4) === f.period.end.slice(0, 4) ? shortDate : longDate)(f.period.start), end: longDate(f.period.end) });
+export const sourceText = f => `${t(f.schema.title)}, ${periodText(f)}.`;
+
+const personLabel = () => t('Person');
+let alias = pseudonymizer(personLabel);
+export const forgetPeople = () => { alias = pseudonymizer(personLabel); };
+export const currentAlias = () => state.hideNames ? alias : null;
+export const personName = (user, name) => !user ? t('not specified') : state.hideNames ? alias(user) : name || user;
+
+// ---------- blocks
+export const fileOf = type => { const f = latestByType(state.files)[type]; return f?.rows.length ? f : null; };
+export const button = (label, action, style = '') => h('button', { type: 'button', class: `btn ${style}`, onclick: action }, label);
+export const card = (title, note, ...content) => h('section', { class: 'card' }, h('h3', {}, title), note && h('p', { class: 'note' }, note), h('div', { class: 'body' }, content));
+export const group = (style, ...content) => h('div', { class: style }, content);
+
+export function missingExport(type) {
+  const s = schemas.find(x => x.id === type);
+  return h('div', { class: 'absent' }, h('p', {}, t('Missing export: “{title}”.', { title: t(s.title) })), h('p', { class: 'note' }, `${t(s.console)}, ${t(s.path)}.`));
+}
+// Draws the card when the export is there, says where to find it otherwise.
+export const cardFor = (type, title, draw) => { const f = fileOf(type); return f ? draw(f) : card(title, null, missingExport(type)); };
+
+export const tile = ({ title, value, note, color = 'var(--usage)', link, missing }) => h('div', { class: 'card tile', style: `--c:${color}` },
+  h('p', { class: 'label' }, title),
+  missing ? h('p', { class: 'missing' }, t('Export not added')) : h('p', { class: 'value' }, value),
+  h('p', { class: 'note' }, missing ? t(schemas.find(s => s.id === missing).title) : note),
+  !missing && link && h('button', { type: 'button', class: 'see', onclick: link }, t('See the list')));
+
+// A click on a header sorts. In a column: get reads the value, show formats it, num marks a number, main sorts first.
+export function table(id, rows, columns, { limit = 25, open } = {}) {
+  const main = columns.findIndex(c => c.main), sort = state.sort[id] ||= { i: main >= 0 ? main : Math.max(0, columns.findIndex(c => c.num)), way: -1, all: false };
+  const column = columns[sort.i] || columns[0];
+  const sorted = [...rows].sort((a, b) => {
+    const x = column.get(a), y = column.get(b); if (x == null || y == null) return (x == null) - (y == null);
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sort.way;
+  });
+  const box = h('div', {}), again = () => box.replaceWith(table(id, rows, columns, { limit, open }));
+  const sortBy = i => { sort.way = sort.i === i ? -sort.way : columns[i].num ? -1 : 1; sort.i = i; again(); };
+  const head = (c, i) => h('th', { class: c.num && 'n', 'aria-sort': sort.i === i ? (sort.way < 0 ? 'descending' : 'ascending') : null },
+    h('button', { type: 'button', onclick: () => sortBy(i) }, c.title, sort.i === i ? (sort.way < 0 ? ' ↓' : ' ↑') : ''));
+  const cell = (c, r) => {
+    const x = c.get(r);
+    return h('td', { class: c.num && 'n', title: typeof x === 'string' && x.length > 38 ? x : null }, x == null || x === '' ? h('span', { class: 'empty' }, '·') : c.show ? c.show(x, r) : typeof x === 'number' ? num(x, 2) : x);
+  };
+  box.append(h('div', { class: sort.all ? 'scroll tall' : 'scroll', tabindex: 0 }, h('table', {},
+    h('thead', {}, h('tr', {}, columns.map(head))),
+    h('tbody', {}, sorted.slice(0, sort.all ? Infinity : limit).map(r => h('tr', { class: open && 'clickable', onclick: open && (() => open(r)) }, columns.map(c => cell(c, r))))))));
+  if (sorted.length > limit && !sort.all) box.append(button(t('Show all {n} rows', { n: sorted.length }), () => { sort.all = true; again(); }, 'link'));
+  return box;
+}
+
+export function download(name, content, type = 'text/csv') {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  h('a', { href: url, download: name }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}

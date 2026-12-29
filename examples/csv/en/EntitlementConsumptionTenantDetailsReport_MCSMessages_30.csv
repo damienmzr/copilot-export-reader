@@ -1,0 +1,151 @@
+﻿BillingPlan Id,BillingPlan Name,Environment Id,Environment Name,Capacity Type,Entitled Quantity,Prepaid Consumed Quantity,Pay as you go Consumed Quantity,Usage Date
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1379.68,0,12/28/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,649.24,0,12/27/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,450.51,0,12/26/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,2502.16,0,12/25/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,2728.68,0,12/24/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1359.87,0,12/23/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,3023.86,0,12/22/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,2346.36,0,12/21/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,614.52,0,12/20/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,275.88,0,12/19/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,849.79,0,12/18/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1175.85,0,12/17/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1153.18,0,12/16/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1408.15,0,12/15/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,964.86,0,12/14/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,238.74,0,12/13/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,191.44,0,12/12/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1134.27,0,12/11/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1058.1,0,12/10/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1320.11,0,12/9/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1238.34,0,12/8/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1067.44,0,12/7/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,303.82,0,12/6/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,308.69,0,12/5/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,814.63,0,12/4/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,839.53,0,12/3/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1374.34,0,12/2/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,817.02,0,12/1/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,1434.96,0,11/30/2026 12:00:00 AM
+,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production,MCSMessages,40000,313.1,0,11/29/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,525.06,12/28/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,142.72,12/27/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,108.78,12/26/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,387.24,12/25/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,302.21,12/24/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,537.65,12/23/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,393.59,12/22/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,410.52,12/21/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,134.67,12/20/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,93.12,12/19/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,338.65,12/18/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,512.53,12/17/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,280.15,12/16/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,292.17,12/15/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,292.84,12/14/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,84.23,12/13/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,94.11,12/12/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,377.54,12/11/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,562.59,12/10/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,510.23,12/9/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,490.19,12/8/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,479.44,12/7/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,102.05,12/6/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,72.48,12/5/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,429.47,12/4/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,451.05,12/3/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,471.74,12/2/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,508.93,12/1/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,400.25,11/30/2026 12:00:00 AM
+,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production,MCSMessages,0,0,97.84,11/29/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,259.17,12/28/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,50.99,12/27/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,71.07,12/26/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,276.89,12/25/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,252.67,12/24/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,284.84,12/23/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,175.63,12/22/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,189.23,12/21/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,58.83,12/20/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,62.94,12/19/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,306.62,12/18/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,178.12,12/17/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,339.92,12/16/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,346.48,12/15/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,184.45,12/14/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,88.93,12/13/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,58.89,12/12/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,366.53,12/11/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,199.91,12/10/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,252.01,12/9/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,356.9,12/8/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,226.62,12/7/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,91.02,12/6/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,65.21,12/5/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,389.23,12/4/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,318.94,12/3/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,268.38,12/2/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,253.79,12/1/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,379.55,11/30/2026 12:00:00 AM
+,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development,MCSMessages,0,0,61.24,11/29/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,396.2,12/28/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,94.57,12/27/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,74.35,12/26/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,452.52,12/25/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,240.45,12/24/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,268.38,12/23/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,246.79,12/22/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,332.92,12/21/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,98.65,12/20/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,81.19,12/19/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,266.6,12/18/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,235.14,12/17/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,282.89,12/16/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,458.03,12/15/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,388.6,12/14/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,104.17,12/13/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,102.58,12/12/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,379.18,12/11/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,344.73,12/10/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,403.37,12/9/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,293.15,12/8/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,430.51,12/7/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,85.78,12/6/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,55.93,12/5/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,233.37,12/4/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,367.07,12/3/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,427.47,12/2/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,448.73,12/1/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,238.34,11/30/2026 12:00:00 AM
+,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment,MCSMessages,0,0,80.86,11/29/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,32.06,12/28/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,12.28,12/27/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,12.96,12/26/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,46.3,12/25/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,35.8,12/24/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,26.19,12/23/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,28.74,12/22/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,31.2,12/21/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,8.24,12/20/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,6.8,12/19/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,55.15,12/18/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,32.12,12/17/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,25.5,12/16/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,55.54,12/15/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,36.49,12/14/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,11.21,12/13/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,10.22,12/12/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,45.75,12/11/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,29.43,12/10/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,44.56,12/9/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,34.82,12/8/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,56.59,12/7/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,11.33,12/6/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,11.28,12/5/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,39.72,12/4/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,38.18,12/3/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,48.04,12/2/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,52.41,12/1/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,48.26,11/30/2026 12:00:00 AM
+,,e77989ed-2175-8e78-331b-20e477fc5582,Development,MCSMessages,0,0,7.04,11/29/2026 12:00:00 AM

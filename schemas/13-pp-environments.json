@@ -1,0 +1,86 @@
+{
+  "id": "pp-environments",
+  "order": 13,
+  "title": "Copilot Studio credits, per environment and day",
+  "family": "credits",
+  "console": "Power Platform admin center",
+  "path": "Licensing > Copilot Studio > Download report > Environment Consumption Summary",
+  "file": "EntitlementConsumptionTenantDetailsReport_MCSMessages_30.csv",
+  "pattern": "^EntitlementConsumptionTenantDetailsReport",
+  "grain": "One row per environment and day of consumption.",
+  "population": "Every Power Platform environment that consumed credits.",
+  "period": {
+    "origin": "dates",
+    "column": "date",
+    "daysPattern": "_(\\d+)(?: \\(\\d+\\))?\\.csv$",
+    "text": "30, 60, 90 or 180 days. The number is at the end of the file name. Every row has a date."
+  },
+  "freshness": "The file stays one day in the download pane. On December 29, 2026, the screen showed a prepaid capacity last updated on 17 December.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/manage-copilot-studio-copilot-credits-capacity",
+  "pitfalls": [
+    "US date format, month first: “12/17/2026 12:00:00 AM”. A French Excel misreads or swaps days below 13.",
+    "The only one of the three Power Platform exports with dates: this is the one that allows a trend line."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "planId",
+      "type": "identifier",
+      "names": ["BillingPlan Id"],
+      "meaning": "ID of the Azure billing plan."
+    },
+    {
+      "id": "plan",
+      "type": "text",
+      "names": ["BillingPlan Name"],
+      "meaning": "Name of the billing plan."
+    },
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment Id"],
+      "meaning": "ID of the environment."
+    },
+    {
+      "id": "environment",
+      "type": "text",
+      "names": ["Environment Name"],
+      "meaning": "Name of the environment."
+    },
+    {
+      "id": "capacity",
+      "type": "text",
+      "names": ["Capacity Type"],
+      "meaning": "Capacity type. MCSMessages means Copilot Credits.",
+      "note": "Old technical name, from the days of “messages”."
+    },
+    {
+      "id": "allocated",
+      "type": "number",
+      "names": ["Entitled Quantity"],
+      "meaning": "Prepaid credits allocated to the environment."
+    },
+    {
+      "id": "prepaid",
+      "type": "number",
+      "names": ["Prepaid Consumed Quantity"],
+      "meaning": "Credits consumed from the prepaid capacity."
+    },
+    {
+      "id": "payg",
+      "type": "number",
+      "names": ["Pay as you go Consumed Quantity"],
+      "meaning": "Credits consumed as pay-as-you-go, billed by Azure."
+    },
+    {
+      "id": "date",
+      "type": "date-us",
+      "names": ["Usage Date"],
+      "meaning": "Day of consumption."
+    }
+  ]
+}

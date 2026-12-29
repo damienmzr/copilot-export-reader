@@ -1,0 +1,76 @@
+{
+  "id": "costs-services",
+  "order": 9,
+  "title": "Cost Management, agents and services",
+  "family": "credits",
+  "console": "Microsoft 365 admin center",
+  "path": "Copilot > Cost Management > Consumption > Agents and services > Export",
+  "file": "M365AIConsumptionByResource.csv",
+  "pattern": "^M365AIConsumptionByResource",
+  "grain": "One row per service or agent billed by usage.",
+  "population": "Services managed in Cost Management: Cowork, app hosting (Copilot Managed Runtime), attached agents.",
+  "period": {
+    "origin": "none",
+    "month": true,
+    "text": "Month to date by default, adjustable on screen. Nothing in the file."
+  },
+  "freshness": "Every 2 hours for the Consumption tab. The export is a snapshot.",
+  "learn": "https://learn.microsoft.com/copilot/implement/usage-based-billing-copilot-credits-monitor-spending",
+  "pitfalls": [
+    "The export is prepared in the background: go back to the tab and select “Download” in the banner.",
+    "It ignores the filters and the search of the table: only the dates matter.",
+    "The cost is an estimate. Your Microsoft invoices are authoritative.",
+    "The cost covers prepaid and pay-as-you-go usage, so it can differ from the invoice."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "service",
+      "type": "text",
+      "names": ["Service or agent"],
+      "meaning": "Name of the service or agent."
+    },
+    {
+      "id": "users",
+      "type": "integer",
+      "names": ["Active users"],
+      "meaning": "People who consumed credits."
+    },
+    {
+      "id": "sessions",
+      "type": "integer",
+      "names": ["Session count"],
+      "meaning": "Number of sessions."
+    },
+    {
+      "id": "credits",
+      "type": "number",
+      "names": ["Total credits used"],
+      "meaning": "Copilot Credits consumed, with decimals.",
+      "note": "The screen rounds them."
+    },
+    {
+      "id": "cost",
+      "type": "number",
+      "names": ["Spend"],
+      "meaning": "Estimated cost."
+    },
+    {
+      "id": "currency",
+      "type": "text",
+      "names": ["Currency"],
+      "meaning": "Currency of the cost.",
+      "note": "The only export that gives it."
+    },
+    {
+      "id": "lastActivity",
+      "type": "date",
+      "names": ["Last activity date"],
+      "meaning": "Last consumption, in UTC."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "search-users",
+  "order": 3,
+  "title": "Copilot Search report, user details",
+  "family": "usage",
+  "console": "Microsoft 365 admin center",
+  "path": "Reports > Usage > Microsoft Copilot > Copilot Search > Export",
+  "file": "UserSearchData.csv",
+  "pattern": "^UserSearchData",
+  "grain": "One row per person.",
+  "population": "People with a Microsoft 365 Copilot license at some point in the last 180 days.",
+  "period": {
+    "origin": "none",
+    "days": 30,
+    "text": "7, 30, 90 or 180 days, chosen on screen. Nothing in the file or in its name."
+  },
+  "freshness": "Less than an hour, according to Microsoft. Report in preview.",
+  "learn": "https://learn.microsoft.com/microsoft-365/admin/activity-reports/microsoft-365-copilot-search-usage",
+  "pitfalls": [
+    "The window shown ends on the last known activity, not today: on December 29, 2026, “last 30 days” meant 4 October to 2 November.",
+    "The same screen showed 0 searches on the cards and 1 on the chart, for the same period."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["User ID"],
+      "meaning": "ID of the person, or a code when names are hidden."
+    },
+    {
+      "id": "name",
+      "type": "person",
+      "names": ["Display name"],
+      "meaning": "Display name, or the same code."
+    },
+    {
+      "id": "searches",
+      "type": "integer",
+      "names": ["Total searches"],
+      "meaning": "Number of distinct searches during the period."
+    },
+    {
+      "id": "lastActivity",
+      "type": "date",
+      "names": ["Last activity date (UTC)"],
+      "meaning": "Last search.",
+      "note": "Written in full, in the language of the admin center: “lundi 2 nov. 2026”. Excel does not read it as a date."
+    }
+  ]
+}

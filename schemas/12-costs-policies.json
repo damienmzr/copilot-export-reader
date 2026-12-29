@@ -1,0 +1,92 @@
+{
+  "id": "costs-policies",
+  "order": 12,
+  "title": "Cost Management, spending policies",
+  "family": "credits",
+  "console": "Microsoft 365 admin center",
+  "path": "Copilot > Cost Management > Consumption > Policies > Export",
+  "file": "spending-policies-2026-12-29.csv",
+  "pattern": "^spending-policies-",
+  "grain": "One row per spending policy.",
+  "population": "The policies of Cost Management.",
+  "period": {
+    "origin": "name",
+    "pattern": "-(\\d{4}-\\d{2}-\\d{2})",
+    "month": true,
+    "text": "Month to date. The export date is in the file name."
+  },
+  "freshness": "Every 2 hours for the Consumption tab.",
+  "learn": "https://learn.microsoft.com/copilot/implement/usage-based-billing-copilot-credits-monitor-spending",
+  "pitfalls": ["Numbers are formatted text: non-breaking thousands separators, “$US”, “crédits”, invisible marks around the digits. Excel reads them as text."],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "fr",
+    "englishHeaders": "from the documentation, never seen in a file"
+  },
+  "columns": [
+    {
+      "id": "policy",
+      "type": "text",
+      "names": ["Policy"],
+      "names_fr": ["Stratégie de dépense"],
+      "meaning": "Name of the policy."
+    },
+    {
+      "id": "scope",
+      "type": "text",
+      "names": ["Scope"],
+      "names_fr": ["S’applique à"],
+      "meaning": "People, groups or resources covered."
+    },
+    {
+      "id": "users",
+      "type": "integer",
+      "names": ["Active users"],
+      "names_fr": ["Utilisateurs actifs"],
+      "meaning": "People who consumed."
+    },
+    {
+      "id": "credits",
+      "type": "number",
+      "names": ["Credits used"],
+      "names_fr": ["Crédits utilisés"],
+      "meaning": "Credits consumed under this policy."
+    },
+    {
+      "id": "cost",
+      "type": "number",
+      "names": ["Cost"],
+      "names_fr": ["Coût"],
+      "meaning": "Estimated cost, with its currency in the cell."
+    },
+    {
+      "id": "limit",
+      "type": "number",
+      "names": ["Spending limit"],
+      "names_fr": ["Limite mensuelle de la politique"],
+      "meaning": "Monthly limit, in credits."
+    },
+    {
+      "id": "usedShare",
+      "type": "number",
+      "names": ["Limit utilization"],
+      "names_fr": ["Taux d’utilisation du crédit"],
+      "meaning": "Share of the limit consumed, in percent."
+    },
+    {
+      "id": "billing",
+      "type": "text",
+      "names": ["Billing method"],
+      "names_fr": ["Méthode de facturation"],
+      "meaning": "Prepaid credits or pay-as-you-go."
+    },
+    {
+      "id": "status",
+      "type": "text",
+      "names": ["Policy status"],
+      "names_fr": ["Statut de la stratégie"],
+      "meaning": "Status of the policy."
+    }
+  ]
+}

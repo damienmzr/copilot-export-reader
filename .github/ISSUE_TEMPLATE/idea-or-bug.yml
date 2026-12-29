@@ -1,0 +1,13 @@
+name: Idea or bug
+description: A wrong number, a missing view, a translation
+body:
+  - type: markdown
+    attributes:
+      value: "**No real data, no screenshot with names.** Try to reproduce it with the fictional example."
+  - type: textarea
+    id: what
+    attributes: { label: What happens, and what did you expect? }
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: Browser and version }

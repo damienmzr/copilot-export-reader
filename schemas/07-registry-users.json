@@ -1,0 +1,57 @@
+{
+  "id": "registry-users",
+  "order": 7,
+  "title": "Agent registry, active users",
+  "family": "agents",
+  "console": "Microsoft 365 admin center",
+  "path": "Agents > All agents > Registry > Export > Users actively using agents",
+  "file": "active_users_2026-12-29_120544.csv",
+  "pattern": "^active_users_",
+  "grain": "One row per person.",
+  "population": "People who used an agent on any surface where it is deployed: Copilot, Teams, Outlook, SharePoint, Microsoft 365 apps, local agents included.",
+  "period": {
+    "origin": "name",
+    "pattern": "_(\\d{4}-\\d{2}-\\d{2})_\\d{6}",
+    "days": 30,
+    "text": "Always the last 30 days. The export date is in the file name."
+  },
+  "freshness": "Not specified by Microsoft.",
+  "learn": "https://learn.microsoft.com/microsoft-agent-365/admin/agent-registry-overview",
+  "pitfalls": [
+    "Two date formats in the same column. Seen on a French tenant: “2026-02-12” meant 2 December 2026.",
+    "Microsoft asks you not to compare these numbers with the Agents report.",
+    "Hidden names get a different code here than in the usage reports: people cannot be matched."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["User Principal Name"],
+      "meaning": "Sign-in name, or a long code when names are hidden."
+    },
+    {
+      "id": "agentCount",
+      "type": "integer",
+      "names": ["Total Agents Used"],
+      "meaning": "Number of different agents used."
+    },
+    {
+      "id": "sessions",
+      "type": "integer",
+      "names": ["Total Sessions"],
+      "meaning": "Number of conversations. A session closes after 30 minutes without activity."
+    },
+    {
+      "id": "lastActivity",
+      "type": "date-registry",
+      "names": ["Last Activity Date"],
+      "meaning": "Last use of an agent.",
+      "note": "Day and month are swapped when the day is 12 or less. The reader fixes the date when it falls outside the 30 days, and flags the ones it cannot settle."
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "copilot-users",
+  "order": 1,
+  "title": "Copilot report, user details",
+  "family": "usage",
+  "console": "Microsoft 365 admin center",
+  "path": "Reports > Usage > Microsoft Copilot > Copilot > Usage > Export > All data",
+  "file": "FastCopilotActivityUserDetail12_29_2026 11_55_25 AM.csv",
+  "pattern": "^FastCopilotActivityUserDetail",
+  "grain": "One row per person.",
+  "population": "Everyone who had a Microsoft 365 Copilot license at some point in the last 180 days, even if the license was removed or never used.",
+  "period": {
+    "origin": "column",
+    "column": "days",
+    "end": "refreshed",
+    "text": "7, 28, 90 or 180 days, written in the Report Period column. The window ends on the Report Refresh Date."
+  },
+  "freshness": "Usually 48 hours after the end of the day, in UTC. Microsoft checks the last three days again, so a recent number can still move.",
+  "learn": "https://learn.microsoft.com/microsoft-365/admin/activity-reports/microsoft-365-copilot-usage",
+  "pitfalls": [
+    "Counting rows does not give you the number of licenses: the table keeps people whose license was removed.",
+    "The columns are in English even when the admin center is in French.",
+    "Last activity dates per app do not depend on the selected period: they can be older than the window."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "refreshed",
+      "type": "date",
+      "names": ["Report Refresh Date"],
+      "meaning": "Last day of data in the file.",
+      "note": "This is not the download date."
+    },
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["User Principal Name"],
+      "meaning": "Sign-in name, or a 32-character code when names are hidden."
+    },
+    {
+      "id": "name",
+      "type": "person",
+      "names": ["Display Name"],
+      "meaning": "Display name, or the same code when names are hidden."
+    },
+    {
+      "id": "lastActivity",
+      "type": "date",
+      "names": ["Last Activity Date"],
+      "meaning": "Date of the last message sent to Copilot, all tracked apps."
+    },
+    {
+      "id": "days",
+      "type": "integer",
+      "names": ["Report Period"],
+      "meaning": "Length of the window, in days."
+    },
+    {
+      "id": "prompts",
+      "type": "integer",
+      "names": ["Prompts submitted for All Apps"],
+      "meaning": "Number of prompts sent during the period, all tracked apps."
+    },
+    {
+      "id": "promptsWork",
+      "type": "integer",
+      "names": ["Prompts submitted for Copilot Chat (work)"],
+      "meaning": "Prompts sent to Copilot Chat grounded in work data.",
+      "note": "“Edit with Word” counts here. “Edit with Excel” and “Edit with PowerPoint” do not."
+    },
+    {
+      "id": "promptsWeb",
+      "type": "integer",
+      "names": ["Prompts submitted for Copilot Chat (web)"],
+      "meaning": "Prompts sent to Copilot Chat grounded in the web."
+    },
+    {
+      "id": "activeDays",
+      "type": "integer",
+      "names": ["Active Usage Days for All Apps"],
+      "meaning": "Number of days on which the person sent at least one prompt.",
+      "note": "Learn defines these days for Copilot Chat: someone who only uses meeting recaps can show 0."
+    },
+    {
+      "id": "dChatWork",
+      "type": "date",
+      "names": ["Last activity date of Copilot Chat (work) (UTC)"],
+      "meaning": "Last activity in Copilot Chat (work), in UTC."
+    },
+    {
+      "id": "dChatWeb",
+      "type": "date",
+      "names": ["Last activity date of Copilot Chat (web) (UTC)"],
+      "meaning": "Last activity in Copilot Chat (web), in UTC."
+    },
+    {
+      "id": "dTeams",
+      "type": "date",
+      "names": ["Last activity date of Teams Copilot (UTC)"],
+      "meaning": "Last activity in Teams, in UTC."
+    },
+    {
+      "id": "dWord",
+      "type": "date",
+      "names": ["Last activity date of Word Copilot (UTC)"],
+      "meaning": "Last activity in Word, in UTC."
+    },
+    {
+      "id": "dExcel",
+      "type": "date",
+      "names": ["Last activity date of Excel Copilot (UTC)"],
+      "meaning": "Last activity in Excel, in UTC."
+    },
+    {
+      "id": "dPowerPoint",
+      "type": "date",
+      "names": ["Last activity date of PowerPoint Copilot (UTC)"],
+      "meaning": "Last activity in PowerPoint, in UTC."
+    },
+    {
+      "id": "dOutlook",
+      "type": "date",
+      "names": ["Last activity date of Outlook Copilot (UTC)"],
+      "meaning": "Last activity in Outlook, in UTC."
+    },
+    {
+      "id": "dOneNote",
+      "type": "date",
+      "names": ["Last activity date of OneNote Copilot (UTC)"],
+      "meaning": "Last activity in OneNote, in UTC."
+    },
+    {
+      "id": "dLoop",
+      "type": "date",
+      "names": ["Last activity date of Loop Copilot (UTC)"],
+      "meaning": "Last activity in Loop, in UTC."
+    },
+    {
+      "id": "dApp",
+      "type": "date",
+      "names": ["Last activity date of Microsoft 365 Copilot (app) (UTC)"],
+      "meaning": "Last activity in the Microsoft 365 Copilot app, in UTC."
+    },
+    {
+      "id": "dEdge",
+      "type": "date",
+      "names": ["Last activity date of Edge (UTC)"],
+      "meaning": "Last activity in Edge, in UTC."
+    }
+  ]
+}

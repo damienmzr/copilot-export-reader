@@ -1,0 +1,84 @@
+{
+  "id": "agents-agents",
+  "order": 4,
+  "title": "Agents report, Agents tab",
+  "family": "agents",
+  "console": "Microsoft 365 admin center",
+  "path": "Reports > Usage > Microsoft Copilot > Agents > Usage details > Agents > Export",
+  "file": "DeclarativeAgents_Agents_30_2026-12-29T11-54-45.csv",
+  "pattern": "^DeclarativeAgents_",
+  "grain": "One row per agent.",
+  "population": "Agents used in Copilot Chat, Word, Excel and PowerPoint. Usage in Teams or SharePoint is not included.",
+  "period": {
+    "origin": "name",
+    "pattern": "_(\\d+)_(\\d{4}-\\d{2}-\\d{2})T",
+    "text": "7 or 30 days. The number of days and the export date are in the file name: do not rename it."
+  },
+  "freshness": "Less than an hour, according to Microsoft.",
+  "learn": "https://learn.microsoft.com/microsoft-365/admin/activity-reports/microsoft-365-copilot-agents-new",
+  "pitfalls": [
+    "The screen shows at most 100 rows, sorted by recent activity. The export contains more: trust the file.",
+    "Do not compare it with the agent registry, which covers every surface.",
+    "Someone active on two agents counts once on each row: adding up active users does not give you a number of people."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "fr",
+    "englishHeaders": "from the documentation, never seen in a file"
+  },
+  "columns": [
+    {
+      "id": "agentId",
+      "type": "identifier",
+      "names": ["Agent ID"],
+      "names_fr": ["ID de l’agent"],
+      "meaning": "Technical ID of the agent."
+    },
+    {
+      "id": "agent",
+      "type": "text",
+      "names": ["Agent name"],
+      "names_fr": ["Nom de l’assistant"],
+      "meaning": "Name of the agent.",
+      "note": "The French admin center translates “agent” as “assistant” here and as “agent” elsewhere."
+    },
+    {
+      "id": "creator",
+      "type": "text",
+      "names": ["Creator type"],
+      "names_fr": ["Type de créateur"],
+      "meaning": "Agent built by Microsoft, your organization, a person or a third party."
+    },
+    {
+      "id": "activeLicensed",
+      "type": "integer",
+      "names": ["Active users (licensed)"],
+      "names_fr": ["Utilisateurs actifs (sous licence)"],
+      "meaning": "Active people with a Microsoft 365 Copilot license."
+    },
+    {
+      "id": "activeUnlicensed",
+      "type": "integer",
+      "names": ["Active users (unlicensed)"],
+      "names_fr": ["Utilisateurs actifs (sans licence)"],
+      "meaning": "Active people without a Microsoft 365 Copilot license.",
+      "note": "Their usage can consume credits."
+    },
+    {
+      "id": "responses",
+      "type": "integer",
+      "names": ["Responses sent to users"],
+      "names_fr": ["Réponses envoyées aux utilisateurs"],
+      "meaning": "Responses sent by the agent during the period."
+    },
+    {
+      "id": "lastActivity",
+      "type": "date",
+      "names": ["Last activity date (UTC)"],
+      "names_fr": ["Date de la dernière activité (UTC)"],
+      "meaning": "Last use.",
+      "note": "Written “14 déc. 2026” in a French admin center."
+    }
+  ]
+}

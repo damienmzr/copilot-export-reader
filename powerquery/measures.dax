@@ -1,0 +1,26 @@
+// Eight measures, tried in the Excel data model. One table per query, named as shown.
+// Comma separator, for English regional settings.
+
+// Table copilot_users
+Active people := COUNTROWS(FILTER(copilot_users, copilot_users[latest_export] && (copilot_users[prompts] > 0 || copilot_users[activeDays] > 0 || (copilot_users[lastActivity] >= copilot_users[period_start] && copilot_users[lastActivity] <= copilot_users[period_end])))) + 0
+
+// Table copilot_users
+Active days, median := MEDIANX(FILTER(copilot_users, copilot_users[latest_export] && (copilot_users[prompts] > 0 || copilot_users[activeDays] > 0 || (copilot_users[lastActivity] >= copilot_users[period_start] && copilot_users[lastActivity] <= copilot_users[period_end]))), copilot_users[activeDays])
+
+// Table copilot_users
+People without activity := COUNTROWS(FILTER(copilot_users, copilot_users[latest_export])) - [Active people]
+
+// Table chat_users
+Candidates for a license := COUNTROWS(FILTER(chat_users, chat_users[latest_export] && chat_users[activeDays] >= 8)) + 0
+
+// Table agents_agents
+Shared agents := COUNTROWS(FILTER(agents_agents, agents_agents[latest_export] && agents_agents[activeLicensed] + agents_agents[activeUnlicensed] >= 2)) + 0
+
+// Table pp_agents
+Power Platform billed credits := SUMX(FILTER(pp_agents, pp_agents[latest_export]), pp_agents[credits])
+
+// Table costs_services
+Microsoft 365 service credits := SUMX(FILTER(costs_services, costs_services[latest_export]), costs_services[credits])
+
+// Table pp_agents
+Share of the top three := DIVIDE(SUMX(TOPN(3, SUMMARIZE(FILTER(pp_agents, pp_agents[latest_export]), pp_agents[agentId], "total", SUM(pp_agents[credits])), [total], DESC), [total]), [Power Platform billed credits])

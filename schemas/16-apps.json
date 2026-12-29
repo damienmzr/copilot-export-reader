@@ -1,0 +1,114 @@
+{
+  "id": "apps",
+  "order": 16,
+  "title": "Apps, full list",
+  "family": "inventory",
+  "console": "Microsoft 365 admin center",
+  "path": "Apps > All apps > Export",
+  "file": "Toutes les applications.csv",
+  "pattern": "^$",
+  "grain": "One row per app.",
+  "population": "Apps managed in the admin center.",
+  "period": {
+    "origin": "none",
+    "text": "Not applicable: this is an inventory, not consumption."
+  },
+  "freshness": "Not specified.",
+  "learn": "https://learn.microsoft.com/copilot/managed-runtime/admin/apps/licensing-credits",
+  "pitfalls": [
+    "I only opened files without any app: the headers were recorded, the meaning of the columns is inferred from their names.",
+    "No credits in this file. App hosting is reported in Cost Management, service Copilot Managed Runtime."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "fr",
+    "englishHeaders": "from the documentation, never seen in a file"
+  },
+  "columns": [
+    {
+      "id": "app",
+      "type": "text",
+      "names": ["Name"],
+      "names_fr": ["Nom"],
+      "meaning": "Name of the app."
+    },
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["Owner"],
+      "names_fr": ["Propriétaire"],
+      "meaning": "Owner."
+    },
+    {
+      "id": "userId",
+      "type": "identifier",
+      "names": ["Owner ID"],
+      "names_fr": ["ID du propriétaire"],
+      "meaning": "ID of the owner."
+    },
+    {
+      "id": "status",
+      "type": "text",
+      "names": ["Status"],
+      "names_fr": ["État"],
+      "meaning": "Status of the app."
+    },
+    {
+      "id": "location",
+      "type": "text",
+      "names": ["Location"],
+      "names_fr": ["Emplacement"],
+      "meaning": "Environment or location."
+    },
+    {
+      "id": "environmentGroup",
+      "type": "text",
+      "names": ["Environment group"],
+      "names_fr": ["Groupe d’environnement"],
+      "meaning": "Group of environments."
+    },
+    {
+      "id": "createdOn",
+      "type": "date",
+      "names": ["Created on"],
+      "names_fr": ["Créé le"],
+      "meaning": "Creation date."
+    },
+    {
+      "id": "createdBy",
+      "type": "person",
+      "names": ["Created by"],
+      "names_fr": ["Créée par"],
+      "meaning": "Person who created it."
+    },
+    {
+      "id": "createdIn",
+      "type": "text",
+      "names": ["Created in"],
+      "names_fr": ["Créée dans"],
+      "meaning": "Tool used to create it."
+    },
+    {
+      "id": "modifiedOn",
+      "type": "date",
+      "names": ["Last modified on"],
+      "names_fr": ["Date de la dernière modification"],
+      "meaning": "Last change."
+    },
+    {
+      "id": "modifiedBy",
+      "type": "person",
+      "names": ["Last modified by"],
+      "names_fr": ["Dernière modification par"],
+      "meaning": "Person who changed it."
+    },
+    {
+      "id": "appId",
+      "type": "identifier",
+      "names": ["App ID"],
+      "names_fr": ["ID d’application"],
+      "meaning": "ID of the app."
+    }
+  ]
+}

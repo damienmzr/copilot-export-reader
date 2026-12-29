@@ -1,0 +1,88 @@
+{
+  "id": "costs-sessions",
+  "order": 10,
+  "title": "Cost Management, models (session details)",
+  "family": "credits",
+  "console": "Microsoft 365 admin center",
+  "path": "Copilot > Cost Management > Consumption > Models > Export",
+  "file": "M365AIConsumptionBySession.csv",
+  "pattern": "^M365AIConsumptionBySession",
+  "grain": "One row per session and per day.",
+  "population": "Sessions of the services managed in Cost Management.",
+  "period": {
+    "origin": "dates",
+    "column": "date",
+    "month": true,
+    "text": "Month to date by default. UTC dates, both ends included. The file only contains days with consumption."
+  },
+  "freshness": "Every 2 hours for the Consumption tab.",
+  "learn": "https://learn.microsoft.com/copilot/implement/usage-based-billing-copilot-credits-monitor-spending",
+  "pitfalls": [
+    "A scheduled task keeps the same session ID and comes back on every date: count distinct IDs, not rows.",
+    "Amounts in money, with no credits or currency column.",
+    "On one tenant, the sum of the rows did not match the cost shown on screen for the same period.",
+    "Names and addresses in clear text, even when the usage reports hide them."
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "console": "fr",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "date",
+      "type": "date",
+      "names": ["Date"],
+      "meaning": "Day of consumption, in UTC."
+    },
+    {
+      "id": "session",
+      "type": "identifier",
+      "names": ["Session ID"],
+      "meaning": "ID of the session."
+    },
+    {
+      "id": "userId",
+      "type": "identifier",
+      "names": ["User ID"],
+      "meaning": "Technical ID of the person."
+    },
+    {
+      "id": "name",
+      "type": "person",
+      "names": ["Display Name"],
+      "meaning": "Display name."
+    },
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["User Principal Name"],
+      "meaning": "Sign-in name, in clear text."
+    },
+    {
+      "id": "provider",
+      "type": "text",
+      "names": ["Primary Model Provider"],
+      "meaning": "Publisher of the primary model."
+    },
+    {
+      "id": "model",
+      "type": "text",
+      "names": ["Primary Model Name"],
+      "meaning": "Primary model of the session.",
+      "note": "Other models may have been used in the same session."
+    },
+    {
+      "id": "service",
+      "type": "text",
+      "names": ["AI Service"],
+      "meaning": "Service that consumed."
+    },
+    {
+      "id": "cost",
+      "type": "number",
+      "names": ["Spend"],
+      "meaning": "Estimated cost of the row."
+    }
+  ]
+}
