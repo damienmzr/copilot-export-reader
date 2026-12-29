@@ -43,7 +43,7 @@ export const customize = (tabs, original) => ({
         h('section', { class: 'card form' }, h('h3', {}, t('Colors and thresholds')),
           h('div', { class: 'colors' }, COLORS.map(([k, label]) => field(t(label), h('input', { type: 'color', value: config.colors[k], onchange: e => { config.colors[k] = e.target.value; screen.draw(); } })))),
           field(t('Assigned Copilot licenses'), h('input', { type: 'number', min: 1, value: state.licenses ?? '', placeholder: t('Billing > Licenses'), onchange: e => { state.licenses = Math.round(+e.target.value) || null; if (!state.sample) config.licenses = state.licenses; screen.draw(); } })),
-          numberField('regularDays', t('Regular usage, from (active days)'), 2, 27), numberField('frequentDays', t('Frequent usage, from (active days)'), 3, 28), numberField('sharedAgentUsers', t('Agent used by several people, from'), 2, 1000))),
+          numberField('regularDays', t('Regular usage, from (active days)'), 2, 27), numberField('frequentDays', t('Frequent usage, from (active days)'), 3, 28), numberField('sharedAgentUsers', t('Agent used by several people, from'), 2, 1000), numberField('alertShare', t('Capacity and limits to watch, from (%)'), 1, 100))),
       h('div', { class: 'pair' },
         h('section', { class: 'card form' }, h('h3', {}, t('Tabs')), tabs.map(o => check('tabs', o.id, t(o.title)))),
         h('section', { class: 'card form' }, h('h3', {}, t('Blocks of the overview')), Object.entries(BLOCKS).map(([id, x]) => check('tiles', id, t(x.title)))))

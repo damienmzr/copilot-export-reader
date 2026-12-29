@@ -10,8 +10,9 @@
   "regularDays": 8,
   "frequentDays": 16,
   "sharedAgentUsers": 2,
+  "alertShare": 80,
   "hideNames": true,
-  "tabs": ["overview", "adoption", "agents", "credits", "users", "cowork"],
+  "tabs": ["overview", "priorities", "adoption", "agents", "credits", "users", "cowork"],
   "tiles": ["rate", "apps", "agents", "credits", "capacity", "licenses", "cowork"],
   "note": ""
 }
