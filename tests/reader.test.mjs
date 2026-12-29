@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as R from '../src/reader.js';
+import { readSettings, mergeSettings } from '../src/settings.js';
 import { schemas } from '../tools/schemas.mjs';
 
 const TODAY = '2026-12-29';
@@ -216,6 +217,18 @@ test('harness of a Copilot Studio agent: read from the billed feature, never gue
   for (const files of [FILES.en, FILES.fr]) assert.deepEqual(R.agentsTable(files).map(a => a.harness).filter(Boolean).sort(), ['copilot', 'standard', 'standard', 'standard', 'standard']);
   const from = (feature, origin = 'studio') => R.harnessOf({ origin, details: feature ? [{ feature }] : [] });
   assert.equal(from('Process Agent'), 'copilot'); assert.equal(from('Generative answer'), 'standard'); assert.equal(from('App'), null); assert.equal(from(null), null); assert.equal(from('Generative answer', 'org'), null);
+});
+
+test('settings of an earlier version: read from a config.json or a saved page, cleaned', () => {
+  const now = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url), 'utf8')), tabs = now.tabs, tiles = now.tiles, take = saved => mergeSettings(now, saved, tabs, tiles);
+  const logo = 'data:image/png;base64,AAAA', saved = { title: 'Contoso', logo, licenses: 300, colors: { header: '#0a2540', usage: 'red', other: '#000000' }, tabs: ['overview', 'licenses', 'compare'], tiles: ['prompts'], hideNames: false };
+  const page = `<script type="application/json" id="config">${JSON.stringify(saved)}</script><script>alert(1)</script>`;
+  assert.deepEqual(readSettings(page), saved); assert.deepEqual(readSettings(JSON.stringify(saved)), saved);
+  for (const wrong of ['', 'a;b', '[1]', 'null', '<html></html>']) assert.equal(readSettings(wrong), null);
+  const next = take(saved); assert.deepEqual([next.title, next.logo, next.licenses, next.hideNames], ['Contoso', logo, 300, false]);
+  assert.deepEqual(next.colors, { ...now.colors, header: '#0a2540' }); assert.deepEqual(next.tabs, ['overview', 'adoption']); assert.deepEqual(next.tiles, tiles);
+  assert.deepEqual(take({ logo: 'https://example.com/a.png', licenses: 'many', regularDays: 0, agentIcons: { A: 'javascript:1' }, tabs: 'x', unknown: 1 }), now);
+  assert.deepEqual(take(now), now);
 });
 
 test('CSV for Excel: separator and decimal of the language, formulas neutralized', () => {

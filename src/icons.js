@@ -43,9 +43,9 @@ const BADGE_COLORS = ['#0b7a5c', '#5a68d8', '#b8407a', '#17758a', '#8a4fd0', '#c
 // "agentIcons" in config.json: the images of agents from the store, by agent name. "Planiscope (EU)" also finds "Planiscope".
 // An agent made in the organization never takes one: it could have the same name by chance.
 const plain = name => normalize(name.replace(/\s*\([^()]*\)\s*$/, '')) || normalize(name);
-let storeImages;
+let storeImages, storeSource;
 export function storeImage(name) {
-  if (!storeImages) { storeImages = new Map(); for (const [n, image] of Object.entries(config.agentIcons || {})) if (PICTURE.test(image)) { storeImages.set(normalize(n), image); if (!storeImages.has(plain(n))) storeImages.set(plain(n), image); } }
+  if (!storeImages || storeSource !== config.agentIcons) { storeSource = config.agentIcons; storeImages = new Map(); for (const [n, image] of Object.entries(config.agentIcons || {})) if (PICTURE.test(image)) { storeImages.set(normalize(n), image); if (!storeImages.has(plain(n))) storeImages.set(plain(n), image); } }
   return storeImages.get(normalize(name)) || storeImages.get(plain(name)) || null;
 }
 export function publisherMark(name, agents = []) {

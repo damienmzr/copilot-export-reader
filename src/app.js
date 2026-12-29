@@ -110,7 +110,7 @@ function draw(top) {
 }
 
 $('present').addEventListener('click', present);
-screen.draw = draw;
+screen.draw = draw; screen.language = chooseLanguage;
 chooseLanguage(address.get('lang') || config.language);
 state.tab = firstTab();
 if (address.has('demo')) trySample(); else draw();

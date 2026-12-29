@@ -1,14 +1,13 @@
 // What every view shares: the state, and a few interface elements.
 import { t, tx, num, longDate, shortDate, setDictionaries } from './i18n.js';
 import { latestByType, pseudonymizer, isActive, sum } from './reader.js';
+import { currentTabs } from './settings.js';
 
 const readJson = id => JSON.parse(document.getElementById(id).textContent);
 export const { schemas, examples, examplesDate, version, dictionaries } = readJson('data');
 export const config = readJson('config');
 setDictionaries(dictionaries);
-// Tabs of version 1.0 that moved: a page or a config.json saved back then keeps working.
-const MOVED = { licenses: 'adoption', indicators: 'overview' };
-config.tabs = [...new Set(config.tabs.map(id => MOVED[id] || id))];
+config.tabs = currentTabs(config.tabs);
 
 const noFilter = { search: '', license: '', profile: '', usage: '' };
 export const state = {
@@ -23,7 +22,7 @@ export const state = {
 };
 
 // app.js puts the function that redraws the screen here.
-export const screen = { draw: () => {} };
+export const screen = { draw: () => {}, language: () => {} };
 export const goTo = (tab, filters) => { state.tab = tab; if (filters) state.filters = { ...noFilter, ...filters }; screen.draw(true); };
 
 // ---------- HTML elements

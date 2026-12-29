@@ -1,29 +1,29 @@
 # Copilot Export Reader
 
-**Drop your Microsoft 365 Copilot CSV exports on a page. Get a dashboard you can read, check and make your own.**
+**Drop your Microsoft 365 Copilot CSV exports on a page. Get a dashboard with your name on it.**
 
 One HTML file, offline, no installation, no account. Your files never leave your computer.
 
 [**Try it with fictional data**](https://damienmzr.github.io/copilot-export-reader/?demo) · [Download the page](https://github.com/damienmzr/copilot-export-reader/releases/latest) · [Every export, column by column](docs/dictionary.md)
 
-![The overview, with fictional data: usage rate, regularity, apps, credits and agents](docs/overview.png)
+![Overview with fictional data: active licenses, apps, capacity, candidates for a license, agents, credits and Cowork tasks](docs/overview.png)
 
-## Why
+Microsoft spreads Copilot usage, agents and credits over several admin centers. This page reads the native exports, links the people, the agents and the credits, and never adds up two sources.
 
-Microsoft spreads Copilot usage and credits over several admin centers. Each report has its own population, its own time window and its own words. Two of them rarely give the same number, and nothing on screen tells you why.
-
-This page reads the native exports and shows, for each number, **where it comes from, which period it covers and who is counted**. It never adds up two sources.
-
-| Tab | Question it answers |
+| Tab | What you see |
 |---|---|
-| Overview | Where do we stand? |
-| Users | Who uses what? Filters, sorting, one sheet per person |
-| Licenses | Which licenses are unused, who could use one? |
-| Agents | Which agents are used, by how many people? |
-| Credits | Which agents and automations consume the most? |
-| Cowork | Tasks, estimated cost, spending limits |
-| Indicators | Eight numbers for a monthly review, ready to copy |
-| Compare | Why do two reports disagree? |
+| Overview | Everything on one screen |
+| Adoption | Apps, regularity, licenses without usage, candidates for a license |
+| Agents | The whole registry by publisher, tool and status, then the agents really used |
+| Credits | Agents, automations and AI tools, capacity, environments, billed features |
+| People | One line per person, with filters |
+| Cowork | Tasks, estimated cost, spending limits, models |
+
+**Click a person, an agent or an app** to open its sheet: instructions, owner, users, credits. Each sheet has its own export. **Present** shows one number at a time, full screen.
+
+| Agents | An agent |
+|---|---|
+| ![Agents tab: 41 agents in the registry, by publisher](docs/agents.png) | ![Sheet of an agent: people, responses, credits](docs/agent.png) |
 
 ## Use it
 
@@ -31,18 +31,18 @@ This page reads the native exports and shows, for each number, **where it comes 
 2. Drop your exports, all at once. Not sure where they are? The page lists the menu path of each one.
 3. In **Files**, confirm the period of the exports that do not contain it.
 
-Sixteen exports are recognized, with English or French headers: Copilot, Copilot Chat, Copilot Search, Agents (three tabs), agent registry, Cowork, Cost Management (four views), Copilot Studio credits (three reports) and apps.
+Seventeen exports are recognized, with English or French headers: Copilot, Copilot Chat, Copilot Search, Agents (three tabs), agent registry (list of agents, active users), Cowork, Cost Management (four views), Copilot Studio credits (three reports) and apps. One is enough to start.
 
 ### Privacy
 
 - The page has no network access: its [content security policy](src/page.html) blocks every connection. Nothing is stored in the browser either.
-- Names are replaced with numbers by default. **Hide names** shows or hides them.
+- Names are replaced with numbers by default. **Hide names** shows or hides them. Agent names and instructions stay readable: check them before you share your screen.
 - The page you save from **Customize** contains your settings and your logo, never your exports.
 - This data is not meant to evaluate individuals. Check your internal rules before you share a list of people.
 
 ## Make it yours
 
-**Without code.** Open **Customize**: title, organization, logo, colors, thresholds, tabs, numbers. Then **Save my page** and share the file with your team.
+**Without code.** Open **Customize**: title, organization, logo, colors, thresholds, tabs, blocks of the overview. Then **Save my page** and share the file with your team.
 
 **With a configuration file.** You need [Node.js](https://nodejs.org) 22 or later. There is nothing to install.
 
@@ -60,9 +60,12 @@ Your file only needs what you change from [`config.json`](config.json):
   "logo": "logo.png",
   "colors": { "header": "#0a2540" },
   "licenses": 300,
-  "tabs": ["overview", "licenses", "credits"]
+  "tabs": ["overview", "agents", "credits"],
+  "icons": { "Word": "icons/word.svg", "HR Questions": "icons/hr.png" }
 }
 ```
+
+The page comes with its own neutral icons. `icons` replaces them, by name of app, tool, publisher or agent. `agentIcons` does the same for a long list of store agents: it never applies to an agent created in-house with the same name. Microsoft and publisher logos are not included: use yours under their own terms.
 
 **With code.** Plain JavaScript, no framework, no dependency.
 
@@ -70,8 +73,9 @@ Your file only needs what you change from [`config.json`](config.json):
 |---|---|
 | `schemas/` | One file per export: headers, meaning of each column, period, pitfalls |
 | `src/reader.js` | Reads and checks the files, computes the numbers |
+| `src/links.js` | Links people, agents, apps and credits |
 | `src/views/` | One file per tab |
-| `src/charts.js`, `src/style.css` | Charts and appearance |
+| `src/swarm.js`, `src/shapes.js`, `src/style.css` | Drawings and appearance |
 | `lang/` | One file per language |
 | `examples/` | Fictional exports and the script that writes them |
 | `powerquery/` | The same reading for Excel and Power BI |
@@ -82,9 +86,19 @@ Your file only needs what you change from [`config.json`](config.json):
 
 `npm run check` rewrites the examples and the documentation, runs the tests and builds the page.
 
+## Update
+
+The page cannot look for a new version by itself: it has no network access. On GitHub, **Watch > Custom > Releases** tells you when there is one.
+
+1. Download the new page and open it.
+2. **Customize > Load my settings**, then choose your old page or your `config.json`. Title, logo, colors, thresholds and tabs come back.
+3. **Save my page**.
+
+With a clone, `git pull` and build again with the same configuration file.
+
 ## Excel, Power BI and other tools
 
-- **Export** gives six clean CSV tables: ISO dates, decimal points, and a `source_id` on every row.
+- **Export** gives seven clean CSV tables: ISO dates, decimal points, and a `source_id` that links each row to its export.
 - [`powerquery/CopilotExports.pq`](powerquery/CopilotExports.pq) reads a whole folder of exports. Paste it in a blank query named `CopilotExports`, then:
 
   ```powerquery
@@ -95,8 +109,10 @@ Your file only needs what you change from [`config.json`](config.json):
 
 ## What was checked, and what was not
 
-- Fifteen of the sixteen exports were read from real files, downloaded on December 29, 2026 from **one small French-language tenant**. The apps export was only seen without data.
+- Sixteen of the seventeen exports were read from real files, all from French-language tenants. The apps export was only seen without data.
 - Five exports have **English headers taken from the documentation**, never seen in a file: the three Agents reports, spending policies and apps. The [dictionary](docs/dictionary.md) says which. Menu paths in English also come from the documentation.
+- **The origin of an agent** comes from the registry. Without that export it is deduced, and the page says so.
+- **The harness of a Copilot Studio agent** is in no export: it is deduced from the billed features. Without billed or measured credits, nothing is shown.
 - The Power Query function and the measures give the same results as the page in Excel. **Power BI Desktop was not tested.**
 - Exports of the Copilot Dashboard, the Agent Dashboard and Copilot Code are not read yet.
 - Credits and costs are the ones in the exports. **Your Microsoft invoices are authoritative.**
