@@ -10,17 +10,16 @@
 <style>/*STYLE*/</style>
 </head>
 <body>
-<header class="header"><div class="wrap">
-  <div class="topbar">
-    <div id="brand"></div>
-    <nav id="tools" aria-label="Tools"></nav>
-    <label class="toggle" id="hide-block"><input type="checkbox" id="hide"> <span data-t="Hide names"></span></label>
-    <select id="language"></select>
-  </div>
-  <div id="headline"></div>
+<header class="header"><div class="wrap topbar">
+  <div id="brand"></div>
+  <div id="find"></div>
+  <nav id="tools" aria-label="Tools"></nav>
+  <label class="toggle" id="hide-block"><input type="checkbox" id="hide"> <span data-t="Hide names"></span></label>
+  <select id="language"></select>
+  <button type="button" id="present" data-t="Present"></button>
 </div></header>
 <div class="wrap content">
-  <nav id="tabs" aria-label="Tabs"></nav>
+  <div class="bar"><nav id="tabs" aria-label="Tabs"></nav><div id="notice"></div></div>
   <main id="view" tabindex="-1"></main>
 </div>
 <footer class="wrap footer">

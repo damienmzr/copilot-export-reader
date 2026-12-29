@@ -404,7 +404,7 @@ Generated from `schemas/`. Recorded in a French-language tenant on December 29, 
 - **Where**: Power Platform admin center, Licensing > Copilot Studio > Download report > User-Level Credit Consumption
 - **File**: `EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv`
 - **One row**: One row per person and agent.
-- **Who is in it**: People who used a Copilot Studio agent powered by the Standard harness.
+- **Who is in it**: People who used a Copilot Studio agent.
 - **Period**: 30, 60, 90 or 180 days, at the end of the file name. No date in the content.
 - **Freshness**: Not specified for this file.
 - **Documentation**: https://learn.microsoft.com/power-platform/admin/manage-copilot-studio-copilot-credits-capacity
@@ -421,6 +421,7 @@ Generated from `schemas/`. Recorded in a French-language tenant on December 29, 
 
 **Pitfalls**
 
+- Microsoft describes this report as limited to the Standard harness. Real exports also list agents of the Copilot harness, with the “Process Agent” feature in the per-agent report.
 - Addresses in clear text, even when the Microsoft 365 reports hide names.
 - Credits are charged to the environment, not to the person: this file shows who used, not who pays.
 - The ID 00000000-0000-0000-0000-000000000000, without a name, groups the sessions where the person was not signed in.
@@ -455,3 +456,64 @@ Generated from `schemas/`. Recorded in a French-language tenant on December 29, 
 
 - I only opened files without any app: the headers were recorded, the meaning of the columns is inferred from their names.
 - No credits in this file. App hosting is reported in Cost Management, service Copilot Managed Runtime.
+
+## 17. Agent registry, list of agents
+
+- **Where**: Microsoft 365 admin center, Agents > All agents > Registry > Export > A list of agents
+- **File**: `Agents_2026-12-29_09_13_20.csv`
+- **One row**: One row per entry in the registry.
+- **Who is in it**: Every agent available in your organization, used or not.
+- **Period**: None: this is an inventory. The export date is in the file name.
+- **Freshness**: Not specified by Microsoft.
+- **Documentation**: https://learn.microsoft.com/microsoft-agent-365/admin/agent-registry-overview
+
+| Column | French name, if different | Type | Meaning | Note |
+|---|---|---|---|---|
+| `Name` |  | text | Name of the agent. |  |
+| `Status` |  | text | Status in the registry: Available, Not available, Draft or Not activated. |  |
+| `Channel` |  | text | Where the agent can be used: Copilot, Teams, Outlook, Office. Several values are separated by a semicolon. |  |
+| `Date created` |  | date | Creation date. |  |
+| `Last Modified` |  | date | Last change. |  |
+| `Publisher` |  | person | Who publishes the agent. For a shared agent, the name of its creator. |  |
+| `Publisher Type` |  | text | Who owns and distributes the agent: FirstParty (Microsoft), ThirdParty (partner), LOB (published by your organization), Shared (shared by its creator). |  |
+| `Version` |  | text | Version of the agent. |  |
+| `Owner` |  | person | Sign-in name of the owner. Empty for agents from Microsoft and partners, and for agents without an owner. |  |
+| `Description` |  | text | Description written by the creator. |  |
+| `Platform` |  | text | Tool used to create the agent: Agent Builder in Microsoft 365 Copilot, Copilot Studio, SharePoint, Microsoft Foundry. Empty for agents from Microsoft, from partners or published by the organization. |  |
+| `Creator Id` |  | identifier | Technical ID of the creator. |  |
+| `Environment Id` |  | identifier | Power Platform environment. |  |
+| `Bot Id` |  | identifier | ID of a Copilot Studio agent. The same as Agent Id in the Power Platform credit reports. |  |
+| `Foundry resource Id` |  | identifier | Azure resource of the agent. | Missing from older exports. |
+| `Custom actions` |  | yes or no | Yes when the agent has actions. |  |
+| `Custom action list` |  | text | Actions, as a JSON list with name and description. |  |
+| `Title ID` |  | identifier | ID of the agent in Microsoft 365. The same as Agent ID in the Agents report. |  |
+| `Entra agent ID` |  | identifier | Identity of the agent in Microsoft Entra. | Missing from older exports. |
+| `Sensitivity` |  | text | Sensitivity label. |  |
+| `Can read OneDrive and Sharepoint items` |  | yes or no | Yes when files or sites are among its knowledge sources. |  |
+| `OneDrive and Sharepoint items` |  | text | Addresses or IDs of these files and sites. |  |
+| `Can read OneDrive files` |  | yes or no | Inferred from its name. |  |
+| `OneDrive files` |  | text | Inferred from its name. |  |
+| `OneDrive sites` |  | text | Inferred from its name. |  |
+| `Can read Sharepoint sites and files` |  | yes or no | Inferred from its name. |  |
+| `Sharepoint files` |  | text | Inferred from its name. |  |
+| `Sharepoint sites` |  | text | Inferred from its name. |  |
+| `Can extend to Graph connector` |  | yes or no | Yes when the agent uses a Copilot connector. |  |
+| `Graph connector details` |  | text | Inferred from its name. |  |
+| `Can generate images using user prompt` |  | yes or no | Yes when the agent can create images. |  |
+| `Can use code interpreter` |  | yes or no | Yes when the agent can run code. |  |
+| `Contains uploaded files` |  | yes or no | Yes when files were uploaded into the agent. |  |
+| `Uploaded files` |  | text | Names of these files, separated by a semicolon. |  |
+| `Instructions` |  | text | Instructions written by the creator, in full. | Some agents only show a reference to a file, such as $[file('…')]. |
+| `Groups shared` |  | integer | Number of groups the agent is shared with. |  |
+| `Users shared` |  | integer | Number of people the agent is shared with. |  |
+| `Deployment` |  | text | Deployment status. |  |
+| `Run Time` |  | integer | Inferred from its name. Only zeros in the files read so far. |  |
+| `Tags` |  | text | Inferred from its name. Empty in the files read so far. |  |
+| `Last used` |  | date | Inferred from its name. Empty in the files read so far: take the last activity from the Agents report. |  |
+
+**Pitfalls**
+
+- Contains names, addresses and the full instructions of every agent: do not share this file.
+- The same Copilot Studio agent can appear twice, shared by its creator and published by your organization. Microsoft describes this as expected.
+- Title ID matches the Agents report, Bot Id matches the Power Platform credit reports: this file links the two.
+- The file has far more agents than the Agents report, which only lists the ones used in the period.

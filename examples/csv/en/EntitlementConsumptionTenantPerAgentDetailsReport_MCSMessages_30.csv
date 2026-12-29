@@ -1,16 +1,16 @@
 ﻿Agent Name,Agent Id,Product,AI Feature/Billable Feature,Billed credit,Non-billed credit,Channel,Knowledge Sources,Tool Used,LLM Model,Scenario Name,Environment Id,Environment Name
-HR Questions,555745a9-699d-58c9-1d79-c3aacb1f3bea,Copilot Studio,Generative answer,1184,7021,M365 Copilot,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
-HR Questions,555745a9-699d-58c9-1d79-c3aacb1f3bea,Copilot Studio,Graph grounding,5920,31200,M365 Copilot,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
-HR Questions,555745a9-699d-58c9-1d79-c3aacb1f3bea,Copilot Studio,Generative answer,2140,0,Teams,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
-IT Help,37a65acb-5548-da65-1a67-62de90ac2004,Copilot Studio,Agent action,6335,8600,M365 Copilot,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
+HR Questions,555745a9-699d-58c9-1d79-c3aacb1f3bea,Copilot Studio,Generative answer,1184,7021,M365 Copilot,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
+HR Questions,555745a9-699d-58c9-1d79-c3aacb1f3bea,Copilot Studio,Graph grounding,5920,31200,M365 Copilot,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
+HR Questions,555745a9-699d-58c9-1d79-c3aacb1f3bea,Copilot Studio,Generative answer,2140,0,Teams,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
+IT Help,37a65acb-5548-da65-1a67-62de90ac2004,Copilot Studio,Agent action,6335,8600,M365 Copilot,,ServiceNow,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 IT Help,37a65acb-5548-da65-1a67-62de90ac2004,Copilot Studio,Classic answer,412,960,M365 Copilot,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
-Expense Reports,cbf2abde-f1ff-7ad3-0080-6ac271d1423c,Copilot Studio,Agent action,2850,400,M365 Copilot,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
+Expense Reports,cbf2abde-f1ff-7ad3-0080-6ac271d1423c,Copilot Studio,Agent action,2850,400,M365 Copilot,,Excel Online (Business),,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 Contract Review,d57bc3ee-65d2-a19c-0dcb-c28a4dd89ae3,Copilot Studio,Text and generative AI tools (premium),4280,0,,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
-New Hire Welcome,84ed1bbd-5c10-2670-bd5a-433bbca7f0c2,Copilot Studio,Generative answer,640,1240,M365 Copilot,,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
-Tender Responses,afe50459-ec55-4745-323a-1fa99ec3c05b,Copilot Studio,Generative answer,1310,220,Teams,,,,,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development
+New Hire Welcome,84ed1bbd-5c10-2670-bd5a-433bbca7f0c2,Copilot Studio,Generative answer,640,1240,M365 Copilot,SharePoint,,,,87e4210c-7d7e-6dbf-9a65-9a8329577bce,HR Production
+Tender Responses,afe50459-ec55-4745-323a-1fa99ec3c05b,Copilot Studio,Process Agent,1310,220,M365 Copilot,,,,CopilotStudio_ProcessAgent,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development
 Incoming Invoice Sorting,1e2c4c37-104e-407f-0036-281509ec5a68,Power Automate,Text and generative AI tools (premium),16420,0,,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 Email Filing,460bd02a-fdb1-3292-21cc-99c4807055f9,Power Automate,Text and generative AI tools (standard),7912.5,0,,,,,,f71ca736-c172-8446-a1c0-1cbb6efafaaa,Default Environment
 Case Reminders,06c4b112-685b-0443-90e6-28488fb8b8c1,Copilot Studio,Agent flow actions,3040.13,0,,,,,,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,Production
 Document Checks,6ee0b49a-687d-37be-3b2b-850bdaf15d09,Copilot Studio,Workflows,5105,0,workflow-agents,,,,CopilotStudio_Workflows,6fcbb1d1-4576-ec1a-c99c-fc395580f366,Business Development
-IT Help,37a65acb-5548-da65-1a67-62de90ac2004,Copilot Studio,Agent action,0,1310,pva-studio,,,,,e77989ed-2175-8e78-331b-20e477fc5582,Development
+IT Help,37a65acb-5548-da65-1a67-62de90ac2004,Copilot Studio,Agent action,0,1310,pva-studio,,ServiceNow,,,e77989ed-2175-8e78-331b-20e477fc5582,Development
 Ticket Summary,022ed765-2b7b-f9af-e0bb-a3d8f5e3e0e1,Power Automate,Text and generative AI tools (basic),934.2,0,,,,,,e77989ed-2175-8e78-331b-20e477fc5582,Development

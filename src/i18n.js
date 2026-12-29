@@ -31,4 +31,5 @@ export const num = (n, decimals = 0) => n == null ? '' : n.toLocaleString(locale
 export const percent = (part, total) => total ? (part / total).toLocaleString(locale, { style: 'percent', maximumFractionDigits: part && part / total < 0.1 ? 1 : 0 }) : '';
 const formatDate = (iso, options) => { const s = new Date(iso + 'T00:00:00Z').toLocaleDateString(locale, { timeZone: 'UTC', ...options }); return language === 'fr' ? s.replace(/^1 /, '1er ') : s; };
 export const longDate = iso => iso ? formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+export const monthName = (month, style = 'short') => formatDate(`${month}-01`, { month: style, ...(style === 'long' && { year: 'numeric' }) }).replace(/^1er /, '');
 export const shortDate = iso => formatDate(iso, { day: 'numeric', month: 'short' });

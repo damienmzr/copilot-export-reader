@@ -22,6 +22,8 @@ const TEXTS = {
     environments: ['Production', 'Production RH', 'Développement métier', 'Environnement par défaut', 'Développement'],
     policies: [['Pilotes Cowork', 'Groupe Pilotes'], ['Applications internes', 'Toute l’organisation']], billing: 'Paiement à l’utilisation', active: 'Active', yes: 'Oui',
     apps: ['Réservation de salles', 'Suivi des visites', 'Demande de matériel', 'Annuaire des compétences', 'Boîte à idées', 'Planning des astreintes', 'Prêt de véhicules'], states: ['Brouillon', 'Publiée'],
+    unused: ['Suivi des formations', 'Essai de janvier', 'Glossaire interne'], acronym: 'Développez chaque sigle à sa première apparition.',
+    instructions: name => `Vous êtes l’agent « ${name} ».\n\nObjectif\nAider les équipes sur leurs demandes du quotidien, en français simple.\n\nSources\nRépondez uniquement à partir des documents reliés à l’agent. Citez le titre du document utilisé.\n\nRègles\n1. Si la réponse n’est pas dans les documents, dites-le et indiquez le service à contacter.\n2. Ne donnez jamais d’information sur une personne.\n3. Répondez en cinq phrases au plus, puis proposez une suite.\n\nTon\nPrécis, courtois, sans jargon.\n\nContact\nalix.fictif@exemple.test`, description: name => `Agent fictif « ${name} », pour l’exemple. Contact : alix.fictif@exemple.test`, uploads: 'Guide fictif.pdf;Modèles de réponses.docx',
     files: { users: 'Utilisateurs', pairs: 'Utilisateurs_et_agents', apps: 'Toutes les applications.csv' }
   },
   en: {
@@ -34,6 +36,8 @@ const TEXTS = {
     environments: ['Production', 'HR Production', 'Business Development', 'Default Environment', 'Development'],
     policies: [['Cowork Pilots', 'Pilot Group'], ['Internal Apps', 'Entire organization']], billing: 'Pay-as-you-go', active: 'Active', yes: 'Yes',
     apps: ['Room Booking', 'Visit Tracking', 'Equipment Requests', 'Skills Directory', 'Idea Box', 'On-call Planning', 'Vehicle Loans'], states: ['Draft', 'Published'],
+    unused: ['Training Follow-up', 'January Trial', 'Internal Glossary'], acronym: 'Spell out each acronym the first time it appears.',
+    instructions: name => `You are the “${name}” agent.\n\nPurpose\nHelp teams with their daily requests, in plain English.\n\nSources\nAnswer only from the documents linked to the agent. Quote the title of the document you used.\n\nRules\n1. If the answer is not in the documents, say so and name the department to contact.\n2. Never give information about a person.\n3. Answer in five sentences at most, then suggest a next step.\n\nTone\nPrecise, courteous, no jargon.\n\nContact\nalix.fictional@example.test`, description: name => `Fictional agent “${name}”, for the example. Contact: alix.fictional@example.test`, uploads: 'Fictional guide.pdf;Answer templates.docx',
     files: { users: 'Users', pairs: 'Users_and_agents', apps: 'All apps.csv' }
   }
 };
@@ -48,7 +52,7 @@ function generate(language) {
   // ---------- tools
   let seed = 20261229;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647, integer = (a, b) => a + Math.floor(random() * (b - a + 1)), pick = list => list[Math.floor(random() * list.length)];
-  const cell = v => /[",]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
+  const cell = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
   const headersOf = id => schemas.find(s => s.id === id).columns.filter(c => !c.optional).map(c => (french && c.names_fr || c.names)[0]);
   const write = (id, name, rows, { bom = true, end = '\r\n' } = {}) => fs.writeFileSync(new URL(name, folder), (bom ? '\uFEFF' : '') + [headersOf(id), ...rows].map(r => r.map(cell).join(',')).join(end) + end);
   const wordDate = n => { const d = day(n), m = T.months[d.getUTCMonth()]; return french ? `${d.getUTCDate()} ${m} ${d.getUTCFullYear()}` : `${m} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
@@ -111,23 +115,46 @@ function generate(language) {
   const items = [ // name, product, feature, billed, non-billed, channel, scenario, environment
     [hrAgent, studio, answer, 1184, 7021, chat, '', hr], [hrAgent, studio, 'Graph grounding', 5920, 31200, chat, '', hr], [hrAgent, studio, answer, 2140, 0, 'Teams', '', hr],
     [itAgent, studio, action, 6335, 8600, chat, '', prod], [itAgent, studio, 'Classic answer', 412, 960, chat, '', prod], [expenses, studio, action, 2850, 400, chat, '', prod],
-    [contracts, studio, `${tools} (premium)`, 4280, 0, '', '', prod], [welcome, studio, answer, 640, 1240, chat, '', hr], [tenders, studio, answer, 1310, 220, 'Teams', '', business],
+    [contracts, studio, `${tools} (premium)`, 4280, 0, '', '', prod], [welcome, studio, answer, 640, 1240, chat, '', hr], [tenders, studio, 'Process Agent', 1310, 220, chat, 'CopilotStudio_ProcessAgent', business],
     [invoices, automate, `${tools} (premium)`, 16420, 0, '', '', prod], [mails, automate, `${tools} (standard)`, 7912.5, 0, '', '', fallback], [reminders, studio, 'Agent flow actions', 3040.13, 0, '', '', prod],
     [documents, studio, 'Workflows', 5105, 0, 'workflow-agents', 'CopilotStudio_Workflows', business], [itAgent, studio, action, 0, 1310, 'pva-studio', '', dev], [tickets, automate, `${tools} (basic)`, 934.2, 0, '', '', dev]];
-  write('pp-agents', 'EntitlementConsumptionTenantPerAgentDetailsReport_MCSMessages_30.csv', items.map(([name, product, feature, billed, nonBilled, channel, scenario, e]) => [name, guid('a' + name), product, feature, billed, nonBilled, channel, '', '', '', scenario, e.id, e.name]));
+  write('pp-agents', 'EntitlementConsumptionTenantPerAgentDetailsReport_MCSMessages_30.csv', items.map(([name, product, feature, billed, nonBilled, channel, scenario, e]) => [name, guid('a' + name), product, feature, billed, nonBilled, channel, feature === 'Graph grounding' || feature === answer ? 'SharePoint' : '', { [itAgent]: 'ServiceNow', [expenses]: 'Excel Online (Business)' }[feature === action ? name : ''] || '', '', scenario, e.id, e.name]));
   const days = [];
   for (const e of environments) {
     const target = items.filter(x => x[7] === e).reduce((s, x) => s + x[3], 0);
     const weights = Array.from({ length: 30 }, (_, n) => { const w = day(n + 1).getUTCDay(); return (w === 0 || w === 6 ? .25 : 1) * (.6 + random() * .8) * (e === prod && n < 9 ? 1.9 : 1); }), all = weights.reduce((a, b) => a + b);
     weights.forEach((x, n) => {
       const quantity = +(target * x / all).toFixed(2), d = day(n + 1);
-      if (quantity) days.push(['', '', e.id, e.name, 'MCSMessages', e === prod ? 40000 : 0, e === prod ? quantity : 0, e === prod ? 0 : quantity, `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()} 12:00:00 AM`]);
+      if (quantity) days.push(['', '', e.id, e.name, 'MCSMessages', e === prod ? 36000 : 0, e === prod ? quantity : 0, e === prod ? 0 : quantity, `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()} 12:00:00 AM`]);
     });
   }
   write('pp-environments', 'EntitlementConsumptionTenantDetailsReport_MCSMessages_30.csv', days);
-  const main = [hrAgent, itAgent, expenses];
-  write('pp-users', 'EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv', [...others.slice(0, 74).map((p, i) => [p, main[i % 3], integer(20, 420), 0]), ...licensed.slice(0, 120).map((p, i) => [p, main[i % 3], 0, integer(20, 380)])].map(([p, agent, billable, covered]) => [p.id, p.address, guid('a' + agent), agent, billable, billable + covered, covered ? 'True' : 'False']));
+  // Who used which agent. What people consume never exceeds what the agent was billed. One person out of three uses two agents.
+  const left = kind => Object.fromEntries([hrAgent, itAgent, expenses, welcome, tenders].map(a => [a, items.filter(x => x[0] === a).reduce((s, x) => s + x[kind], 0)])), billable = left(3), covered = left(4);
+  const take = (pool, n, other) => { const [agent] = Object.entries(pool).filter(([a]) => a !== other).sort((a, b) => b[1] - a[1])[0]; pool[agent] -= n; return agent; };
+  const uses = [...others.slice(0, 74).map(p => [p, integer(20, 420), billable]), ...licensed.slice(0, 120).map(p => [p, integer(20, 380), covered])].flatMap(([p, n, pool], i) => {
+    if (i % 3) return [[p, take(pool, n), n, pool]];
+    const part = Math.round(n * .6), first = take(pool, part); return [[p, first, part, pool], [p, take(pool, n - part, first), n - part, pool]];
+  });
+  write('pp-users', 'EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv', uses.map(([p, agent, n, pool]) => [p.id, p.address, guid('a' + agent), agent, pool === billable ? n : 0, n, pool === covered ? 'True' : 'False']));
   write('apps', T.files.apps, T.apps.map((name, i) => [name, people[i].name, people[i].id, T.states[i % 3 ? 1 : 0], prod.name, prod.name, '2026-11-1' + i, people[i].name, 'Cowork', '2026-12-0' + (i + 3), people[i].name, guid(name)]));
+  // ---------- agent registry: used or not. The first agent has two entries, as Microsoft describes: published by the organization, and shared by its creator with the Bot Id.
+  const billedAgents = [hrAgent, itAgent, expenses, welcome, tenders], stamp = (n, k) => `${iso(n)} ${two(7 + k % 12)}:${two(k * 7 % 60)}:00Z`;
+  const entry = (name, k, more = {}) => {
+    const o = { agent: name, status: 'Available', channel: k % 4 ? 'Copilot' : 'Teams;Copilot', createdOn: stamp(322 - k * 10, k), modifiedOn: stamp(Math.min(321 - k * 10, k % 6 ? 40 + k : 195 + k), k), publisher: people[k * 3].name, publisherType: 'Shared', version: `1.0.${k % 5}`, owner: people[k * 3].address, description: T.description(name), platform: 'Agent Builder in Microsoft 365 Copilot', creatorId: people[k * 3].id, titleId: 'T_' + guid(name), images: k % 3 ? '' : 'Yes', code: k % 4 ? '' : 'Yes', instructions: T.instructions(name), deployment: 'Not deployed', runtime: 0, ...more };
+    return schemas.find(s => s.id === 'registry-agents').columns.filter(c => !c.optional).map(c => o[c.id] ?? '');
+  };
+  const studioEntry = name => ({ platform: 'Copilot Studio', botId: guid('a' + name), environmentId: items.find(x => x[0] === name)[7].id, readsItems: 'Yes', actions: name === itAgent ? 'Yes' : '', actionList: name === itAgent ? JSON.stringify([{ name: 'ServiceNow', description: '' }]) : '', sharedUsers: 4, sharedGroups: 2 }), published = { publisherType: 'LOB', platform: '', owner: '', publisher: T.domain, instructions: '', deployment: '' };
+  write('registry-agents', 'Agents_2026-12-29_09_13_20.csv', [
+    ...AGENT_FIGURES.map(([creator], i) => {
+      const name = T.agents[i];
+      if (creator === 'ms') return entry(name, i, { publisherType: 'FirstParty', publisher: 'Microsoft Corporation', owner: '', creatorId: '', platform: '', deployment: '', instructions: i % 2 ? "$[file('instructions.txt')]" : '' });
+      if (i && billedAgents.includes(name)) return entry(name, i, studioEntry(name));
+      return entry(name, i, creator === 'org' ? published : i === 19 ? { platform: 'SharePoint' } : i === 24 ? { platform: 'Microsoft Foundry', instructions: '' } : i === 20 ? { hasFiles: 'Yes', uploadedFiles: T.uploads, sharedUsers: 6 } : {});
+    }),
+    entry(hrAgent, 0, { ...studioEntry(hrAgent), titleId: 'T_' + guid('shared' + hrAgent) }), ...T.unused.map((name, i) => entry(name, 8 + i, { status: ['Draft', 'Not available', 'Available'][i], channel: i ? 'Copilot' : '', ...(i === 2 && { instructions: `${T.instructions(name)}\n${T.acronym}` }) })),
+    // From the store: names and publishers are invented.
+    ...[['Planiscope', 'Planiscope SAS'], ['Planiscope Reports', 'Planiscope SAS'], ['Notula', 'Notula Software'], ['Fretoria', 'Fretoria Ltd'], ['Quizzarium', 'Quizzarium GmbH'], ['Contractelle', 'Contractelle']].map(([name, publisher], i) => entry(name, 12 + i, { publisherType: 'ThirdParty', publisher, owner: '', creatorId: '', platform: '', deployment: '', instructions: '', actions: 'Yes', status: i === 2 ? 'Available' : i === 4 ? 'Not activated' : 'Not available', channel: 'Teams;Outlook;Copilot' }))]);
   console.log(`${language}: ${fs.readdirSync(folder).length} fictional exports written`);
 }
 Object.keys(TEXTS).forEach(generate);

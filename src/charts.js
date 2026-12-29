@@ -1,7 +1,7 @@
 // The charts, in HTML and SVG, without any library.
-import { t, num, percent, longDate, shortDate } from './i18n.js';
+import { t, num, longDate, shortDate } from './i18n.js';
 import { addDays } from './reader.js';
-import { h, tooltip, credits, people } from './base.js';
+import { h, tooltip, credits } from './base.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 function svg(tag, attributes, ...children) {
@@ -11,23 +11,6 @@ function svg(tag, attributes, ...children) {
   return e;
 }
 export const legend = series => h('div', { class: 'legend' }, series.map(s => h('span', {}, h('i', { style: `background:${s.color}` }), s.name)));
-
-// The ring of the header: a part of a whole.
-export function ring(share, label, below) {
-  const r = 52, turn = 2 * Math.PI * r, p = Math.max(0, Math.min(1, share)), circle = props => svg('circle', { cx: 60, cy: 60, r, fill: 'none', 'stroke-width': 11, ...props });
-  return h('div', { class: 'ring' }, svg('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' },
-    circle({ stroke: 'currentColor', 'stroke-opacity': 0.18 }),
-    circle({ stroke: 'var(--glow)', 'stroke-linecap': 'round', 'stroke-dasharray': `${turn * p} ${turn}`, transform: 'rotate(-90 60 60)' })),
-  h('p', {}, h('b', {}, label), h('span', {}, below)));
-}
-
-// One bar cut into ordered slices, values below.
-export function slices(parts) {
-  const total = parts.reduce((s, p) => s + p.value, 0);
-  return h('div', { class: 'slices' },
-    h('div', { class: 'band' }, parts.map((p, i) => p.value > 0 && h('i', { tabindex: 0, class: `s${i}`, style: `flex:${p.value} 0 0`, tip: `${p.name}\n${people(p.value)}, ${percent(p.value, total)}` }))),
-    h('ul', {}, parts.map((p, i) => h('li', {}, h('p', {}, h('b', {}, num(p.value)), ' ', h('small', {}, percent(p.value, total))), h('p', {}, h('i', { class: `s${i}` }), p.name), p.note && h('small', {}, p.note)))));
-}
 
 // Horizontal bars. Several series are stacked. `max` sets the full length (the number of people, 100…).
 export function bars(rows, series, { format = num, max, label } = {}) {
@@ -72,18 +55,4 @@ export function columns(known, series) {
     const every = Math.ceil(days.length / labels); if (i % every === 0 && i + every / 2 < days.length) dateLabel(LEFT + (i + 0.5) * step, d.date);
   });
   return h('div', { class: 'chart' }, series.length > 1 && legend(series), picture);
-}
-
-// Cumulative area facing a dashed limit. `points`: [{ date, total, allocated }]
-export function cumulative(points, usedName, limitName) {
-  const limited = points.some(p => p.allocated), max = roundUp(Math.max(1, ...points.map(p => Math.max(p.total, p.allocated || 0))));
-  const { width, y, picture, hover, dateLabel, labels } = frame(max, `${usedName}: ${num(points.at(-1).total)}, ${longDate(points.at(-1).date)}`);
-  const step = (width - LEFT - 40) / Math.max(1, points.length - 1), x = i => LEFT + 20 + i * step, line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.total)}`).join('');
-  picture.append(svg('path', { d: `${line}L${x(points.length - 1)},${HEIGHT - BOTTOM}L${x(0)},${HEIGHT - BOTTOM}z`, fill: 'var(--usage)', 'fill-opacity': 0.13 }), svg('path', { d: line, fill: 'none', stroke: 'var(--usage)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
-  if (limited) picture.append(svg('path', { d: points.map((p, i) => i ? `H${x(i)}V${y(p.allocated || 0)}` : `M${x(0)},${y(p.allocated || 0)}`).join(''), fill: 'none', stroke: 'var(--credits)', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
-  points.forEach((p, i) => {
-    hover(x(i) - step / 2, step, `${longDate(p.date)}\n${usedName}: ${credits(p.total)}${p.allocated ? `\n${limitName}: ${num(p.allocated)}` : ''}`);
-    const every = Math.ceil(points.length / labels); if (i % every === 0 && i + every / 2 < points.length) dateLabel(x(i), p.date);
-  });
-  return h('div', { class: 'chart' }, legend([{ name: usedName, color: 'var(--usage)' }, ...(limited ? [{ name: limitName, color: 'var(--credits)' }] : [])]), picture);
 }
