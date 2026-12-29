@@ -1,6 +1,6 @@
 // Every agent: which ones are used, by how many people, what they cost, and what the registry says about the others.
 import { t, tx, num, longDate } from '../i18n.js';
-import { fileOf, credits, h, card, table, sources, missingExport, total, rowCount, button } from '../base.js';
+import { state, fileOf, credits, h, card, table, sources, missingExport, total, rowCount, button } from '../base.js';
 import { normalize, isUsed, ORIGINS, HARNESSES, originDeduced } from '../reader.js';
 import { allAgents, agentName, agentsByUse, agentsByPeople, agentsByMeasure, creditOnlyAgents, useWords, byOrigin, originCounts, harnessCounts } from '../links.js';
 import { agentLabel, originLabel, harnessTag, personLabelled } from '../icons.js';
@@ -39,6 +39,7 @@ export const agents = {
     const f = fileOf('agents-agents'), users = fileOf('agents-users'), registry = fileOf('registry-users'), listed = fileOf('registry-agents'), billing = fileOf('pp-agents'), list = allAgents(), BY = { responses: agentsByUse, people: agentsByPeople, credits: agentsByMeasure };
     if (!list.length) return card(t('Agents'), null, missingExport('agents-agents'));
     const all = agentList(list, listed), facts = fleet(), used = f && headline(reportedAgents().length, { after: t('agents used') }, [[sharedAgents(), severalPeople()[0]], [reportedAgents().length - sharedAgents(), severalPeople()[1]], users && [users.rows.length, t('people')], [total(f, 'responses'), t('responses')], registry && [total(registry, 'sessions'), t('sessions, registry')], creditOnlyAgents() > 0 && [creditOnlyAgents(), t('others, only in the credit report')]]);
+    if (state.pick) { const { name, agents: chosen } = state.pick; state.pick = null; queueMicrotask(() => all.only(name, chosen)); }   // asked by another tab
     return [
       facts ? fleetHeadline(facts) : used, card(t('Agent registry'), null, facts ? fleetContent(facts, all.only) : missingExport('registry-agents')),
       card(t('Agents used'), null, facts && used, f ? chart((what, origin) => threeShapes(BY[what](byOrigin(), origin)), t('Agents used'), { filter: { label: t('Origin'), list: what => [['', t('All')], ...originCounts(what).flatMap(([o, n]) => [[o, [originLabel(o), h('b', {}, n)]], ...(o === 'studio' ? harnessCounts(what).map(([x, k]) => [x, [harnessTag(x), h('b', {}, k)]]) : [])])], change: all.choose }, audiences: [['responses', t('By responses')], ['people', t('By people')], ...(billing ? [['credits', t('By measured credits')]] : [])], open: openSheet, tall: true }) : missingExport('agents-agents')),

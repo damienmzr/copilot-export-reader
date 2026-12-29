@@ -5,6 +5,7 @@ import { h, config, state, screen, schemas, examples, examplesDate, version, but
 import { search } from './sheet.js';
 import { present, canPresent } from './present.js';
 import { overview } from './views/overview.js';
+import { priorities } from './views/priorities.js';
 import { adoption } from './views/adoption.js';
 import { users } from './views/users.js';
 import { agents } from './views/agents.js';
@@ -19,7 +20,7 @@ const $ = id => document.getElementById(id);
 const address = new URLSearchParams(location.search);                          // ?lang=fr and ?demo
 
 // To add a tab: write its view in src/views/, import it above, add it here, then name it in config.json.
-const TABS = [overview, adoption, agents, creditsView, users, cowork];
+const TABS = [overview, priorities, adoption, agents, creditsView, users, cowork];
 const customizeView = customize(TABS, originalPage);
 const TOOLS = [files, exportView, customizeView];
 
