@@ -28,7 +28,7 @@ const roundUp = v => { const p = 10 ** Math.floor(Math.log10(v || 1)); return [1
 const HEIGHT = 250, LEFT = 58, BOTTOM = 28;
 
 function frame(max, description) {
-  const width = innerWidth < 760 ? 340 : 560, y = v => HEIGHT - BOTTOM - v / max * (HEIGHT - BOTTOM - 12);
+  const width = window.innerWidth < 760 ? 340 : 560, y = v => HEIGHT - BOTTOM - v / max * (HEIGHT - BOTTOM - 12);
   const picture = svg('svg', { viewBox: `0 0 ${width} ${HEIGHT}`, role: 'img', 'aria-label': description });
   for (const part of [0, 0.25, 0.5, 0.75, 1]) picture.append(
     svg('line', { x1: LEFT, x2: width, y1: y(part * max), y2: y(part * max), stroke: 'var(--line)' }),

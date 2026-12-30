@@ -15,7 +15,8 @@ const TEXTS = {
   fr: {
     months: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
     weekdays: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
-    surnames: 'Fictif Exemple Modele Specimen Essai Maquette Gabarit Patron Echantillon Prototype Brouillon Croquis Esquisse Canevas Calque Ebauche Demo Factice Simule Invente Imagine Theorique Hypothese', domain: 'exemple.test',
+    surnames: 'Fictif Exemple Modele Specimen Essai Maquette Gabarit Patron Echantillon Prototype Brouillon Croquis Esquisse Canevas Calque Ebauche Demo Factice Simule Invente Imagine Theorique Hypothese', domain: 'exemple.test', subsidiary: 'filiale.test',
+    departments: ['Direction financière', 'Direction commerciale', 'Ressources humaines', 'Systèmes d’information', 'Juridique', 'Relation client', 'Communication', 'Achats'],
     agents: ['Questions RH', 'Aide informatique', 'Notes de frais', 'Researcher', 'Analyst', 'Relecture de contrats', 'Accueil des nouveaux', 'Fiches produits', 'Veille réglementaire', 'Préparation des comités', 'Traduction technique', 'Réponses aux appels d’offres', 'Prompt Coach', 'Suivi des chantiers', 'Synthèse de réunions', 'Plan de communication', 'Rédaction d’e-mails', 'Tri de ma messagerie', 'Analyse des ventes', 'Questions d’audit', 'Idées d’ateliers', 'Résumé de lectures', 'Contrôle orthographique', 'Budget de service', 'Quiz sécurité', 'Agenda partagé', 'Fiche de poste', 'Compte rendu express', 'Essai de Sam', 'Test du mardi', 'Copie de Questions RH', 'Nouvel agent'],
     flows: ['Tri des factures entrantes', 'Classement des e-mails', 'Relance des dossiers', 'Contrôle des pièces', 'Résumé des tickets'],
     creators: { org: 'Agent créé par votre organisation', me: 'Agent créé par l’utilisateur(-trice)', ms: 'Agent créé par Microsoft Corporation' },
@@ -24,12 +25,13 @@ const TEXTS = {
     apps: ['Réservation de salles', 'Suivi des visites', 'Demande de matériel', 'Annuaire des compétences', 'Boîte à idées', 'Planning des astreintes', 'Prêt de véhicules'], states: ['Brouillon', 'Publiée'],
     unused: ['Suivi des formations', 'Essai de janvier', 'Glossaire interne'], acronym: 'Développez chaque sigle à sa première apparition.',
     instructions: name => `Vous êtes l’agent « ${name} ».\n\nObjectif\nAider les équipes sur leurs demandes du quotidien, en français simple.\n\nSources\nRépondez uniquement à partir des documents reliés à l’agent. Citez le titre du document utilisé.\n\nRègles\n1. Si la réponse n’est pas dans les documents, dites-le et indiquez le service à contacter.\n2. Ne donnez jamais d’information sur une personne.\n3. Répondez en cinq phrases au plus, puis proposez une suite.\n\nTon\nPrécis, courtois, sans jargon.\n\nContact\nalix.fictif@exemple.test`, description: name => `Agent fictif « ${name} », pour l’exemple. Contact : alix.fictif@exemple.test`, uploads: 'Guide fictif.pdf;Modèles de réponses.docx',
-    files: { users: 'Utilisateurs', pairs: 'Utilisateurs_et_agents', apps: 'Toutes les applications.csv' }
+    files: { users: 'Utilisateurs', pairs: 'Utilisateurs_et_agents', apps: 'Toutes les applications.csv', directory: 'Utilisateurs Entra.csv' }
   },
   en: {
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-    surnames: 'Fictional Example Model Specimen Trial Mockup Template Pattern Sample Prototype Draft Sketch Outline Canvas Tracing Rough Demo Dummy Simulated Invented Imagined Theoretical Hypothesis', domain: 'example.test',
+    surnames: 'Fictional Example Model Specimen Trial Mockup Template Pattern Sample Prototype Draft Sketch Outline Canvas Tracing Rough Demo Dummy Simulated Invented Imagined Theoretical Hypothesis', domain: 'example.test', subsidiary: 'subsidiary.test',
+    departments: ['Finance', 'Sales', 'Human Resources', 'Information Technology', 'Legal', 'Customer Service', 'Communications', 'Purchasing'],
     agents: ['HR Questions', 'IT Help', 'Expense Reports', 'Researcher', 'Analyst', 'Contract Review', 'New Hire Welcome', 'Product Sheets', 'Regulatory Watch', 'Committee Preparation', 'Technical Translation', 'Tender Responses', 'Prompt Coach', 'Site Follow-up', 'Meeting Summary', 'Communication Plan', 'Email Writing', 'My Inbox Sorter', 'Sales Analysis', 'Audit Questions', 'Workshop Ideas', 'Reading Digest', 'Spell Checker', 'Department Budget', 'Security Quiz', 'Shared Calendar', 'Job Description', 'Quick Minutes', 'Sam’s Trial', 'Tuesday Test', 'Copy of HR Questions', 'New Agent'],
     flows: ['Incoming Invoice Sorting', 'Email Filing', 'Case Reminders', 'Document Checks', 'Ticket Summary'],
     creators: { org: 'Agent created by your organization', me: 'Agent created by user', ms: 'Agent created by Microsoft Corporation' },
@@ -38,7 +40,7 @@ const TEXTS = {
     apps: ['Room Booking', 'Visit Tracking', 'Equipment Requests', 'Skills Directory', 'Idea Box', 'On-call Planning', 'Vehicle Loans'], states: ['Draft', 'Published'],
     unused: ['Training Follow-up', 'January Trial', 'Internal Glossary'], acronym: 'Spell out each acronym the first time it appears.',
     instructions: name => `You are the “${name}” agent.\n\nPurpose\nHelp teams with their daily requests, in plain English.\n\nSources\nAnswer only from the documents linked to the agent. Quote the title of the document you used.\n\nRules\n1. If the answer is not in the documents, say so and name the department to contact.\n2. Never give information about a person.\n3. Answer in five sentences at most, then suggest a next step.\n\nTone\nPrecise, courteous, no jargon.\n\nContact\nalix.fictional@example.test`, description: name => `Fictional agent “${name}”, for the example. Contact: alix.fictional@example.test`, uploads: 'Fictional guide.pdf;Answer templates.docx',
-    files: { users: 'Users', pairs: 'Users_and_agents', apps: 'All apps.csv' }
+    files: { users: 'Users', pairs: 'Users_and_agents', apps: 'All apps.csv', directory: 'Entra users.csv' }
   }
 };
 // Agents: creator, active people with a license, without a license, responses.
@@ -63,7 +65,7 @@ function generate(language) {
 
   // ---------- 670 invented people. 250 rows in the Copilot report for 240 assigned licenses: ten former ones, as in a real export.
   const firstNames = 'Alix Camille Charlie Claude Dominique Eden Gaby Jo Lou Maxime Morgan Noa Sacha Sam Swann Andrea Ange Celeste Dany Elie Florence Jackie Kim Leslie Marie Nour Pascal Robin Stephane Yael'.split(' '), surnames = T.surnames.split(' ');
-  const people = Array.from({ length: 670 }, (_, i) => { const name = `${firstNames[i % 30]} ${surnames[Math.floor(i / 30)]}`; return { name, address: `${name.toLowerCase().replace(' ', '.')}@${T.domain}`, id: guid(name) }; });
+  const people = Array.from({ length: 670 }, (_, i) => { const name = `${firstNames[i % 30]} ${surnames[Math.floor(i / 30)]}`; return { name, address: `${name.toLowerCase().replace(' ', '.')}@${i % 5 === 3 ? T.subsidiary : T.domain}`, id: guid(name) }; });
   const licensed = people.slice(0, 250), others = people.slice(250);
 
   // ---------- usage reports
@@ -138,6 +140,8 @@ function generate(language) {
   });
   write('pp-users', 'EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv', uses.map(([p, agent, n, pool]) => [p.id, p.address, guid('a' + agent), agent, pool === billable ? n : 0, n, pool === covered ? 'True' : 'False']));
   write('apps', T.files.apps, T.apps.map((name, i) => [name, people[i].name, people[i].id, T.states[i % 3 ? 1 : 0], prod.name, prod.name, '2026-11-1' + i, people[i].name, 'Cowork', '2026-12-0' + (i + 3), people[i].name, guid(name)]));
+  // One person out of 41 has no department, as in most directories.
+  write('directory', T.files.directory, people.map((p, i) => [p.address, i % 41 === 7 ? '' : T.departments[(i * 7 + Math.floor(i / 9)) % 8]]));
   // ---------- agent registry: used or not. The first agent has two entries, as Microsoft describes: published by the organization, and shared by its creator with the Bot Id.
   const billedAgents = [hrAgent, itAgent, expenses, welcome, tenders], stamp = (n, k) => `${iso(n)} ${two(7 + k % 12)}:${two(k * 7 % 60)}:00Z`;
   const entry = (name, k, more = {}) => {

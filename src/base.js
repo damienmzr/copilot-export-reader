@@ -3,18 +3,21 @@ import { t, tx, num, longDate, shortDate, setDictionaries } from './i18n.js';
 import { latestByType, pseudonymizer, isActive, sum } from './reader.js';
 import { currentTabs } from './settings.js';
 
+// Set by the SharePoint web part, which runs this page in a frame: where the exports come from. Null for a page opened from a computer.
+export const host = window.copilotHost || null;
 const readJson = id => JSON.parse(document.getElementById(id).textContent);
 export const { schemas, examples, examplesDate, version, dictionaries } = readJson('data');
 export const config = readJson('config');
 setDictionaries(dictionaries);
 config.tabs = currentTabs(config.tabs);
 
-const noFilter = { search: '', license: '', profile: '', usage: '' };
+const noFilter = { search: '', license: '', profile: '', usage: '', domain: '', department: '' };
 export const state = {
   files: [],                    // exports that were read
   tab: config.tabs[0] || 'files',
   sample: false,                // true while the fictional data is shown
   licenses: config.licenses,
+  purchased: config.purchasedLicenses,
   hideNames: config.hideNames,
   replay: true,                 // true when the entrance of numbers and charts is animated
   sort: {},                     // sort order of each table
@@ -47,7 +50,7 @@ export function tooltip(e, content, { manual = false } = {}) {
     if (Array.isArray(c)) tip.replaceChildren(h('b', {}, c[1]), c[0]); else tip.textContent = c;
     layer().append(tip); tip.hidden = false;
     const r = e.getBoundingClientRect(), b = tip.getBoundingClientRect(), px = x.clientX ?? r.left + r.width / 2, py = x.clientY ?? r.top;
-    tip.style.left = Math.max(8, Math.min(innerWidth - b.width - 8, px + 14)) + 'px';
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - b.width - 8, px + 14)) + 'px';
     tip.style.top = Math.max(8, py - b.height - 12) + 'px';
   };
   const hide = () => { tip.hidden = true; };
@@ -63,6 +66,10 @@ export const people = n => n === 1 ? t('1 person') : t('{n} people', { n });
 export const rowCount = n => n === 1 ? t('1 row') : t('{n} rows', { n });
 export const periodText = f => f.schema.family === 'inventory' ? (f.period.end ? t('on {date}', { date: longDate(f.period.end) }) : t('no period')) : !f.period.end ? t('unknown period')
   : t(f.period.certain ? tx('{start} to {end}') : tx('{start} to {end}, to confirm'), { start: (f.period.start?.slice(0, 4) === f.period.end.slice(0, 4) ? shortDate : longDate)(f.period.start), end: longDate(f.period.end) });
+// The period of an export that does not contain it, typed by the user.
+export function enterPeriod(f, { start, end }) {
+  f.period = { start, end, certain: !!(start && end), byHand: true, source: { text: tx('entered by you') } }; f.alerts = f.alerts.filter(a => !/^(Period to confirm|Unknown period)/.test(a.text));
+}
 export const sourceText = f => `${t(f.schema.title)}, ${periodText(f)}`;
 
 const personLabel = () => t('Person');

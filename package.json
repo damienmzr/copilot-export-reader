@@ -1,6 +1,6 @@
 {
   "name": "copilot-export-reader",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Reads, explains and checks the CSV usage and credit exports of Microsoft 365 Copilot. One offline HTML page.",
   "license": "MIT",
   "private": true,

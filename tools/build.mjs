@@ -1,5 +1,6 @@
 // Assembles one page, with no dependency and no network access.
 //   node tools/build.mjs [your-config.json] [output.html]
+//   node tools/build.mjs [your-config.json] sharepoint      the same page, as a module of the SharePoint web part
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -54,6 +55,13 @@ const data = {
   examples: Object.fromEntries(folder('examples/csv/').map(language => [language, folder(`examples/csv/${language}/`).map(name => ({ name, content: fs.readFileSync(new URL(`examples/csv/${language}/${name}`, root), 'utf8') }))]))
 };
 const html = read('src/page.html').replace('/*SIGNATURE*/', () => `data:image/png;base64,${fs.readFileSync(new URL('src/signature.png', root)).toString('base64')}`).replace('/*STYLE*/', () => fonts + read('src/style.css')).replace('/*CONFIG*/', () => json(config)).replace('/*DATA*/', () => json(data)).replace('/*SCRIPT*/', () => code);
+if (output === 'sharepoint') {
+  // SharePoint blocks scripts written inside a page: the code becomes a function of the web part, given the window of its frame.
+  const without = html.replace(/<script type="module">[\s\S]*<\/script>/, ''), target = new URL('sharepoint/src/webparts/copilotDashboard/page.ts', root);
+  fs.writeFileSync(target, `/* eslint-disable */\n// @ts-nocheck\n// Written by tools/build.mjs. Do not edit.\nexport const html: string = ${JSON.stringify(without)};\nexport function run(window: any): void {\nconst { document, navigator, location } = window;\n${code}\n}\n`);
+  console.log(`sharepoint/src/webparts/copilotDashboard/page.ts: ${Math.round(fs.statSync(target).size / 1024)} KB`);
+  process.exit();
+}
 fs.mkdirSync(new URL('dist/', root), { recursive: true });
 fs.writeFileSync(output, html);
 console.log(`${output instanceof URL ? 'dist/copilot-export-reader.html' : output}: ${Math.round(html.length / 1024)} KB`);

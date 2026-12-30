@@ -239,3 +239,21 @@ test('display level: kept from saved settings, an unknown one is ignored', () =>
   assert.equal(mergeSettings({ display: 'visual' }, { display: 'figures' }, [], []).display, 'figures');
   for (const display of ['huge', 3, null]) assert.equal(mergeSettings({ display: 'classic' }, { display }, [], []).display, 'classic');
 });
+
+test('memory and logo background: only a real yes or no is read from saved settings', () => {
+  const next = mergeSettings({ keep: false, logoOnWhite: false }, { keep: true, logoOnWhite: 'yes' }, [], []);
+  assert.equal(next.keep, true); assert.equal(next.logoOnWhite, false);
+});
+
+test('directory: departments join the people of the reports, personal columns are left out', () => {
+  const people = R.peopleTable(FILES.en).rows; assert.equal(people.length, 622);
+  assert.equal(new Set(people.map(p => p.department).filter(Boolean)).size, 8); assert.ok(people.some(p => !p.department));
+  assert.deepEqual([...new Set(people.map(p => p.domain))].sort(), ['example.test', 'subsidiary.test']);
+  const raw = 'userPrincipalName,displayName,jobTitle,department,telephoneNumber,streetAddress\r\nA@x.test,Ann,Buyer,Legal,+33 1 00 00 00 00,1 Secret Street\r\nb@x.test,Bob,,,,\r\n', f = R.readExport(schemas, 'any name.csv', raw, TODAY);
+  assert.equal(f.schema.id, 'directory'); assert.equal(f.alerts.length, 0);
+  const kept = R.contentToKeep(f, raw), again = R.readExport(schemas, 'any name.csv', kept, TODAY);
+  assert.ok(!/Secret|\+33|Buyer|Ann/.test(kept)); assert.deepEqual(again.rows, f.rows);
+  for (const headers of ['Nom d’utilisateur principal;Direction', 'User principal name,Department']) assert.equal(R.readExport(schemas, 'x.csv', `${headers}\r\na@x.test${headers.includes(';') ? ';' : ','}Legal\r\n`, TODAY).schema?.id, 'directory');
+  const usage = FILES.en.find(x => x.schema.id === 'copilot-users'), hidden = { ...f, rows: [{ user: '0123456789ABCDEF0123456789ABCDEF', department: 'Legal' }] };
+  assert.ok(R.peopleTable([usage, hidden]).excluded.includes(hidden)); assert.equal(R.domainOf('0123456789ABCDEF0123456789ABCDEF'), null);
+});

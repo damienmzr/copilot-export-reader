@@ -1,6 +1,6 @@
 ﻿Name,Status,Channel,Date created,Last Modified,Publisher,Publisher Type,Version,Owner,Description,Platform,Creator Id,Environment Id,Bot Id,Custom actions,Custom action list,Title ID,Sensitivity,Can read OneDrive and Sharepoint items,OneDrive and Sharepoint items,Can read OneDrive files,OneDrive files,OneDrive sites,Can read Sharepoint sites and files,Sharepoint files,Sharepoint sites,Can extend to Graph connector,Graph connector details,Can generate images using user prompt,Can use code interpreter,Contains uploaded files,Uploaded files,Instructions,Groups shared,Users shared,Deployment,Run Time,Tags,Last used
 Questions RH,Available,Teams;Copilot,2026-02-10 07:00:00Z,2026-06-17 07:00:00Z,exemple.test,LOB,1.0.0,,"Agent fictif « Questions RH », pour l’exemple. Contact : alix.fictif@exemple.test",,76be6ae4-b3e7-43e7-a395-3f87903af106,,,,,T_3aaa913f-a27c-fcc5-e1f8-817fb39a1f08,,,,,,,,,,,,Yes,Yes,,,,,,,0,,
-Aide informatique,Available,Copilot,2026-02-20 08:07:00Z,2026-11-18 08:07:00Z,Claude Fictif,Shared,1.0.1,claude.fictif@exemple.test,"Agent fictif « Aide informatique », pour l’exemple. Contact : alix.fictif@exemple.test",Copilot Studio,d56352bc-e8cc-3756-92b5-1f4a9440a445,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,67ddb56d-8007-6f68-5361-e55a032569e0,Yes,"[{""name"":""ServiceNow"",""description"":""""}]",T_9f9f9765-a572-b05a-233e-05679db78ccb,,Yes,,,,,,,,,,,,,,"Vous êtes l’agent « Aide informatique ».
+Aide informatique,Available,Copilot,2026-02-20 08:07:00Z,2026-11-18 08:07:00Z,Claude Fictif,Shared,1.0.1,claude.fictif@filiale.test,"Agent fictif « Aide informatique », pour l’exemple. Contact : alix.fictif@exemple.test",Copilot Studio,d56352bc-e8cc-3756-92b5-1f4a9440a445,d6e4a9b6-646c-62fc-48ba-a6dd6150d1f7,67ddb56d-8007-6f68-5361-e55a032569e0,Yes,"[{""name"":""ServiceNow"",""description"":""""}]",T_9f9f9765-a572-b05a-233e-05679db78ccb,,Yes,,,,,,,,,,,,,,"Vous êtes l’agent « Aide informatique ».
 
 Objectif
 Aider les équipes sur leurs demandes du quotidien, en français simple.
@@ -39,7 +39,7 @@ alix.fictif@exemple.test",2,4,Not deployed,0,,
 Researcher,Available,Copilot,2026-03-12 10:21:00Z,2026-11-16 10:21:00Z,Microsoft Corporation,FirstParty,1.0.3,,"Agent fictif « Researcher », pour l’exemple. Contact : alix.fictif@exemple.test",,,,,,,T_e333508b-3f7d-851e-4007-5d1eb5a0eae8,,,,,,,,,,,,Yes,,,,$[file('instructions.txt')],,,,0,,
 Analyst,Available,Teams;Copilot,2026-03-22 11:28:00Z,2026-11-15 11:28:00Z,Microsoft Corporation,FirstParty,1.0.4,,"Agent fictif « Analyst », pour l’exemple. Contact : alix.fictif@exemple.test",,,,,,,T_66e64a1b-4ca1-259a-31eb-c747770c446d,,,,,,,,,,,,,Yes,,,,,,,0,,
 Relecture de contrats,Available,Copilot,2026-04-01 12:35:00Z,2026-11-14 12:35:00Z,exemple.test,LOB,1.0.0,,"Agent fictif « Relecture de contrats », pour l’exemple. Contact : alix.fictif@exemple.test",,947f2006-a4b2-c147-cd30-0186b8b9c080,,,,,T_16aa61a5-a6a5-9260-857f-412e75429cea,,,,,,,,,,,,,,,,,,,,0,,
-Accueil des nouveaux,Available,Copilot,2026-04-11 13:42:00Z,2026-06-11 13:42:00Z,Dany Fictif,Shared,1.0.1,dany.fictif@exemple.test,"Agent fictif « Accueil des nouveaux », pour l’exemple. Contact : alix.fictif@exemple.test",Copilot Studio,a2c6401c-57d2-705e-7d23-0aaa06fef4e8,87e4210c-7d7e-6dbf-9a65-9a8329577bce,6a819c7a-04ca-296f-463b-5eeedb753dd0,,,T_3337647c-9f56-a858-bfc2-fbcca519bc54,,Yes,,,,,,,,,,Yes,,,,"Vous êtes l’agent « Accueil des nouveaux ».
+Accueil des nouveaux,Available,Copilot,2026-04-11 13:42:00Z,2026-06-11 13:42:00Z,Dany Fictif,Shared,1.0.1,dany.fictif@filiale.test,"Agent fictif « Accueil des nouveaux », pour l’exemple. Contact : alix.fictif@exemple.test",Copilot Studio,a2c6401c-57d2-705e-7d23-0aaa06fef4e8,87e4210c-7d7e-6dbf-9a65-9a8329577bce,6a819c7a-04ca-296f-463b-5eeedb753dd0,,,T_3337647c-9f56-a858-bfc2-fbcca519bc54,,Yes,,,,,,,,,,Yes,,,,"Vous êtes l’agent « Accueil des nouveaux ».
 
 Objectif
 Aider les équipes sur leurs demandes du quotidien, en français simple.
@@ -61,7 +61,7 @@ Fiches produits,Available,Copilot,2026-04-21 14:49:00Z,2026-11-12 14:49:00Z,exem
 Veille réglementaire,Available,Teams;Copilot,2026-05-01 15:56:00Z,2026-11-11 15:56:00Z,exemple.test,LOB,1.0.3,,"Agent fictif « Veille réglementaire », pour l’exemple. Contact : alix.fictif@exemple.test",,f766b5b7-0ff2-b568-2b5e-e26b7635ece8,,,,,T_e74273b4-191d-8d30-1c99-8f4afbd3f0e7,,,,,,,,,,,,,Yes,,,,,,,0,,
 Préparation des comités,Available,Copilot,2026-05-11 16:03:00Z,2026-11-10 16:03:00Z,exemple.test,LOB,1.0.4,,"Agent fictif « Préparation des comités », pour l’exemple. Contact : alix.fictif@exemple.test",,e1b38cec-fbbc-5201-8020-ca9270d99e72,,,,,T_fa51b4ff-49b8-f41f-d41e-e7a91725595e,,,,,,,,,,,,Yes,,,,,,,,0,,
 Traduction technique,Available,Copilot,2026-05-21 17:10:00Z,2026-11-09 17:10:00Z,exemple.test,LOB,1.0.0,,"Agent fictif « Traduction technique », pour l’exemple. Contact : alix.fictif@exemple.test",,cc84f507-ee17-3bb2-8fd4-ff9aa2e1ba1b,,,,,T_4a0c5bc0-ca1a-0095-e99a-485ff728bfa7,,,,,,,,,,,,,,,,,,,,0,,
-Réponses aux appels d’offres,Available,Copilot,2026-05-31 18:17:00Z,2026-11-08 18:17:00Z,Claude Exemple,Shared,1.0.1,claude.exemple@exemple.test,"Agent fictif « Réponses aux appels d’offres », pour l’exemple. Contact : alix.fictif@exemple.test",Copilot Studio,a33fc54a-7766-577a-2eca-1251473def0c,6fcbb1d1-4576-ec1a-c99c-fc395580f366,45324bfe-5a45-2179-ba86-a4a5b7fdea96,,,T_b952c836-0b64-a4a5-5222-95a8667e7ba6,,Yes,,,,,,,,,,,,,,"Vous êtes l’agent « Réponses aux appels d’offres ».
+Réponses aux appels d’offres,Available,Copilot,2026-05-31 18:17:00Z,2026-11-08 18:17:00Z,Claude Exemple,Shared,1.0.1,claude.exemple@filiale.test,"Agent fictif « Réponses aux appels d’offres », pour l’exemple. Contact : alix.fictif@exemple.test",Copilot Studio,a33fc54a-7766-577a-2eca-1251473def0c,6fcbb1d1-4576-ec1a-c99c-fc395580f366,45324bfe-5a45-2179-ba86-a4a5b7fdea96,,,T_b952c836-0b64-a4a5-5222-95a8667e7ba6,,Yes,,,,,,,,,,,,,,"Vous êtes l’agent « Réponses aux appels d’offres ».
 
 Objectif
 Aider les équipes sur leurs demandes du quotidien, en français simple.
@@ -117,7 +117,7 @@ Précis, courtois, sans jargon.
 
 Contact
 alix.fictif@exemple.test",,,Not deployed,0,,
-Rédaction d’e-mails,Available,Teams;Copilot,2026-07-20 11:52:00Z,2026-11-03 11:52:00Z,Dany Exemple,Shared,1.0.1,dany.exemple@exemple.test,"Agent fictif « Rédaction d’e-mails », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,a3e65db4-cc6c-9103-c6e4-60eea7a20bc1,,,,,T_45da763b-baf3-9a8d-1452-1588ec179423,,,,,,,,,,,,,Yes,,,"Vous êtes l’agent « Rédaction d’e-mails ».
+Rédaction d’e-mails,Available,Teams;Copilot,2026-07-20 11:52:00Z,2026-11-03 11:52:00Z,Dany Exemple,Shared,1.0.1,dany.exemple@filiale.test,"Agent fictif « Rédaction d’e-mails », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,a3e65db4-cc6c-9103-c6e4-60eea7a20bc1,,,,,T_45da763b-baf3-9a8d-1452-1588ec179423,,,,,,,,,,,,,Yes,,,"Vous êtes l’agent « Rédaction d’e-mails ».
 
 Objectif
 Aider les équipes sur leurs demandes du quotidien, en français simple.
@@ -207,7 +207,7 @@ Précis, courtois, sans jargon.
 
 Contact
 alix.fictif@exemple.test",,6,Not deployed,0,,
-Résumé de lectures,Available,Copilot,2026-09-08 16:27:00Z,2026-10-29 16:27:00Z,Claude Modele,Shared,1.0.1,claude.modele@exemple.test,"Agent fictif « Résumé de lectures », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,2b576f3b-dacd-f59f-f80c-c3555e27de7f,,,,,T_25c27fce-5090-63a0-6def-d12f3a84495e,,,,,,,,,,,,Yes,,,,"Vous êtes l’agent « Résumé de lectures ».
+Résumé de lectures,Available,Copilot,2026-09-08 16:27:00Z,2026-10-29 16:27:00Z,Claude Modele,Shared,1.0.1,claude.modele@filiale.test,"Agent fictif « Résumé de lectures », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,2b576f3b-dacd-f59f-f80c-c3555e27de7f,,,,,T_25c27fce-5090-63a0-6def-d12f3a84495e,,,,,,,,,,,,Yes,,,,"Vous êtes l’agent « Résumé de lectures ».
 
 Objectif
 Aider les équipes sur leurs demandes du quotidien, en français simple.
@@ -280,7 +280,7 @@ Précis, courtois, sans jargon.
 
 Contact
 alix.fictif@exemple.test",,,Not deployed,0,,
-Fiche de poste,Available,Copilot,2026-10-28 09:02:00Z,2026-10-29 09:02:00Z,Dany Modele,Shared,1.0.1,dany.modele@exemple.test,"Agent fictif « Fiche de poste », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,86c4b1f5-550c-7c96-dd70-70d97865a13b,,,,,T_4914d820-50eb-81b9-07e0-cbfa3732dbee,,,,,,,,,,,,,,,,"Vous êtes l’agent « Fiche de poste ».
+Fiche de poste,Available,Copilot,2026-10-28 09:02:00Z,2026-10-29 09:02:00Z,Dany Modele,Shared,1.0.1,dany.modele@filiale.test,"Agent fictif « Fiche de poste », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,86c4b1f5-550c-7c96-dd70-70d97865a13b,,,,,T_4914d820-50eb-81b9-07e0-cbfa3732dbee,,,,,,,,,,,,,,,,"Vous êtes l’agent « Fiche de poste ».
 
 Objectif
 Aider les équipes sur leurs demandes du quotidien, en français simple.
@@ -370,7 +370,7 @@ Précis, courtois, sans jargon.
 
 Contact
 alix.fictif@exemple.test",,,Not deployed,0,,
-Nouvel agent,Available,Copilot,2026-12-17 14:37:00Z,2026-12-18 14:37:00Z,Claude Specimen,Shared,1.0.1,claude.specimen@exemple.test,"Agent fictif « Nouvel agent », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,ff1d3e42-17ab-53a0-4a80-1953cc01de4f,,,,,T_ee67a8bd-2f76-dc77-1115-7a601ec1f682,,,,,,,,,,,,,,,,"Vous êtes l’agent « Nouvel agent ».
+Nouvel agent,Available,Copilot,2026-12-17 14:37:00Z,2026-12-18 14:37:00Z,Claude Specimen,Shared,1.0.1,claude.specimen@filiale.test,"Agent fictif « Nouvel agent », pour l’exemple. Contact : alix.fictif@exemple.test",Agent Builder in Microsoft 365 Copilot,ff1d3e42-17ab-53a0-4a80-1953cc01de4f,,,,,T_ee67a8bd-2f76-dc77-1115-7a601ec1f682,,,,,,,,,,,,,,,,"Vous êtes l’agent « Nouvel agent ».
 
 Objectif
 Aider les équipes sur leurs demandes du quotidien, en français simple.

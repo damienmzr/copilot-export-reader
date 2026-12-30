@@ -16,9 +16,9 @@ export function mergeSettings(current, saved, tabs, tiles) {
   const next = { ...current }, whole = (v, min) => Number.isInteger(v) && v >= min;
   for (const name of ['language', 'title', 'organization', 'note']) if (typeof saved[name] === 'string') next[name] = saved[name].slice(0, 160);
   if (saved.logo === '' || EMBEDDED.test(saved.logo || '')) next.logo = saved.logo;
-  if (typeof saved.hideNames === 'boolean') next.hideNames = saved.hideNames;
+  for (const name of ['hideNames', 'keep', 'logoOnWhite']) if (typeof saved[name] === 'boolean') next[name] = saved[name];
   if (DISPLAYS.includes(saved.display)) next.display = saved.display;
-  if (saved.licenses === null || whole(saved.licenses, 1)) next.licenses = saved.licenses;
+  for (const name of ['licenses', 'purchasedLicenses']) if (saved[name] === null || whole(saved[name], 1)) next[name] = saved[name];
   for (const [name, min] of [['regularDays', 2], ['frequentDays', 3], ['sharedAgentUsers', 2], ['alertShare', 1]]) if (whole(saved[name], min)) next[name] = saved[name];
   next.colors = { ...current.colors, ...Object.fromEntries(Object.entries(saved.colors || {}).filter(([k, v]) => k in current.colors && HEX_COLOR.test(v) && v !== OLD_COLORS[k])) };
   for (const name of ['icons', 'agentIcons']) next[name] = { ...current[name], ...Object.fromEntries(Object.entries(saved[name] || {}).filter(([, v]) => EMBEDDED.test(v))) };
