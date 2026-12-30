@@ -23,12 +23,12 @@ export function fleetGroups(facts, by, color = c => c) {
 }
 
 // One block: a title and lines [label, agents]. `out`: what 100 % means.
-function split(title, lines, out, choose, { limit = 8, wide } = {}) {
+export function split(title, lines, out, choose, { limit = 8, wide } = {}) {
   const kept = lines.filter(([, list]) => list.length), top = Math.max(1, ...kept.map(([, list]) => list.length)); if (!kept.length) return null;
   return h('section', { class: wide ? 'split wide' : 'split' }, h('h4', {}, title), h('ul', {}, kept.slice(0, limit).map(([label, list, name = label]) => h('li', {}, h('button', { type: 'button', onclick: () => choose(`${title}, ${name}`, list) },
     h('span', { class: 'label' }, label), h('b', {}, num(list.length)), h('small', {}, percent(list.length, out)), h('i', { style: `width:${list.length / top * 100}%` }))))));
 }
-function monthly(title, months, choose) {
+export function monthly(title, months, choose) {
   const top = Math.max(1, ...months.map(m => m[1].length));
   return h('section', { class: 'split full' }, h('h4', {}, title), h('div', { class: 'months' }, months.map(([month, list]) => h('button', { type: 'button', disabled: !list.length, 'aria-label': `${monthName(month, 'long')}, ${num(list.length)}`, onclick: () => choose(`${title}, ${monthName(month, 'long')}`, list) }, h('b', {}, num(list.length)), h('i', { style: `height:${list.length / top * 100}%` }), h('small', {}, monthName(month))))));
 }

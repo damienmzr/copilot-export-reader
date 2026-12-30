@@ -18,6 +18,7 @@ Microsoft spreads Copilot usage, agents and credits over several admin centers. 
 | Priorities | What deserves a decision: capacity, spending limits, agents with one user or no owner, idle licenses |
 | Adoption | Apps, regularity, licenses without usage, candidates for a license |
 | Agents | The whole registry by publisher, tool and status, then the agents really used |
+| Power Platform | Environments, flows, apps, agents and sites: where they are, who owns them, what they consume |
 | Credits | Agents, automations and AI tools, capacity, environments, billed features |
 | People | One line per person, with filters |
 | Cowork | Tasks, estimated cost, spending limits, models |
@@ -40,11 +41,21 @@ Microsoft spreads Copilot usage, agents and credits over several admin centers. 
 
 The same dashboard also runs on a SharePoint page, for a team: see [`sharepoint/`](sharepoint/README.md).
 
-Eighteen files are recognized, with English or French headers: Copilot, Copilot Chat, Copilot Search, Agents (three tabs), agent registry (list of agents, active users), Cowork, Cost Management (four views), Copilot Studio credits (three reports), apps, and the list of users of Microsoft Entra. One is enough to start.
+Twenty-three files are recognized, with English or French headers: Copilot, Copilot Chat, Copilot Search, Agents (three tabs), agent registry (list of agents, active users), Cowork, Cost Management (four views), Copilot Studio credits (three reports), Power Platform (inventory, Dataverse storage, three reports on requests), apps, and the list of users of Microsoft Entra. One is enough to start.
 
-The list of users adds the **department** of each person, with a filter in **People**. Only the account and the department are read and kept: phone numbers, addresses and the other columns are left out. A filter on the **domain** appears when the exports contain several.
+The list of users adds the **department** of each person, with a filter in **People**. Only the account, its ID, the name and the department are read and kept: phone numbers, addresses and the other columns are left out. The name and the ID link the flows, the apps and the requests of the Power Platform to a person.
 
-### Privacy
+## One domain at a time
+
+When the exports contain several domains, a selector at the top of the page keeps one of them, on every tab, in the presentation and in the workbook: its people, their agents, their credits, the flows and the apps that they own. An export that only knows the whole organization, such as the credits per environment and day or the storage, is left out and the page says so.
+
+## Power Platform
+
+One tab for the environments (type, managed or not, credits, Dataverse storage, requests) and for every flow, app, agent and site: where it is, who owns it, its status, its connectors. A click opens the sheet of an environment or of an element. The credits of an agent join its entry in the inventory by its ID. An admin center in French names the inventory `Stock.csv`: it is read the same way.
+
+![Power Platform tab with fictional data: environments, then flows, apps, agents and sites](docs/power-platform.png)
+
+## Privacy
 
 - The page has no network access: its [content security policy](src/page.html) blocks every connection.
 - Nothing is stored either, unless you tick **Keep my files and settings on this computer**. The exports then stay in this browser, not encrypted, until you untick it. Another local HTML page opened in the same browser could read them: leave it unticked on a shared computer. `"keep": true` in the configuration ticks it from the start.
@@ -108,15 +119,15 @@ The page comes with its own neutral icons. `icons` replaces them, by name of app
 The page cannot look for a new version by itself: it has no network access. On GitHub, **Watch > Custom > Releases** tells you when there is one.
 
 1. Download the new page and open it.
-2. **Customize > Load my settings**, then choose your old page or your `config.json`. Title, logo, colors, thresholds and tabs come back. A tab added since then is not ticked: choose it in **Tabs**.
+2. **Customize > Load my settings**, then choose your old page or your `config.json`. Title, logo, colors, thresholds and tabs come back. A tab added since then is shown: untick it in **Tabs** if you do not want it.
 3. **Save my page**.
 
 With a clone, `git pull` and build again with the same configuration file.
 
 ## Excel, Power BI and other tools
 
-- **Export > Download the Excel workbook** gives one `.xlsx` with everything linked: summary, priorities, one row per person, one row per agent, who uses which agent, apps, credits, costs, registry sessions, hosted apps and sources. One table per sheet, with filters. An export you did not add leaves its sheet out. Instructions, descriptions and file names of the agents stay out of it.
-- **Export** also gives seven clean CSV tables: ISO dates, decimal points, and a `source_id` that links each row to its export.
+- **Export > Download the Excel workbook** gives one `.xlsx` with everything linked: summary, priorities, one row per person, one row per agent, who uses which agent, apps, credits, costs, registry sessions, hosted apps, Power Platform elements, environments, requests and sources. One table per sheet, with filters. An export you did not add leaves its sheet out. Instructions, descriptions and file names of the agents stay out of it.
+- **Export** also gives nine clean CSV tables: ISO dates, decimal points, and a `source_id` that links each row to its export.
 - [`powerquery/CopilotExports.pq`](powerquery/CopilotExports.pq) reads a whole folder of exports. Paste it in a blank query named `CopilotExports`, then:
 
   ```powerquery
@@ -125,16 +136,12 @@ With a clone, `git pull` and build again with the same configuration file.
 
 - Eight measures are ready in [`measures.dax`](powerquery/measures.dax), or [`measures-semicolon.dax`](powerquery/measures-semicolon.dax) if your computer uses semicolons.
 
-## What was checked, and what was not
+## Good to know
 
-- Sixteen of the eighteen files were read from real exports, all from French-language tenants. The apps export was only seen without data. The list of users of Microsoft Entra follows the Microsoft documentation: no real file was opened.
-- Five exports have **English headers taken from the documentation**, never seen in a file: the three Agents reports, spending policies and apps. The [dictionary](docs/dictionary.md) says which. Menu paths in English also come from the documentation.
-- **The origin of an agent** comes from the registry. Without that export it is deduced, and the page says so.
-- **The harness of a Copilot Studio agent** is in no export: it is deduced from the billed features. Without billed or measured credits, nothing is shown.
-- The Excel workbook was opened in Excel for Windows, from the fictional exports. LibreOffice and Google Sheets were not tested.
-- The Power Query function and the measures give the same results as the page in Excel. **Power BI Desktop was not tested.**
-- Exports of the Copilot Dashboard, the Agent Dashboard and Copilot Code are not read yet.
 - Credits and costs are the ones in the exports. **Your Microsoft invoices are authoritative.**
+- Without the agent registry, the origin of an agent is deduced, and the page says so. The harness of a Copilot Studio agent is deduced from its billed features.
+- Exports of the Copilot Dashboard, the Agent Dashboard and Copilot Code are not read yet.
+- Some English headers come from the Microsoft documentation: the [dictionary](docs/dictionary.md) says which.
 
 If a file is not recognized, [send its header row](https://github.com/damienmzr/copilot-export-reader/issues/new/choose). **Never send a real export, even anonymized.**
 

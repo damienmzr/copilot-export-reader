@@ -2,8 +2,9 @@
 // Free texts (instructions, descriptions, file names) stay out: they can contain names that nothing replaces.
 import { t } from './i18n.js';
 import { profile, isActive, isUsed, indicators, creditCategory, ORIGINS, HARNESSES, PROFILES } from './reader.js';
-import { config, state, fileOf, personName, activeRows, sourceText } from './base.js';
-import { everyone, allAgents, findPerson, agentName, appsOf, isShared } from './links.js';
+import { config, state, fileOf, personName, activeRows, sourceText, visibleFiles, countedFiles, assigned } from './base.js';
+import { everyone, allAgents, findPerson, agentName, appsOf, isShared, platform, elementName, elementOwner, environmentName, typeName, itemStatus, environmentKind, gigabytes, storedIn } from './links.js';
+import { KINDS_OF_ITEM } from './platform.js';
 import { palette, share } from './look.js';
 import { inkOn } from './swarm.js';
 import { statusOf, ownerOf, publishedBy } from './sheet.js';
@@ -22,7 +23,7 @@ function apart(type, name, columns) {
 
 const SHEETS_OF = {
   summary() {
-    const list = indicators(state.files, { licenses: state.licenses, regularDays: config.regularDays, sharedAgentUsers: config.sharedAgentUsers }).filter(i => 'value' in i);
+    const list = indicators(countedFiles(), { licenses: assigned(), regularDays: config.regularDays, sharedAgentUsers: config.sharedAgentUsers }).filter(i => 'value' in i);
     return { name: t('Summary'), rows: list, columns: [
       fact(t('Indicator'), i => t(i.title)), { title: t('Value'), type: i => i.unit === '%' ? 'percent' : Number.isInteger(i.value) ? 'integer' : 'number', get: i => i.unit === '%' && i.value != null ? i.value / 100 : i.value, width: 14 },
       fact(t('Unit'), i => i.unit === '%' ? '' : t(i.unit)), fact(t('Detail'), i => t(i.detail.text, i.detail.vars), 'text', { width: 120 }), fact(t('Source'), i => sourceText(i.source), 'text', { width: 90 })] };
@@ -31,9 +32,9 @@ const SHEETS_OF = {
     const rows = Object.values(RULES).flatMap(rule => {
       const files = rule.needs.map(fileOf); if (files.some(f => !f)) return [];
       const r = rule.read(files, tones); if (!r || (r.list && !r.list.length)) return [];
-      return [{ title: t(rule.title), value: r.value ?? r.list.length, percent: r.format === share, after: r.after, facts: (r.facts || []).filter(Boolean).join(' · '), names: r.list?.map(agentName).join(', '), source: from(...files) }];
+      return [{ title: t(rule.title), value: r.value ?? r.list.length, percent: r.format === share, after: r.after, facts: (r.facts || []).filter(Boolean).join(' · '), names: r.list?.map(x => x.name || t('Unnamed')).join(', '), source: from(...files) }];
     });
-    return { name: t('Priorities'), rows, columns: [fact(t('To look at'), r => r.title), { title: t('Value'), type: r => r.percent ? 'percent' : 'integer', get: r => r.percent ? r.value / 100 : r.value, width: 12 }, fact(t('Out of'), r => r.after), fact(t('Detail'), r => r.facts, 'text', { width: 62 }), fact(t('Agents concerned'), r => r.names, 'text', { width: 90 }), fact(t('Source'), r => r.source, 'text', { width: 117 })] };
+    return { name: t('Priorities'), rows, columns: [fact(t('To look at'), r => r.title), { title: t('Value'), type: r => r.percent ? 'percent' : 'integer', get: r => r.percent ? r.value / 100 : r.value, width: 12 }, fact(t('Out of'), r => r.after), fact(t('Detail'), r => r.facts, 'text', { width: 62 }), fact(t('Agents or elements concerned'), r => r.names, 'text', { width: 90 }), fact(t('Source'), r => r.source, 'text', { width: 117 })] };
   },
   people(tones) {
     const { rows, matched, excluded } = everyone(), apps = p => p.apps.filter(a => a.inPeriod).map(a => t(a.name));
@@ -93,20 +94,34 @@ const SHEETS_OF = {
     const f = fileOf('apps');
     return f && { name: t('Hosted apps'), rows: f.rows, notes: [from(f)], columns: [fact(t('App'), r => r.app), fact(t('Status'), r => r.status), fact(t('Owner'), r => r.user && nameOf(r.user)), fact(t('Location'), r => r.location), fact(t('Created on'), r => r.createdOn, 'date'), fact(t('Created by'), r => r.createdBy && nameOf(r.createdBy)), fact(t('Created in'), r => r.createdIn), fact(t('Changed on'), r => r.modifiedOn, 'date'), fact(t('Changed by'), r => r.modifiedBy && nameOf(r.modifiedBy))] };
   },
+  elements(tones) {
+    const f = fileOf('pp-inventory'), rows = platform().items;
+    return f && { name: 'Power Platform', rows, notes: [from(f, rows.some(x => x.credits != null) && fileOf('pp-agents'))], columns: [fact(t('Name'), elementName), fact(t('Type'), x => typeName(x.type)), fact(t('Environment'), x => environmentName(x.environment)), fact(t('Environment type'), x => x.environment?.type && environmentKind(x.environment.type)), fact(t('Managed environment'), x => yesNo(x.environment?.managed)), fact(t('Environment group'), x => x.environment?.group), fact(t('Region'), x => x.environment?.region), fact(t('Status'), x => x.status && itemStatus(x.status)), fact(t('Owner'), elementOwner),
+      fact(t('Connectors'), x => x.connectors.join(', ')), rows.some(x => x.credits != null) && fact(t('Billed credits'), x => x.credits, 'number', { bar: tones.credits }), rows.some(x => x.requests != null) && fact(t('Requests'), x => x.requests, 'integer', { bar: tones.usage }), fact(t('Created on'), x => x.createdOn, 'date'), fact(t('Created by'), x => x.createdBy && personName(x.creator || x.createdBy, x.createdBy)), fact(t('Changed on'), x => x.modifiedOn, 'date'), fact(t('Element ID'), x => x.id)] };
+  },
+  environments(tones) {
+    const rows = platform().environments, has = field => rows.some(e => e[field] != null), part = k => e => e.storage?.[k] == null ? null : gigabytes(e.storage[k]);
+    return !(has('type') || has('storage') || has('requests')) ? null : { name: t('Environments'), rows, notes: [from(...['pp-inventory', 'pp-environments', 'pp-storage', 'pp-requests-users', 'pp-requests-services', 'pp-requests-flows'].map(fileOf)), has('storage') && t('Storage: last day of the export. The default environment only counts what exceeds its included storage.')].filter(Boolean), columns: [fact(t('Environment'), environmentName), fact(t('Type'), e => e.type && environmentKind(e.type)), fact(t('Managed environment'), e => yesNo(e.managed)), fact(t('Environment group'), e => e.group), fact(t('Region'), e => e.region), ...(has('type') ? [...Object.entries(KINDS_OF_ITEM).map(([k, name]) => fact(t(name), e => e.items.filter(x => x.kind === k).length, 'integer')), fact(t('Elements'), e => e.items.length, 'integer', { bar: tones.agents })] : []),
+      has('credits') && fact(t('Billed credits'), e => e.credits, 'number', { bar: tones.credits }), has('allocated') && fact(t('Allocated credits'), e => e.allocated, 'integer'), ...(has('storage') ? [fact(t('Storage, GB'), e => e.storage && gigabytes(storedIn(e)), 'number'), fact(t('Database, GB'), part('database'), 'number'), fact(t('Files, GB'), part('file'), 'number'), fact(t('Logs, GB'), part('log'), 'number')] : []), has('requests') && fact(t('Requests'), e => e.requests, 'integer', { bar: tones.usage }), fact(t('Environment ID'), e => e.id.replace(/^name:.*/, ''))] };
+  },
+  requests(tones) {
+    const f = fileOf('pp-requests-users'), rows = platform().callers;
+    return f && { name: t('Power Automate requests'), rows, notes: [from(f)], columns: [fact(t('Person'), c => nameOf(c.user || c.id)), fact(t('Requests'), c => c.requests, 'integer', { bar: tones.usage }), fact(t('Days'), c => c.days, 'integer'), fact(t('Busiest day'), c => c.peak, 'integer'), fact(t('Daily limit'), c => c.limit || null, 'integer')] };
+  },
   sources() {
-    const rows = state.files.filter(f => f.schema);
+    const rows = visibleFiles().filter(f => f.schema);
     return { name: t('Sources'), rows, columns: [fact(t('Report'), f => t(f.schema.title)), fact(t('Admin center'), f => t(f.schema.console)), fact(t('Start of the period'), f => f.period.start, 'date'), fact(t('End of the period'), f => f.period.end, 'date'), fact(t('Period'), f => f.schema.family === 'inventory' ? '' : f.period.certain ? t('certain') : t('to confirm')), fact(t('Rows'), f => f.rows.length, 'integer'),
-      fact(t('Checks'), f => f.alerts.filter(a => a.level !== 'info').map(a => t(a.text, a.vars)).join(' · '), 'text', { width: 90 }), fact(t('File'), f => f.name)] };
+      fact(t('Checks'), f => f.whole ? t('Whole organization only') : f.alerts.filter(a => a.level !== 'info').map(a => t(a.text, a.vars)).join(' · '), 'text', { width: 90 }), fact(t('File'), f => f.name)] };
   }
 };
 
 // The sheets that have something to say, in this order. An export that was not added leaves its sheet out.
 export function workbookSheets() {
   const tones = palette(), privacy = state.hideNames ? t('People are replaced with a number, valid for this session only.') : t('People are in clear text. Select “Hide names” before you share these files.');
-  return Object.entries(SHEETS_OF).flatMap(([id, read]) => { const s = read(tones); return s?.rows.length ? [{ ...s, id, title: s.name, columns: s.columns.filter(Boolean), notes: [state.sample && t('Fictional data'), ...(s.notes || []), ['summary', 'people', 'links', 'agents', 'sessions', 'registry', 'hosted', 'agentUsers', 'cowork', 'search', 'spending'].includes(id) && privacy].filter(Boolean) }] : []; });
+  return Object.entries(SHEETS_OF).flatMap(([id, read]) => { const s = read(tones); return s?.rows.length ? [{ ...s, id, title: s.name, columns: s.columns.filter(Boolean), notes: [state.sample && t('Fictional data'), ...(s.notes || []), ['summary', 'people', 'links', 'agents', 'sessions', 'registry', 'hosted', 'agentUsers', 'cowork', 'search', 'spending', 'elements', 'requests'].includes(id) && privacy].filter(Boolean) }] : []; });
 }
 export async function buildWorkbook(sheets = workbookSheets()) {
-  const { header, usage } = config.colors, title = [config.title || t('Copilot usage'), config.organization].filter(Boolean).join(' · '), end = state.files.filter(f => f.schema).map(f => f.period.end || '').sort().at(-1);
+  const { header, usage } = config.colors, title = [config.title || t('Copilot usage'), config.organization, state.domain].filter(Boolean).join(' · '), end = state.files.filter(f => f.schema).map(f => f.period.end || '').sort().at(-1);
   if (sheets[0]) sheets[0].title = title;
-  return { name: `copilot-${state.sample ? 'example' : end || 'export'}.xlsx`, bytes: await writeXlsx(sheets, { header, onHeader: inkOn(header), bars: usage, title }) };
+  return { name: `${['copilot', state.domain, state.sample ? 'example' : end || 'export'].filter(Boolean).join('-')}.xlsx`, bytes: await writeXlsx(sheets, { header, onHeader: inkOn(header), bars: usage, title }) };
 }

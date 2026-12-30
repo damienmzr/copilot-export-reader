@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as R from '../src/reader.js';
 import { readSettings, mergeSettings } from '../src/settings.js';
+import { platformTable, platformFacts, platformTables, requestDays } from '../src/platform.js';
+import { domainsOf, onlyDomain, identities, unplaced } from '../src/domain.js';
 import { schemas } from '../tools/schemas.mjs';
 
 const TODAY = '2026-12-29';
@@ -226,9 +228,11 @@ test('settings of an earlier version: read from a config.json or a saved page, c
   assert.deepEqual(readSettings(page), saved); assert.deepEqual(readSettings(JSON.stringify(saved)), saved);
   for (const wrong of ['', 'a;b', '[1]', 'null', '<html></html>']) assert.equal(readSettings(wrong), null);
   const next = take(saved); assert.deepEqual([next.title, next.logo, next.licenses, next.hideNames], ['Contoso', logo, 300, false]);
-  assert.deepEqual(next.colors, { ...now.colors, header: '#0a2540' }); assert.deepEqual(next.tabs, ['overview', 'adoption']); assert.deepEqual(next.tiles, tiles);
+  assert.deepEqual(next.colors, { ...now.colors, header: '#0a2540' }); assert.deepEqual(next.tabs, ['overview', 'adoption', 'platform']); assert.deepEqual(next.tiles, tiles);
   assert.deepEqual(take({ logo: 'https://example.com/a.png', licenses: 'many', regularDays: 0, agentIcons: { A: 'javascript:1' }, tabs: 'x', unknown: 1 }), now);
   assert.deepEqual(take(now), now);
+  // A tab that these settings knew and left out stays out. One that they never saw is shown.
+  assert.deepEqual(take({ tabs: ['overview'], knownTabs: tabs }).tabs, ['overview']); assert.deepEqual(take({ tabs: ['overview'], knownTabs: tabs.filter(x => x !== 'cowork') }).tabs, ['overview', 'cowork']);
 });
 
 test('CSV for Excel: separator and decimal of the language, formulas neutralized', () => {
@@ -249,11 +253,99 @@ test('directory: departments join the people of the reports, personal columns ar
   const people = R.peopleTable(FILES.en).rows; assert.equal(people.length, 622);
   assert.equal(new Set(people.map(p => p.department).filter(Boolean)).size, 8); assert.ok(people.some(p => !p.department));
   assert.deepEqual([...new Set(people.map(p => p.domain))].sort(), ['example.test', 'subsidiary.test']);
-  const raw = 'userPrincipalName,displayName,jobTitle,department,telephoneNumber,streetAddress\r\nA@x.test,Ann,Buyer,Legal,+33 1 00 00 00 00,1 Secret Street\r\nb@x.test,Bob,,,,\r\n', f = R.readExport(schemas, 'any name.csv', raw, TODAY);
+  const raw = 'userPrincipalName,displayName,id,jobTitle,department,telephoneNumber,streetAddress\r\nA@x.test,Ann,11111111-0000-0000-0000-000000000001,Buyer,Legal,+33 1 00 00 00 00,1 Secret Street\r\nb@x.test,Bob,,,,,\r\n', f = R.readExport(schemas, 'any name.csv', raw, TODAY);
   assert.equal(f.schema.id, 'directory'); assert.equal(f.alerts.length, 0);
   const kept = R.contentToKeep(f, raw), again = R.readExport(schemas, 'any name.csv', kept, TODAY);
-  assert.ok(!/Secret|\+33|Buyer|Ann/.test(kept)); assert.deepEqual(again.rows, f.rows);
+  assert.ok(!/Secret|\+33|Buyer/.test(kept)); assert.deepEqual(again.rows, f.rows);
   for (const headers of ['Nom d’utilisateur principal;Direction', 'User principal name,Department']) assert.equal(R.readExport(schemas, 'x.csv', `${headers}\r\na@x.test${headers.includes(';') ? ';' : ','}Legal\r\n`, TODAY).schema?.id, 'directory');
   const usage = FILES.en.find(x => x.schema.id === 'copilot-users'), hidden = { ...f, rows: [{ user: '0123456789ABCDEF0123456789ABCDEF', department: 'Legal' }] };
   assert.ok(R.peopleTable([usage, hidden]).excluded.includes(hidden)); assert.equal(R.domainOf('0123456789ABCDEF0123456789ABCDEF'), null);
+});
+
+// ---------- Power Platform
+const near = (a, b, gap = 0.01) => assert.ok(Math.abs(a - b) < gap, `${a} and ${b}`);
+
+test('credits and storage have the same headers: the capacity type tells them apart, even in renamed files', () => {
+  const [credits, storage] = ['pp-environments', 'pp-storage'].map(id => type(FILES.en, id)); assert.deepEqual(credits.headers, storage.headers);
+  const text = name => fs.readFileSync(new URL(`EntitlementConsumptionTenantDetailsReport_${name}_30.csv`, folder('en')), 'utf8');
+  for (const name of ['a.csv', 'EntitlementConsumptionTenantDetailsReport_MCSMessages_30.csv', 'EntitlementConsumptionTenantDetailsReport_Database_File_Log_30.csv']) {
+    assert.equal(R.readExport(schemas, name, text('MCSMessages'), TODAY).schema.id, 'pp-environments'); assert.equal(R.readExport(schemas, name, text('Database_File_Log'), TODAY).schema.id, 'pp-storage');
+  }
+  const headers = text('MCSMessages').split('\r\n')[0] + '\r\n';
+  assert.equal(R.readExport(schemas, 'EntitlementConsumptionTenantDetailsReport_Database_File_Log_30.csv', headers, TODAY).schema.id, 'pp-storage'); assert.equal(R.readExport(schemas, 'EntitlementConsumptionTenantDetailsReport_MCSMessages_30.csv', headers, TODAY).schema.id, 'pp-environments');
+});
+
+test('dates with a two-digit year, month first', () => {
+  assert.equal(R.parseDate('12/03/26', 'date-us').date, '2026-12-03'); assert.equal(R.parseDate('1/9/25', 'date-us').date, '2025-01-09'); assert.ok(R.parseDate('12/03/262', 'date-us').unreadable);
+});
+
+test('requests: the sentence above the headers is read, the same day counts once per person', () => {
+  const services = type(FILES.en, 'pp-requests-services'), users = type(FILES.en, 'pp-requests-users'), days = requestDays(users);
+  assert.equal(platformTable(FILES.en).entitlement, 250000); assert.equal(services.rows.length, 60);
+  assert.ok(R.sum(users.rows, 'requests') > R.sum(days, 'requests')); assert.equal(new Set(days.map(r => [r.environmentId, r.callerId, r.date].join())).size, days.length);
+  const row = 'Environment ID,Environment Name,Caller ID,Usage Datetime,Entitled Quantity,Power Automate Requests\r\n', f = R.readExport(schemas, 'x_PowerPlatformRequestLicensedUser_2026_11_28_2026_12_31.csv', `${row}e,E,p,2026-11-28 00:00,0,184\r\ne,E,p,2026-11-28 00:00,40000,184\r\nE,E,P,2026-11-28 00:00,6000,184\r\ne,E,p,2026-11-29 00:00,6000,10\r\n`, TODAY);
+  assert.deepEqual(requestDays(f).map(r => [r.requests, r.entitled]), [[184, 40000], [10, 6000]]); assert.deepEqual(platformTable([f]).callers.map(c => [c.requests, c.peak, c.limit, c.days]), [[194, 184, 40000, 2]]);
+  const empty = R.readExport(schemas, 'y.csv', 'Power platform request entitlement for this tenant: 250000\r\nEnvironment ID,Environment Name,Caller ID,Caller Type,Resource Type,Resource ID,Usage Datetime,Consumed Quantity\r\n', TODAY);
+  assert.equal(empty.schema.id, 'pp-requests-services'); assert.equal(empty.rows.length, 0); assert.ok(!says(empty, /Unknown period/));
+});
+
+for (const [language, files] of Object.entries(FILES)) test(`${language}: Power Platform, every element in one environment, credits linked by ID, storage read on its last day`, () => {
+  const { items, environments, days } = platformTable(files), facts = platformFacts({ items, environments }, TODAY), rows = type(files, 'pp-inventory').rows;
+  assert.equal(items.length, rows.length); assert.equal(R.sum(environments.map(e => ({ n: e.items.length })), 'n'), items.length); assert.equal(environments.length, 5);
+  for (const split of ['kinds', 'types', 'statuses', 'places', 'environmentTypes', 'managed', 'groups']) assert.equal(facts[split].reduce((s, [, l]) => s + l.length, 0), items.length, split);
+  near(environments.reduce((s, e) => s + (e.credits || 0), 0), R.sum(type(files, 'pp-environments').rows, 'prepaid') + R.sum(type(files, 'pp-environments').rows, 'payg'));
+  const billed = type(files, 'pp-agents').rows; for (const x of items.filter(x => x.credits != null)) near(x.credits, R.sum(billed.filter(r => r.agentId === x.id), 'credits'));
+  assert.equal(items.filter(x => x.credits != null).length, 8);
+  const stored = type(files, 'pp-storage').rows; for (const e of environments) { const own = stored.filter(r => r.environmentId === e.id), last = own.map(r => r.date).sort().at(-1); assert.equal(e.storage.day, last); near(e.storage.database, own.find(r => r.date === last && r.capacity === 'Database').megabytes); }
+  assert.equal(new Set(environments.map(e => e.storage.day)).size, 2);
+  near(days.reduce((s, d) => s + d.value, 0), environments.reduce((s, e) => s + (e.requests || 0), 0));
+  assert.ok(facts.noOwner.length === 0 && rows.filter(r => !r.owner).length === 3); assert.ok(facts.stopped.every(x => ['Suspended', 'Deactivated'].includes(x.status)));
+  const clean = platformTables(files, { alias: R.pseudonymizer() }); assert.equal(clean.platform_items.length, items.length); assert.ok(clean.platform_items.every(r => !r.owner || /^Person \d+$/.test(r.owner)));
+});
+
+test('Power Platform: the inventory of a French console says the same as the English one', () => {
+  const told = files => platformTable([type(files, 'pp-inventory')]).items.map(x => [x.type, x.kind, x.status, x.createdOn, x.modifiedOn, x.environment.type, x.environment.region, x.environment.managed, x.connectors.length]);
+  assert.equal(type(FILES.fr, 'pp-inventory').name, 'Stock.csv'); assert.ok(type(FILES.fr, 'pp-inventory').rows.some(r => r.type === 'Flux de cloud')); assert.deepEqual(told(FILES.fr), told(FILES.en));
+  // The order of day and month: a number above 12 settles it for the whole file, else the language of the headers does.
+  const read = (language, ...dates) => { const headers = type(FILES[language], 'pp-inventory').headers; return R.readExport(schemas, 'x.csv', [headers.join(','), ...dates.map((d, i) => `A${i},Agent,${i},-,Ann,-,-,${d},Ann,-,-,-,-,-,-,-,-`)].join('\n'), TODAY).rows.map(r => r.createdOn); };
+  assert.deepEqual(read('fr', '03/12/26'), ['2026-12-03']); assert.deepEqual(read('en', '03/12/26'), ['2026-03-12']); assert.deepEqual(read('en', '03/12/26', '17/12/26'), ['2026-12-03', '2026-12-17']); assert.deepEqual(read('fr', '03/12/26', '12/17/26'), ['2026-03-12', '2026-12-17']);
+});
+
+test('Power Platform: each export is enough on its own, an unknown environment is kept apart', () => {
+  for (const id of ['pp-inventory', 'pp-storage', 'pp-requests-users', 'pp-requests-flows', 'pp-environments', 'pp-agents']) assert.ok(platformTable([type(FILES.en, id)]).environments.length > 0, id);
+  assert.deepEqual(platformTable([]).environments, []);
+  const f = R.readExport(schemas, 'Inventory.csv', `${type(FILES.en, 'pp-inventory').headers.join(',')}\nA,Workflow agent flow,1,Activated,Ann,-,-,12/03/26,Ann,-,-,-,-,-,-,-,-\n`, TODAY), t = platformTable([f]);
+  assert.deepEqual([t.items[0].kind, t.items[0].environment, t.environments.length], ['flow', null, 0]);
+});
+
+// ---------- one domain
+test('one domain: its people only, both domains add up to the whole, nothing of the organization passes for a domain', () => {
+  const list = domainsOf(FILES.en); assert.deepEqual(list.map(d => d.domain), ['example.test', 'subsidiary.test']);
+  const parts = list.map(d => onlyDomain(FILES.en, d.domain)), both = (id, field) => parts.reduce((s, files) => s + R.sum(type(files, id).rows, field), 0);
+  assert.equal(parts.reduce((s, files) => s + R.peopleTable(files).rows.length, 0), 622);
+  for (const [i, files] of parts.entries()) assert.ok(R.peopleTable(files).rows.every(p => p.domain === list[i].domain));
+  for (const [id, field] of [['copilot-users', 'prompts'], ['chat-users', 'prompts'], ['cowork-users', 'tasks'], ['costs-users', 'credits'], ['pp-users', 'credits'], ['costs-sessions', 'cost']]) near(both(id, field), R.sum(type(FILES.en, id).rows, field));
+  near(both('pp-agents', 'credits'), R.sum(type(FILES.en, 'pp-users').rows, 'credits')); near(both('pp-requests-users', 'requests'), R.sum(type(FILES.en, 'pp-requests-users').rows, 'requests'));
+  // Every element is in a domain. Only an agent that people of both domains used is in both.
+  const [first, second] = parts.map(files => new Set(type(files, 'pp-inventory').rows.map(r => r.itemId))), shared = [...first].filter(id => second.has(id)), billed = parts.map(files => new Set(type(files, 'pp-users').rows.map(r => r.agentId)));
+  assert.equal(new Set([...first, ...second]).size, type(FILES.en, 'pp-inventory').rows.length); assert.ok(shared.length > 0 && shared.every(id => billed.some(b => b.has(id))));
+  for (const files of parts) {
+    const whole = files.filter(f => f.whole); assert.deepEqual(whole.map(f => f.schema.id).sort(), ['agents-agents', 'costs-policies', 'costs-services', 'pp-environments', 'pp-requests-flows', 'pp-requests-services', 'pp-storage', 'registry-users']); assert.ok(whole.every(f => f.rows.length === 0)); assert.equal(platformTable(files).entitlement, null);
+  }
+  assert.equal(type(FILES.en, 'copilot-users').rows.length, 250);
+});
+
+test('one domain: the Agents report is rebuilt from the report that names the people', () => {
+  const headers = id => schemas.find(s => s.id === id).columns.filter(c => !c.optional).map(c => c.names[0]).join(','), read = (name, id, rows) => R.readExport(schemas, name, `${headers(id)}\r\n${rows.join('\r\n')}\r\n`, TODAY);
+  const pairs = read('DeclarativeAgents_Users_and_agents_30_2026-12-29T09-11-04.csv', 'agents-pairs', ['T_1,One,Agent created by user,a@x.test,10,"Dec 14, 2026"', 'T_1,One,Agent created by user,b@y.test,5,"Dec 15, 2026"', 'T_2,Two,Agent created by user,b@y.test,7,"Dec 16, 2026"']), agents = read('DeclarativeAgents_Agents_30_2026-12-29T09-10-02.csv', 'agents-agents', ['T_1,One,Agent created by user,1,1,15,"Dec 15, 2026"', 'T_2,Two,Agent created by user,0,1,7,"Dec 16, 2026"']);
+  assert.equal(pairs.schema.id, 'agents-pairs');
+  const x = type(onlyDomain([pairs, agents], 'x.test'), 'agents-agents'), y = type(onlyDomain([pairs, agents], 'y.test'), 'agents-agents');
+  assert.deepEqual(x.rows.map(r => [r.agent, r.responses, r.activeLicensed + r.activeUnlicensed, r.lastActivity]), [['One', 10, 1, '2026-12-14']]); assert.deepEqual(y.rows.map(r => [r.agent, r.responses]), [['One', 5], ['Two', 7]]);
+});
+
+test('one domain: a display name finds an address only when it is unique', () => {
+  const file = rows => ({ name: 'x', schema: { id: 'directory' }, period: {}, rows }), inventory = rows => ({ name: 'i', schema: { id: 'pp-inventory' }, period: { end: TODAY }, rows });
+  const files = [file([{ user: 'ann@x.test', name: 'Ann' }, { user: 'sam@x.test', name: 'Sam' }, { user: 'sam@y.test', name: 'Sam' }, { user: 'ANN@x.test', name: 'ann' }]), inventory([{ itemId: '1', owner: 'Ann' }, { itemId: '2', owner: 'Sam' }, { itemId: '3', owner: 'Zoe' }])];
+  assert.equal(identities(files).of('Ann')?.toLowerCase(), 'ann@x.test'); assert.equal(identities(files).of('Sam'), null);
+  assert.deepEqual(type(onlyDomain(files, 'x.test'), 'pp-inventory').rows.map(r => r.itemId), ['1']); assert.equal(unplaced(files), 2);
 });

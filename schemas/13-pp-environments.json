@@ -6,7 +6,11 @@
   "console": "Power Platform admin center",
   "path": "Licensing > Copilot Studio > Download report > Environment Consumption Summary",
   "file": "EntitlementConsumptionTenantDetailsReport_MCSMessages_30.csv",
-  "pattern": "^EntitlementConsumptionTenantDetailsReport",
+  "pattern": "^EntitlementConsumptionTenantDetailsReport_(?!.*(Database|File|Log))",
+  "only": {
+    "column": "capacity",
+    "pattern": "message|credit"
+  },
   "grain": "One row per environment and day of consumption.",
   "population": "Every Power Platform environment that consumed credits.",
   "period": {

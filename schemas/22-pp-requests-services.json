@@ -1,0 +1,94 @@
+{
+  "id": "pp-requests-services",
+  "order": 22,
+  "title": "Power Platform requests, without a licensed user",
+  "family": "capacity",
+  "console": "Power Platform admin center",
+  "path": "Licensing > Capacity add-ons > Download reports > New > Microsoft Power Platform requests > Non-licensed User",
+  "file": "00000000-0000-0000-0000-000000000000_PowerPlatformRequestNonLicensedUser_2026_11_28_2026_12_31.csv",
+  "pattern": "PowerPlatformRequestNonLicensedUser|Utilisateur sans licence pour la demande",
+  "grain": "One row per environment, identity, flow and day.",
+  "population": "Application, non-interactive and system identities.",
+  "period": {
+    "origin": "dates",
+    "column": "date",
+    "certain": true,
+    "text": "About one month. Every row has a date."
+  },
+  "freshness": "The report is prepared in a few minutes, then stays 30 days in the list. Preview.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations",
+  "pitfalls": [
+    "The first line is a sentence with the daily entitlement of the organization. The headers are on the second line.",
+    "These identities share one entitlement for the whole organization."
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "console": "en",
+    "headers": "en",
+    "note": "headers only, no row"
+  },
+  "columns": [
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment ID"],
+      "meaning": "ID of the environment."
+    },
+    {
+      "id": "environment",
+      "type": "text",
+      "names": ["Environment Name"],
+      "meaning": "Name of the environment."
+    },
+    {
+      "id": "callerId",
+      "type": "identifier",
+      "names": ["Caller ID"],
+      "meaning": "ID of the identity."
+    },
+    {
+      "id": "callerType",
+      "type": "text",
+      "names": ["Caller Type"],
+      "meaning": "System, non-interactive or application."
+    },
+    {
+      "id": "resourceType",
+      "type": "text",
+      "names": ["Resource Type"],
+      "meaning": "Type of resource. Power Automate only for now."
+    },
+    {
+      "id": "flowId",
+      "type": "identifier",
+      "names": ["Resource ID"],
+      "meaning": "ID of the flow."
+    },
+    {
+      "id": "meter",
+      "type": "text",
+      "names": ["Meter Category"],
+      "meaning": "Meter.",
+      "optional": true
+    },
+    {
+      "id": "subMeter",
+      "type": "text",
+      "names": ["Meter Subcategory"],
+      "meaning": "Detail of the meter.",
+      "optional": true
+    },
+    {
+      "id": "date",
+      "type": "date",
+      "names": ["Usage Datetime"],
+      "meaning": "Day of the requests."
+    },
+    {
+      "id": "requests",
+      "type": "number",
+      "names": ["Consumed Quantity"],
+      "meaning": "Requests made that day."
+    }
+  ]
+}

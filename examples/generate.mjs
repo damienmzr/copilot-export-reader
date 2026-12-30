@@ -23,9 +23,11 @@ const TEXTS = {
     environments: ['Production', 'Production RH', 'Développement métier', 'Environnement par défaut', 'Développement'],
     policies: [['Pilotes Cowork', 'Groupe Pilotes'], ['Applications internes', 'Toute l’organisation']], billing: 'Paiement à l’utilisation', active: 'Active', yes: 'Oui',
     apps: ['Réservation de salles', 'Suivi des visites', 'Demande de matériel', 'Annuaire des compétences', 'Boîte à idées', 'Planning des astreintes', 'Prêt de véhicules'], states: ['Brouillon', 'Publiée'],
+    power: { values: { 'Canvas app': 'Application canevas', 'Model-driven app': 'Application pilotée par modèle', 'Cloud flow': 'Flux de cloud', 'Agent flow': 'Flux d’assistant', 'Power Pages site': 'Site', Available: 'Disponible', Activated: 'Activé', Deactivated: 'Désactivé', Suspended: 'Suspendu', Default: 'Par défaut', Sandbox: 'Bac à sable', Developer: 'Développeur', Yes: 'Oui', No: 'Non' },
+      canvas: ['Demande de congés', 'Inventaire du matériel', 'Constat sur site', 'Suivi des visiteurs', 'Contrôle des extincteurs', 'Carnet de bord', 'Réservation de parking', 'Essai d’application'], model: ['Gestion des dossiers', 'Portefeuille de projets', 'Suivi des fournisseurs'], flows: ['Rappel de réunion', 'Archivage des pièces jointes', 'Alerte de stock', 'Validation des achats', 'Copie des contacts', 'Relevé du lundi', 'Enregistrement des formulaires', 'Nouvel arrivant', 'Sauvegarde des listes', 'Avis de livraison', 'Essai de flux', 'Synthèse hebdomadaire', 'Mise à jour du planning', 'Accusé de réception', 'Publication des actualités', 'Copie de Rappel de réunion'], agentFlows: ['Ouverture de ticket', 'Recherche de dossier'], sites: ['Portail fournisseurs'], groups: ['Production', 'Développement'] },
     unused: ['Suivi des formations', 'Essai de janvier', 'Glossaire interne'], acronym: 'Développez chaque sigle à sa première apparition.',
     instructions: name => `Vous êtes l’agent « ${name} ».\n\nObjectif\nAider les équipes sur leurs demandes du quotidien, en français simple.\n\nSources\nRépondez uniquement à partir des documents reliés à l’agent. Citez le titre du document utilisé.\n\nRègles\n1. Si la réponse n’est pas dans les documents, dites-le et indiquez le service à contacter.\n2. Ne donnez jamais d’information sur une personne.\n3. Répondez en cinq phrases au plus, puis proposez une suite.\n\nTon\nPrécis, courtois, sans jargon.\n\nContact\nalix.fictif@exemple.test`, description: name => `Agent fictif « ${name} », pour l’exemple. Contact : alix.fictif@exemple.test`, uploads: 'Guide fictif.pdf;Modèles de réponses.docx',
-    files: { users: 'Utilisateurs', pairs: 'Utilisateurs_et_agents', apps: 'Toutes les applications.csv', directory: 'Utilisateurs Entra.csv' }
+    files: { users: 'Utilisateurs', pairs: 'Utilisateurs_et_agents', apps: 'Toutes les applications.csv', directory: 'Utilisateurs Entra.csv', inventory: 'Stock.csv', requests: ['Utilisateur avec une licence pour la demande Power Platform', 'Utilisateur sans licence pour la demande Power Platform', 'Flux avec une licence par flux de demande Power Platform'] }
   },
   en: {
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -38,9 +40,10 @@ const TEXTS = {
     environments: ['Production', 'HR Production', 'Business Development', 'Default Environment', 'Development'],
     policies: [['Cowork Pilots', 'Pilot Group'], ['Internal Apps', 'Entire organization']], billing: 'Pay-as-you-go', active: 'Active', yes: 'Yes',
     apps: ['Room Booking', 'Visit Tracking', 'Equipment Requests', 'Skills Directory', 'Idea Box', 'On-call Planning', 'Vehicle Loans'], states: ['Draft', 'Published'],
+    power: { canvas: ['Leave Requests', 'Equipment Inventory', 'Site Report', 'Visitor Log', 'Extinguisher Checks', 'Logbook', 'Parking Booking', 'App Trial'], model: ['Case Management', 'Project Portfolio', 'Supplier Tracking'], flows: ['Meeting Reminder', 'Attachment Archive', 'Stock Alert', 'Purchase Approval', 'Contact Copy', 'Monday Report', 'Form Records', 'New Starter', 'List Backup', 'Delivery Notice', 'Flow Trial', 'Weekly Digest', 'Planning Update', 'Acknowledgement', 'News Publishing', 'Copy of Meeting Reminder'], agentFlows: ['Ticket Opening', 'Case Lookup'], sites: ['Supplier Portal'], groups: ['Production', 'Development'] },
     unused: ['Training Follow-up', 'January Trial', 'Internal Glossary'], acronym: 'Spell out each acronym the first time it appears.',
     instructions: name => `You are the “${name}” agent.\n\nPurpose\nHelp teams with their daily requests, in plain English.\n\nSources\nAnswer only from the documents linked to the agent. Quote the title of the document you used.\n\nRules\n1. If the answer is not in the documents, say so and name the department to contact.\n2. Never give information about a person.\n3. Answer in five sentences at most, then suggest a next step.\n\nTone\nPrecise, courteous, no jargon.\n\nContact\nalix.fictional@example.test`, description: name => `Fictional agent “${name}”, for the example. Contact: alix.fictional@example.test`, uploads: 'Fictional guide.pdf;Answer templates.docx',
-    files: { users: 'Users', pairs: 'Users_and_agents', apps: 'All apps.csv', directory: 'Entra users.csv' }
+    files: { users: 'Users', pairs: 'Users_and_agents', apps: 'All apps.csv', directory: 'Entra users.csv', inventory: 'Inventory.csv', requests: ['PowerPlatformRequestLicensedUser', 'PowerPlatformRequestNonLicensedUser', 'PowerPlatformRequestPerFlowLicensedFlows'] }
   }
 };
 // Agents: creator, active people with a license, without a license, responses.
@@ -55,8 +58,8 @@ function generate(language) {
   let seed = 20261229;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647, integer = (a, b) => a + Math.floor(random() * (b - a + 1)), pick = list => list[Math.floor(random() * list.length)];
   const cell = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
-  const headersOf = id => schemas.find(s => s.id === id).columns.filter(c => !c.optional).map(c => (french && c.names_fr || c.names)[0]);
-  const write = (id, name, rows, { bom = true, end = '\r\n' } = {}) => fs.writeFileSync(new URL(name, folder), (bom ? '\uFEFF' : '') + [headersOf(id), ...rows].map(r => r.map(cell).join(',')).join(end) + end);
+  const headersOf = (id, all) => schemas.find(s => s.id === id).columns.filter(c => all || !c.optional).map(c => (french && c.names_fr || c.names)[0]);
+  const write = (id, name, rows, { bom = true, end = '\r\n', title, optional } = {}) => fs.writeFileSync(new URL(name, folder), (bom ? '\uFEFF' : '') + [...(title ? [[title]] : []), headersOf(id, optional), ...rows].map(r => r.map(cell).join(',')).join(end) + end);
   const wordDate = n => { const d = day(n), m = T.months[d.getUTCMonth()]; return french ? `${d.getUTCDate()} ${m} ${d.getUTCFullYear()}` : `${m} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
   const weekdayDate = n => `${T.weekdays[day(n).getUTCDay()]}${french ? ' ' : ', '}${wordDate(n)}`;
   const decimal = n => french ? n.toFixed(2).replace('.', ',') : n.toFixed(2);
@@ -141,7 +144,7 @@ function generate(language) {
   write('pp-users', 'EntitlementConsumptionTenantPerUserDetailsReport_MCSMessages_30.csv', uses.map(([p, agent, n, pool]) => [p.id, p.address, guid('a' + agent), agent, pool === billable ? n : 0, n, pool === covered ? 'True' : 'False']));
   write('apps', T.files.apps, T.apps.map((name, i) => [name, people[i].name, people[i].id, T.states[i % 3 ? 1 : 0], prod.name, prod.name, '2026-11-1' + i, people[i].name, 'Cowork', '2026-12-0' + (i + 3), people[i].name, guid(name)]));
   // One person out of 41 has no department, as in most directories.
-  write('directory', T.files.directory, people.map((p, i) => [p.address, i % 41 === 7 ? '' : T.departments[(i * 7 + Math.floor(i / 9)) % 8]]));
+  write('directory', T.files.directory, people.map((p, i) => [p.address, i % 41 === 7 ? '' : T.departments[(i * 7 + Math.floor(i / 9)) % 8], p.name, p.id]), { optional: true });
   // ---------- agent registry: used or not. The first agent has two entries, as Microsoft describes: published by the organization, and shared by its creator with the Bot Id.
   const billedAgents = [hrAgent, itAgent, expenses, welcome, tenders], stamp = (n, k) => `${iso(n)} ${two(7 + k % 12)}:${two(k * 7 % 60)}:00Z`;
   const entry = (name, k, more = {}) => {
@@ -159,6 +162,27 @@ function generate(language) {
     entry(hrAgent, 0, { ...studioEntry(hrAgent), titleId: 'T_' + guid('shared' + hrAgent) }), ...T.unused.map((name, i) => entry(name, 8 + i, { status: ['Draft', 'Not available', 'Available'][i], channel: i ? 'Copilot' : '', ...(i === 2 && { instructions: `${T.instructions(name)}\n${T.acronym}` }) })),
     // From the store: names and publishers are invented.
     ...[['Planiscope', 'Planiscope SAS'], ['Planiscope Reports', 'Planiscope SAS'], ['Notula', 'Notula Software'], ['Fretoria', 'Fretoria Ltd'], ['Quizzarium', 'Quizzarium GmbH'], ['Contractelle', 'Contractelle']].map(([name, publisher], i) => entry(name, 12 + i, { publisherType: 'ThirdParty', publisher, owner: '', creatorId: '', platform: '', deployment: '', instructions: '', actions: 'Yes', status: i === 2 ? 'Available' : i === 4 ? 'Not activated' : 'Not available', channel: 'Teams;Outlook;Copilot' }))]);
+
+  // ---------- Power Platform: inventory, storage and requests. Written last, so that the numbers above stay the same. In French, the inventory is translated, headers, values and dates. The storage and the requests keep their English headers.
+  const P = T.power, shortDate = n => { const d = two(day(n).getUTCDate()), m = two(day(n).getUTCMonth() + 1); return `${french ? `${d}/${m}` : `${m}/${d}`}/${String(day(n).getUTCFullYear()).slice(2)}`; }, said = v => french && P.values[v] || v, usDay = n => `${day(n).getUTCMonth() + 1}/${day(n).getUTCDate()}/${day(n).getUTCFullYear()} 12:00:00 AM`;
+  const about = new Map([[prod, ['Production', 'Yes', 0]], [hr, ['Production', 'Yes', 0]], [business, ['Sandbox', 'Yes', 1]], [fallback, ['Default', 'No', -1]], [dev, ['Developer', 'No', -1]]]), makers = people.slice(3, 40), kits = [['SharePoint', 'Office 365 Outlook'], ['Office 365 Outlook'], ['Microsoft Teams', 'SharePoint'], ['Microsoft Forms', 'Excel Online (Business)', 'Office 365 Outlook'], ['Microsoft Dataverse'], ['SharePoint', 'Office 365 Users', 'Standard approvals'], ['HTTP']];
+  // Reproduced traps: the case of the environment ID changes, model-driven apps have no owner, agents have no date of change.
+  const element = (name, type, e, { status = 'Available', id = guid(type + name), connectors = [], created = random() < .12 ? integer(3, 28) : integer(31, 420) } = {}) => {
+    const [kind, managed, group] = about.get(e), maker = pick(makers).name, model = type === 'Model-driven app', agent = type === 'Agent';
+    return [name, said(type), id, said(status), model ? '-' : maker, agent ? '-' : shortDate(Math.max(1, Math.round(created * random()))), agent ? '-' : maker, shortDate(created), maker, connectors.join(', ') || '-', e.name, agent && e === fallback ? e.id.toUpperCase() : e.id, said(kind), 'France', said(managed), group < 0 ? '-' : P.groups[group], group < 0 ? '-' : guid('group' + group)];
+  };
+  const home = i => [fallback, fallback, prod, fallback, business, dev, hr][i % 7], flowRows = P.flows.map((name, i) => element(name, 'Cloud flow', home(i), { status: i % 8 === 5 ? 'Suspended' : i % 8 === 2 ? 'Deactivated' : 'Activated', connectors: kits[i % 7] }));
+  const inventory = [...billedAgents.map(name => element(name, 'Agent', items.find(x => x[0] === name)[7], { id: guid('a' + name), connectors: name === itAgent ? ['ServiceNow'] : name === expenses ? ['Excel Online (Business)'] : [] })), ...T.unused.map((name, i) => element(name, 'Agent', [fallback, fallback, dev][i])), ...T.flows.slice(0, 3).map((name, i) => element(name, 'Cloud flow', [prod, fallback, prod][i], { id: guid('a' + name), status: 'Activated', connectors: kits[i] })),
+    ...flowRows, ...P.agentFlows.map(name => element(name, 'Agent flow', prod, { status: 'Activated', connectors: ['Microsoft Dataverse'] })), ...P.canvas.map((name, i) => element(name, 'Canvas app', home(i + 1), { connectors: kits[(i * 2) % 6] })), ...P.model.map((name, i) => element(name, 'Model-driven app', [prod, prod, business][i])), ...P.sites.map(name => element(name, 'Power Pages site', prod))];
+  write('pp-inventory', T.files.inventory, inventory, { bom: false, end: '\n' });
+  // Megabytes held each day. The export stops one day earlier for one environment.
+  const held = [[prod, 14200, 38600, 1240], [hr, 5300, 9200, 410], [business, 2900, 4100, 160], [fallback, 0, 0, 0], [dev, 0, 0, 0]];
+  write('pp-storage', 'EntitlementConsumptionTenantDetailsReport_Database_File_Log_30.csv', held.flatMap(([e, ...sizes]) => Array.from({ length: 30 }, (_, i) => 30 - i).filter(n => n > 1 || e !== business).flatMap(n => ['Database', 'File', 'Log'].map((type, k) => ['', '', e.id, e.name, type, 0, +(sizes[k] * (1 - n * .004)).toFixed(2), 0, usDay(n)]))));
+  // One row per license: the same requests twice for one person out of three.
+  const tenant = guid('organization'), span = '2026_11_29_2026_12_28', callers = makers.slice(0, 14);
+  write('pp-requests-users', `${tenant}_${T.files.requests[0]}_${span}.csv`, callers.flatMap((p, i) => Array.from({ length: 30 }, (_, k) => 30 - k).filter(n => ![0, 6].includes(day(n).getUTCDay()) || i === 4).flatMap(n => { const e = home(i), count = i === 4 ? integer(4300, 5700) : integer(20, 900), row = limit => [e.id, e.name, p.id, `${iso(n)} 00:00`, limit, count]; return i % 3 ? [row(6000)] : [row(40000), row(6000)]; })));
+  write('pp-requests-services', `${tenant}_${T.files.requests[1]}_${span}.csv`, flowRows.slice(0, 2).flatMap((f, i) => Array.from({ length: 30 }, (_, k) => [f[11], f[10], guid('service' + i), i ? 'System' : 'Application', 'Power Automate', f[2], `${iso(30 - k)} 00:00`, integer(300, 1900)])), { title: 'Power platform request entitlement for this tenant: 250000' });
+  write('pp-requests-flows', `${tenant}_${T.files.requests[2]}_${span}.csv`, Array.from({ length: 30 }, (_, k) => [flowRows[3][11], flowRows[3][10], flowRows[3][2], `${iso(30 - k)} 00:00`, 250000, integer(2000, 9000)]));
   console.log(`${language}: ${fs.readdirSync(folder).length} fictional exports written`);
 }
 Object.keys(TEXTS).forEach(generate);

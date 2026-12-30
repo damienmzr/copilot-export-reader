@@ -1,0 +1,92 @@
+{
+  "id": "pp-storage",
+  "order": 20,
+  "title": "Dataverse storage, per environment and day",
+  "family": "capacity",
+  "console": "Power Platform admin center",
+  "path": "Licensing > Dataverse > Download > Start",
+  "file": "EntitlementConsumptionTenantDetailsReport_Database_File_Log_30.csv",
+  "pattern": "^EntitlementConsumptionTenantDetailsReport_.*(Database|File|Log)",
+  "only": {
+    "column": "capacity",
+    "pattern": "^(database|file|log)$"
+  },
+  "grain": "One row per environment, day and type of storage.",
+  "population": "Every environment with a Dataverse database.",
+  "period": {
+    "origin": "dates",
+    "column": "date",
+    "certain": true,
+    "text": "30 days or more, chosen before the download. Every row has a date."
+  },
+  "freshness": "The report is prepared in a few minutes, then stays one day in the download pane.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/capacity-storage",
+  "pitfalls": [
+    "Same columns and almost the same file name as the credits per environment. Only the capacity type tells them apart.",
+    "Each value is the storage held that day, in megabytes. Adding the days up means nothing: only the last day counts.",
+    "The last day is not the same for every environment.",
+    "The default environment only counts what exceeds its included storage. Trial, developer and Teams environments show zero.",
+    "The entitled quantity is zero on every row: the capacity of the organization is only on the screen."
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "console": "en",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "planId",
+      "type": "identifier",
+      "names": ["BillingPlan Id"],
+      "meaning": "ID of the Azure billing plan."
+    },
+    {
+      "id": "plan",
+      "type": "text",
+      "names": ["BillingPlan Name"],
+      "meaning": "Name of the billing plan."
+    },
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment Id"],
+      "meaning": "ID of the environment."
+    },
+    {
+      "id": "environment",
+      "type": "text",
+      "names": ["Environment Name"],
+      "meaning": "Name of the environment."
+    },
+    {
+      "id": "capacity",
+      "type": "text",
+      "names": ["Capacity Type"],
+      "meaning": "Type of storage: database, file or log."
+    },
+    {
+      "id": "allocated",
+      "type": "number",
+      "names": ["Entitled Quantity"],
+      "meaning": "Capacity allocated to the environment, in megabytes."
+    },
+    {
+      "id": "megabytes",
+      "type": "number",
+      "names": ["Prepaid Consumed Quantity"],
+      "meaning": "Storage held that day on the prepaid capacity, in megabytes."
+    },
+    {
+      "id": "payg",
+      "type": "number",
+      "names": ["Pay as you go Consumed Quantity"],
+      "meaning": "Storage held that day as pay-as-you-go, in megabytes."
+    },
+    {
+      "id": "date",
+      "type": "date-us",
+      "names": ["Usage Date"],
+      "meaning": "Day of the measure."
+    }
+  ]
+}

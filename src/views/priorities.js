@@ -2,22 +2,24 @@
 // Nothing is estimated. A line appears when its count is not zero, or when a share reaches the alert of config.json.
 import { t, tx, num, shortDate } from '../i18n.js';
 import { isUsed } from '../reader.js';
-import { h, config, state, schemas, fileOf, credits, button, sources, activeRows, total, goTo } from '../base.js';
-import { allAgents, agentName, agentsByUse, agentsByCredits, licenseGroups, byOrigin, byCategory } from '../links.js';
-import { agentImage } from '../icons.js';
+import { h, config, state, schemas, fileOf, credits, button, sources, activeRows, total, goTo, emptyForDomain, personName } from '../base.js';
+import { allAgents, agentName, agentsByUse, agentsByCredits, licenseGroups, byOrigin, byCategory, platform, findPerson, elementName, typeName } from '../links.js';
+import { agentImage, itemImage } from '../icons.js';
 import { dots, tiles, bubbles, calendar } from '../shapes.js';
 import { bars } from '../charts.js';
 import { figure, share, palette, drawingOf, figuresOnly } from '../look.js';
 import { openSheet } from '../sheet.js';
 import { fleet } from './fleet.js';
+import { elementFacts } from './platform.js';
 import { capacityOf, reportedAgents } from './overview.js';
 
-const iconOf = (a, hollow) => ({ name: agentName(a), icon: agentImage(a), hollow, detail: a.responses ? t('{n} responses', { n: a.responses }) : '', item: { type: 'agent', id: a.id } });
+const isElement = a => 'connectors' in a, nameOfAny = a => isElement(a) ? elementName(a) : agentName(a), imageOfAny = a => isElement(a) ? itemImage(a) : agentImage(a);
+const iconOf = (a, hollow) => isElement(a) ? { name: elementName(a), icon: itemImage(a), hollow, detail: typeName(a.type), item: { type: 'element', id: a.id } } : ({ name: agentName(a), icon: agentImage(a), hollow, detail: a.responses ? t('{n} responses', { n: a.responses }) : '', item: { type: 'agent', id: a.id } });
 // The agents concerned, facing the others. Same icons as everywhere, faded for the others.
 function facing(list, all, color) {
-  if (figuresOnly()) return { names: true, list: list.map(a => ({ name: agentName(a), value: a.responses || 0, icon: agentImage(a) })) };
+  if (figuresOnly()) return { names: true, list: list.map(a => ({ name: nameOfAny(a), value: a.responses || 0, icon: imageOfAny(a) })) };
   const kept = new Set(list), rest = all.filter(a => !kept.has(a)), byResponses = (a, b) => (b.responses || 0) - (a.responses || 0);
-  return dots([{ name: t('concerned'), color, count: list.length, items: [...list].sort(byResponses).map(a => iconOf(a, false)) }, { name: t('the others'), color, count: rest.length, items: rest.sort(byResponses).map(a => iconOf(a, true)) }], { look: 'icon', unit: tx('1 icon = {n} agents') });
+  return dots([{ name: t('concerned'), color, count: list.length, items: [...list].sort(byResponses).map(a => iconOf(a, false)) }, { name: t('the others'), color, count: rest.length, items: rest.sort(byResponses).map(a => iconOf(a, true)) }], { look: 'icon', unit: all.some(isElement) ? tx('1 icon = {n} elements') : tx('1 icon = {n} agents') });
 }
 
 // Each rule reads its exports (needs) and returns nothing when there is nothing to show.
@@ -51,6 +53,19 @@ export const RULES = {
   oldUsed: { title: tx('Used, unchanged for 180 days'), needs: ['registry-agents', 'agents-agents'], read(_, tones) {
     const facts = fleet(), used = facts.inHouse.filter(isUsed); return { list: facts.old.filter(isUsed), all: used, after: t('out of {total} used, created in-house', { total: used.length }), color: tones.agents };
   } },
+  stopped: { title: tx('Automations stopped'), needs: ['pp-inventory'], read(_, tones) {
+    const flows = elementFacts().items.filter(x => x.kind === 'flow'); return { list: elementFacts().stopped.filter(x => x.kind === 'flow'), all: flows, after: t('out of {total} automations', { total: flows.length }), color: tones.credits };
+  } },
+  inDefault: { title: tx('In the default environment'), needs: ['pp-inventory'], read(_, tones) {
+    const facts = elementFacts(), list = facts.environmentTypes.find(([id]) => id === 'default')?.[1] || [], many = kind => list.filter(x => x.kind === kind).length; return { list, all: facts.items, after: t('out of {total} elements', { total: facts.items.length }), facts: [many('flow') > 0 && t('Automations: {n}', { n: many('flow') }), many('app') > 0 && t('Apps: {n}', { n: many('app') }), many('agent') > 0 && t('Agents: {n}', { n: many('agent') })], color: tones.agents };
+  } },
+  elementsNoOwner: { title: tx('Elements without an owner'), needs: ['pp-inventory'], read(_, tones) {
+    const facts = elementFacts(); return { list: facts.noOwner, all: facts.items, after: t('out of {total} elements', { total: facts.items.length }), color: tones.agents };
+  } },
+  requests: { title: tx('Close to the daily limit of requests'), needs: ['pp-requests-users'], read(_, tones) {
+    const all = platform().callers.filter(c => c.limit), use = c => c.peak / c.limit * 100, near = all.filter(c => use(c) >= config.alertShare); if (!near.length) return null;
+    return { value: near.length, after: t('people out of {total}, at {n}% or more', { total: all.length, n: config.alertShare }), body: bars([...all].sort((a, b) => use(b) - use(a)).slice(0, 6).map(c => ({ name: personName(c.user || c.id, c.user && findPerson(c.user)?.name), v: use(c), limit: num(c.limit) })), [{ id: 'v', name: t('Share used'), color: tones.credits }], { max: Math.max(100, ...all.map(use)), format: share, label: r => [share(r.v), h('small', {}, ' ', t('of {n}', { n: r.limit }))] }), go: [t('See the requests'), () => goTo('platform')] };
+  } },
   licenses: { title: tx('Licenses without usage, and candidates'), needs: ['copilot-users', 'chat-users'], read([f], tones) {
     const idle = f.rows.length - activeRows(f).length, groups = licenseGroups(tones.profiles[0], tones.usage), wanted = groups.at(-1)?.count; if (!idle || !wanted) return null;
     return { value: idle, after: t('licensed, no usage'), facts: [t('{n} without a license, {days} days or more', { n: wanted, days: config.regularDays })], shape: dots(groups), go: [t('See the people'), () => goTo('users', { license: 'yes', profile: 'No usage' })] };
@@ -60,7 +75,7 @@ export const RULES = {
 function ruleCard(id, tones) {
   const { title, needs, read } = RULES[id], files = needs.map(fileOf); if (files.some(f => !f?.rows.length)) return null;
   const r = read(files, tones); if (!r || (r.list && !r.list.length)) return null;
-  const pick = r.list && [r.list.length === 1 ? t('See the agent') : t('See the {n} agents', { n: r.list.length }), () => { state.pick = { name: t(title), agents: r.list }; goTo('agents'); }];
+  const pick = r.list && isElement(r.list[0]) ? [t('See the list'), () => { state.pick = { name: t(title), elements: r.list }; goTo('platform'); }] : r.list && [r.list.length === 1 ? t('See the agent') : t('See the {n} agents', { n: r.list.length }), () => { state.pick = { name: t(title), agents: r.list }; goTo('agents'); }];
   return h('section', { class: `card rule rule-${id}` }, h('h3', {}, t(title)), figure(r.value ?? r.list.length, { format: r.format }), h('p', { class: 'rule-facts' }, h('b', {}, r.after), (r.facts || []).filter(Boolean).map(x => h('span', {}, x))),
     r.body || drawingOf(r.shape || facing(r.list, r.all, r.color), t(title), { open: openSheet }), h('div', { class: 'rule-foot' }, button(...(pick || r.go)), sources(...files)));
 }
@@ -68,8 +83,9 @@ function ruleCard(id, tones) {
 export const priorities = {
   id: 'priorities', title: tx('Priorities'),
   draw() {
-    const tones = palette(), cards = Object.keys(RULES).map(id => ruleCard(id, tones)).filter(Boolean), missing = [...new Set(Object.values(RULES).flatMap(r => r.needs))].filter(id => !fileOf(id)?.rows.length);
+    const tones = palette(), named = list => list.map(id => t(schemas.find(s => s.id === id).title)).join(' · '), cards = Object.keys(RULES).map(id => ruleCard(id, tones)).filter(Boolean), missing = [...new Set(Object.values(RULES).flatMap(r => r.needs))].filter(id => !fileOf(id)?.rows.length);
     return [h('div', { class: 'rules' }, cards.length ? cards : h('section', { class: 'card' }, h('h3', {}, t('Nothing to report')))),
-      missing.length > 0 && h('p', { class: 'source' }, h('span', {}, t('Not checked, export missing: {list}', { list: missing.map(id => t(schemas.find(s => s.id === id).title)).join(' · ') })))];
+      missing.some(id => emptyForDomain(id)) && h('p', { class: 'source' }, h('span', {}, t('Not checked for {domain}: {list}', { domain: state.domain, list: named(missing.filter(id => emptyForDomain(id))) }))),
+      missing.some(id => !emptyForDomain(id)) && h('p', { class: 'source' }, h('span', {}, t('Not checked, export missing: {list}', { list: named(missing.filter(id => !emptyForDomain(id))) })))];
   }
 };

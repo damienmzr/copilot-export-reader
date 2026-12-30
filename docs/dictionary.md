@@ -533,10 +533,165 @@ Generated from `schemas/`. Recorded in a French-language tenant on December 29, 
 |---|---|---|---|---|
 | `userPrincipalName` or `User principal name` or `UPN` | `Nom d’utilisateur principal` or `Nom d'utilisateur principal` or `Utilisateur principal` | person | Sign-in name. It links the department to the usage reports. |  |
 | `department` or `Division` | `Service` or `Direction` or `Département` | text | Department written in the directory. |  |
+| `displayName` or `Display name` | `Nom d’affichage` or `Nom d'affichage` or `Nom complet` | person | Display name. It links the owner of a flow or an app to an account. |  |
+| `id` or `Object ID` or `objectId` | `ID d’objet` or `ID d'objet` | identifier | ID of the account. It links the Power Platform requests to a person. |  |
 
 **Pitfalls**
 
 - I have not opened a real file: the headers come from the Microsoft documentation.
-- Only the account and the department are read and kept. The other columns, such as phone numbers and addresses, are left out.
+- Only the account, its ID, the name and the department are read and kept. The other columns, such as phone numbers and addresses, are left out.
 - The department is only as good as the directory: accounts without a department are listed as such.
 - Any CSV file with these two columns works, for example a list prepared by your HR team.
+
+## 19. Power Platform inventory
+
+- **Where**: Power Platform admin center, Manage > Inventory > Download
+- **File**: `Inventory.csv`
+- **One row**: One row per agent, app, flow or site.
+- **Who is in it**: Every element of every environment that your role can see.
+- **Period**: Not applicable: this is an inventory, not consumption.
+- **Freshness**: The state of the inventory when the file is downloaded.
+- **Documentation**: https://learn.microsoft.com/power-platform/admin/power-platform-inventory
+
+| Column | French name, if different | Type | Meaning | Note |
+|---|---|---|---|---|
+| `Item name` | `Nom de l’élément` | text | Name of the element. |  |
+| `Item type` | `Type d’élément` | text | Agent, canvas app, model-driven app, cloud flow, agent flow, site… |  |
+| `Item ID` | `ID d’élément` | identifier | ID of the element. For a Copilot Studio agent, the same as in the credit reports. |  |
+| `Status` | `Statut` | text | Status, for example Available, Activated, Suspended or Deactivated. |  |
+| `Owner` | `Propriétaire` | person | Display name of the owner. |  |
+| `Modified on` | `Modifié le` | date, in the order of the console language | Date of the last change. |  |
+| `Last modified by` | `Auteur de la dernière modification` | person | Person who made the last change. |  |
+| `Created on` | `Créé le` | date, in the order of the console language | Creation date. |  |
+| `Created by` | `Créé par` | person | Person who created the element. |  |
+| `Connectors` | `Connecteurs` | text | Connectors used, separated by commas. |  |
+| `Environment` | `Environnement` | text | Name of the environment. |  |
+| `Environment ID` | `ID d’environnement` | identifier | ID of the environment. | The case of the letters varies from one row to another. |
+| `Environment type` | `Type d’environnement` | text | Production, default, sandbox, trial, developer or Dataverse for Teams. |  |
+| `Environment region` | `Région de l’environnement` | text | Region of the environment. |  |
+| `Managed environment` | `Environnement géré` | yes or no | Managed environment or not. |  |
+| `Environment group` | `Groupe d’environnements` | text | Group of environments. |  |
+| `Environment group ID` | `ID de groupe d’environnements` | identifier | ID of the group of environments. |  |
+
+**Pitfalls**
+
+- An environment without any app, flow or agent has no row: it does not appear.
+- The owner is a display name, without an address. Two people with the same name cannot be told apart.
+- Model-driven apps have no owner in this export, and agents have no date of last change.
+- The owner of a flow is the person who created it. Microsoft states that this column is not updated.
+- An AI administrator does not see canvas apps, model-driven apps and cloud flows. A Power Platform administrator or a global reader sees everything.
+- Dates follow the language of the console, with a two-digit year. December 3, 2026 is “12/03/26” in English and “03/12/26” in French.
+- A French console names the file “Stock.csv” and translates the headers, the types and the statuses.
+
+## 20. Dataverse storage, per environment and day
+
+- **Where**: Power Platform admin center, Licensing > Dataverse > Download > Start
+- **File**: `EntitlementConsumptionTenantDetailsReport_Database_File_Log_30.csv`
+- **One row**: One row per environment, day and type of storage.
+- **Who is in it**: Every environment with a Dataverse database.
+- **Period**: 30 days or more, chosen before the download. Every row has a date.
+- **Freshness**: The report is prepared in a few minutes, then stays one day in the download pane.
+- **Documentation**: https://learn.microsoft.com/power-platform/admin/capacity-storage
+
+| Column | French name, if different | Type | Meaning | Note |
+|---|---|---|---|---|
+| `BillingPlan Id` |  | identifier | ID of the Azure billing plan. |  |
+| `BillingPlan Name` |  | text | Name of the billing plan. |  |
+| `Environment Id` |  | identifier | ID of the environment. |  |
+| `Environment Name` |  | text | Name of the environment. |  |
+| `Capacity Type` |  | text | Type of storage: database, file or log. |  |
+| `Entitled Quantity` |  | number | Capacity allocated to the environment, in megabytes. |  |
+| `Prepaid Consumed Quantity` |  | number | Storage held that day on the prepaid capacity, in megabytes. |  |
+| `Pay as you go Consumed Quantity` |  | number | Storage held that day as pay-as-you-go, in megabytes. |  |
+| `Usage Date` |  | date, month first | Day of the measure. |  |
+
+**Pitfalls**
+
+- Same columns and almost the same file name as the credits per environment. Only the capacity type tells them apart.
+- Each value is the storage held that day, in megabytes. Adding the days up means nothing: only the last day counts.
+- The last day is not the same for every environment.
+- The default environment only counts what exceeds its included storage. Trial, developer and Teams environments show zero.
+- The entitled quantity is zero on every row: the capacity of the organization is only on the screen.
+
+## 21. Power Platform requests, licensed users
+
+- **Where**: Power Platform admin center, Licensing > Capacity add-ons > Download reports > New > Microsoft Power Platform requests > Licensed User
+- **File**: `00000000-0000-0000-0000-000000000000_PowerPlatformRequestLicensedUser_2026_11_28_2026_12_31.csv`
+- **One row**: One row per environment, person, day and license.
+- **Who is in it**: People with a license whose flows ran.
+- **Period**: About one month. Every row has a date.
+- **Freshness**: The report is prepared in a few minutes, then stays 30 days in the list. Preview.
+- **Documentation**: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+
+| Column | French name, if different | Type | Meaning | Note |
+|---|---|---|---|---|
+| `Environment ID` |  | identifier | ID of the environment. |  |
+| `Environment Name` |  | text | Name of the environment. |  |
+| `Caller ID` |  | identifier | ID of the person in Microsoft Entra. |  |
+| `Caller Type` |  | text | Type of caller. |  |
+| `Usage Datetime` |  | date | Day of the requests. |  |
+| `Entitled Quantity` |  | number | Requests allowed per day by the license of this row. |  |
+| `Total consumed quantity` |  | number | Total of the requests. |  |
+| `Power Automate Requests` |  | number | Requests made by the flows of this person. |  |
+
+**Pitfalls**
+
+- A person with several licenses has several rows for the same day, with the same number of requests. Adding them up counts the same requests several times.
+- Only the requests of Power Automate are counted.
+- The person is an ID, without a name. The flow is not named.
+- The daily limit shows 0 for people licensed through Power Apps per app. Microsoft states that it is 6,000.
+- The limit of this report is per person. Until a rollout that starts in April 2027, Microsoft applies a higher limit, per flow.
+
+## 22. Power Platform requests, without a licensed user
+
+- **Where**: Power Platform admin center, Licensing > Capacity add-ons > Download reports > New > Microsoft Power Platform requests > Non-licensed User
+- **File**: `00000000-0000-0000-0000-000000000000_PowerPlatformRequestNonLicensedUser_2026_11_28_2026_12_31.csv`
+- **One row**: One row per environment, identity, flow and day.
+- **Who is in it**: Application, non-interactive and system identities.
+- **Period**: About one month. Every row has a date.
+- **Freshness**: The report is prepared in a few minutes, then stays 30 days in the list. Preview.
+- **Documentation**: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+
+| Column | French name, if different | Type | Meaning | Note |
+|---|---|---|---|---|
+| `Environment ID` |  | identifier | ID of the environment. |  |
+| `Environment Name` |  | text | Name of the environment. |  |
+| `Caller ID` |  | identifier | ID of the identity. |  |
+| `Caller Type` |  | text | System, non-interactive or application. |  |
+| `Resource Type` |  | text | Type of resource. Power Automate only for now. |  |
+| `Resource ID` |  | identifier | ID of the flow. |  |
+| `Meter Category` |  | text | Meter. |  |
+| `Meter Subcategory` |  | text | Detail of the meter. |  |
+| `Usage Datetime` |  | date | Day of the requests. |  |
+| `Consumed Quantity` |  | number | Requests made that day. |  |
+
+**Pitfalls**
+
+- The first line is a sentence with the daily entitlement of the organization. The headers are on the second line.
+- These identities share one entitlement for the whole organization.
+
+## 23. Power Platform requests, flows with their own license
+
+- **Where**: Power Platform admin center, Licensing > Capacity add-ons > Download reports > New > Microsoft Power Platform requests > Per Flow Licensed Flows
+- **File**: `00000000-0000-0000-0000-000000000000_PowerPlatformRequestPerFlowLicensedFlows_2026_11_28_2026_12_31.csv`
+- **One row**: One row per flow and day.
+- **Who is in it**: Flows with a Process or per flow license.
+- **Period**: About one month. Every row has a date.
+- **Freshness**: The report is prepared in a few minutes, then stays 30 days in the list. Preview.
+- **Documentation**: https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations
+
+| Column | French name, if different | Type | Meaning | Note |
+|---|---|---|---|---|
+| `Environment ID` |  | identifier | ID of the environment. |  |
+| `Environment Name` |  | text | Name of the environment. |  |
+| `Environment Region` |  | text | Region of the environment. |  |
+| `Caller ID` |  | identifier | ID of the flow. |  |
+| `Caller Type` |  | text | Type of caller. |  |
+| `Flow Group ID` |  | identifier | ID of the group of flows that shares a license. |  |
+| `Usage Datetime` |  | date | Day of the requests. |  |
+| `Entitled Quantity` |  | number | Requests allowed per day. |  |
+| `Consumed Quantity` |  | number | Requests made that day. |  |
+
+**Pitfalls**
+
+- Empty when no flow has its own license.

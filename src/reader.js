@@ -56,12 +56,12 @@ export function parseDate(v, kind = 'date', style = 'en') {
   if (isEmpty(v)) return { date: null };
   const s = String(v).replace(INVISIBLE, '').replace(SPACES, ' ').trim(); let m;
   if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return { date: toIso(+m[1], +m[2], +m[3]), swappable: kind === 'date-registry' && !/[T ]\d/.test(s) };
-  if ((m = s.match(/^(\d{1,2})([/.])(\d{1,2})[/.](\d{4})/))) {
-    const a = +m[1], b = +m[3], year = +m[4], us = kind === 'date-us' || / [AP]M$/i.test(s);
+  if ((m = s.match(/^(\d{1,2})([/.])(\d{1,2})[/.](\d{4}|\d{2})(?!\d)/))) {
+    const a = +m[1], b = +m[3], year = +m[4] + (m[4].length === 2 ? 2000 : 0), us = kind === 'date-us' || / [AP]M$/i.test(s);
     if (m[2] === '.') return { date: toIso(year, b, a) };                 // dots are always day first
     const monthFirst = a <= 12 && (us || b > 12 || (style === 'en' && kind !== 'date-registry'));
     const bothWays = a <= 12 && b <= 12 && a !== b && !us, registry = kind === 'date-registry';
-    return { date: monthFirst ? toIso(year, a, b) : toIso(year, b, a), doubtful: bothWays && !registry, swappable: bothWays && registry };
+    return { date: monthFirst ? toIso(year, a, b) : toIso(year, b, a), doubtful: bothWays && !registry && kind !== 'date-local', swappable: bothWays && registry };
   }
   const n = normalize(s).replace(/[.,]/g, ' ').replace(/ +/g, ' ');
   if ((m = n.match(/(\d{1,2})(?:er)? ([a-z]+) (\d{4})/)) && MONTHS[m[2]]) return { date: toIso(+m[3], MONTHS[m[2]], +m[1]) };
@@ -75,15 +75,21 @@ export const isHidden = v => /^[0-9A-F]{32}$/i.test(v) || (!/[@\s]/.test(v) && v
 
 export const allNames = c => [...c.names, ...(c.names_fr || [])];
 
+// Two reports with the same columns: `only` names the column that tells them apart, and what it contains. Without any row, the file name decides.
+function fits(schema, headers, fileName, rows) {
+  if (!schema.only) return true;
+  const names = allNames(schema.columns.find(c => c.id === schema.only.column)).map(normalize), at = headers.findIndex(x => names.includes(x)), values = rows.map(r => normalize(r[at])).filter(Boolean);
+  return at >= 0 && values.length ? values.every(v => new RegExp(schema.only.pattern, 'i').test(v)) : new RegExp(schema.pattern, 'i').test(fileName);
+}
 // Looks for the schema by its headers, then by the file name and the number of columns.
-export function recognize(schemas, headers, fileName) {
+export function recognize(schemas, headers, fileName, rows = []) {
   const n = headers.map(normalize); let best = null;
   for (const schema of schemas) {
     const required = schema.columns.filter(c => !c.optional);
     const place = schema.columns.map(c => n.findIndex(x => allNames(c).some(name => normalize(name) === x)));
     const missing = schema.columns.filter((c, i) => !c.optional && place[i] < 0), unknown = headers.filter((x, i) => x && !place.includes(i));
     const share = 1 - missing.length / required.length, score = share - unknown.length / (n.length * 4 || 1);
-    if (share >= 0.75 && (!best || score > best.score)) best = { schema, place, score, method: 'headers', missing: missing.map(c => c.names[0]), unknown };
+    if (share >= 0.75 && (!best || score > best.score) && fits(schema, n, fileName, rows)) best = { schema, place, score, method: 'headers', missing: missing.map(c => c.names[0]), unknown };
   }
   if (best) return best;
   const candidates = schemas.filter(s => s.pattern !== '^$' && new RegExp(s.pattern, 'i').test(fileName) && s.columns.filter(c => !c.optional).length === headers.length);
@@ -106,7 +112,7 @@ function findPeriod(schema, rows, fileName, modifiedOn) {
     if (d.length) {
       const days = p.daysPattern && (m = fileName.match(new RegExp(p.daysPattern))) ? +m[1] : 0;
       if (days && modifiedOn && daysBetween(d.at(-1), modifiedOn) >= 0) return period(addDays(modifiedOn, -days), modifiedOn, false, msg(tx('{days} days from the file name, ending on the file date'), { days }));
-      return period(d[0], d.at(-1), false, msg(tx('from the first to the last day with consumption')));
+      return period(d[0], d.at(-1), !!p.certain, msg(tx('from the first to the last day with consumption')));
     }
   }
   if (p.origin === 'name' && (m = fileName.match(new RegExp(p.pattern)))) {
@@ -125,7 +131,12 @@ function findPeriod(schema, rows, fileName, modifiedOn) {
 }
 
 export function readExport(schemas, name, content, modifiedOn = null) {
-  const csv = parseCsv(content), found = recognize(schemas, csv.headers, name), alerts = [];
+  const csv = parseCsv(content), alerts = []; let found = recognize(schemas, csv.headers, name, csv.rows), title = null;
+  // Some reports start with a sentence. The headers are then on the second line.
+  if (!found && csv.headers.length === 1 && csv.rows.length) {
+    const headers = csv.rows[0].map(v => v.replace(INVISIBLE, '').trim()), rows = csv.rows.slice(1); found = recognize(schemas, headers, name, rows);
+    if (found) { title = csv.headers[0]; Object.assign(csv, { headers, rows }); }
+  }
   const alert = (level, text, vars) => alerts.push({ level, text, vars });
   if (!found) {
     alert('error', csv.headers.length > 1 ? tx('Export not recognized: its columns match no known file.') : tx('This file is not a readable CSV.'));
@@ -134,6 +145,9 @@ export function readExport(schemas, name, content, modifiedOn = null) {
   const { schema, place } = found, same = (names, i) => (names || []).some(x => normalize(x) === normalize(csv.headers[place[i]]));
   // The language of the headers settles the meaning of the comma.
   const style = schema.columns.some((c, i) => place[i] >= 0 && same(c.names_fr, i) && !same(c.names, i)) ? 'fr' : 'en';
+  // The console writes these dates in its own language. A number above 12 settles the order for the whole file; without any, the language of the headers does.
+  const local = schema.columns.flatMap((c, i) => c.type === 'date-local' && place[i] >= 0 ? csv.rows.map(r => r[place[i]]?.match(/^\s*(\d{1,2})\/(\d{1,2})\/\d/)).filter(Boolean) : []);
+  const order = local.some(m => +m[1] > 12) ? 'fr' : local.some(m => +m[2] > 12) ? 'en' : style;
   if (found.method === 'position') alert('warning', tx('Recognized by its file name and number of columns, not by its headers. Check the column order before you use the numbers.'));
   if (found.missing.length) alert('warning', tx('Expected columns not found: {list}. Microsoft may have changed the export.'), { list: found.missing.join(', ') });
   if (found.unknown.length && !schema.partial) alert('info', tx('Unknown columns, ignored: {list}.'), { list: found.unknown.join(', ') });
@@ -146,7 +160,7 @@ export function readExport(schemas, name, content, modifiedOn = null) {
       if (c.id === 'cost' && /\$|€|£|USD|EUR/.test(v || '')) currencies.add(/€|EUR/.test(v) ? 'EUR' : /£/.test(v) ? 'GBP' : 'USD');
     },
     date(o, c, v) {
-      const d = parseDate(v, c.type, style); o[c.id] = d.date;
+      const d = parseDate(v, c.type, c.type === 'date-local' ? order : style); o[c.id] = d.date;
       if (d.doubtful) doubtful++; if (d.unreadable) unreadable++; if (d.swappable) (o._swappable ||= []).push(c.id);
     },
     boolean(o, c, v) { o[c.id] = isEmpty(v) ? null : /^(oui|yes|true|vrai)$/i.test(v.trim()); },
@@ -176,12 +190,12 @@ export function readExport(schemas, name, content, modifiedOn = null) {
   if (unreadable) alert('warning', tx('{n} unreadable cell(s), left empty.'), { n: unreadable });
   if (shifted) alert('error', tx('{n} row(s) do not have the right number of cells. The file was probably opened and saved again.'), { n: shifted });
   if (schema.family !== 'inventory') {
-    if (!period.end) alert('warning', tx('Unknown period: enter it before you read the numbers.'));
+    if (!period.end && rows.length) alert('warning', tx('Unknown period: enter it before you read the numbers.'));
     else if (!period.certain) alert('info', tx('Period to confirm: {source}.'), { source: period.source });
   }
   const people = schema.columns.filter(c => c.type === 'person').map(c => c.id), names = rows.flatMap(o => people.map(k => o[k]).filter(Boolean));
   const hidden = names.length ? (names.every(isHidden) ? 'yes' : names.some(isHidden) ? 'partly' : 'no') : null;
-  return { name, schema, method: found.method, style, separator: csv.separator, headers: csv.headers, rows, alerts, period, hidden, currency: [...currencies][0] || null };
+  return { name, schema, title, method: found.method, style, separator: csv.separator, headers: csv.headers, rows, alerts, period, hidden, currency: [...currencies][0] || null };
 }
 
 // ---------- calculations
@@ -284,7 +298,7 @@ export function pseudonymizer(label = () => 'Person') {
 const nameForm = v => /@/.test(v) ? 'address' : /^[0-9A-F]{32}$/i.test(v) ? 'short code' : 'other';
 export const domainOf = user => !isHidden(user) && user.includes('@') ? user.split('@').pop().toLowerCase() : null;
 export function peopleTable(files) {
-  const latest = latestByType(files), base = latest['copilot-users'] || latest['chat-users'], people = new Map(), matched = [], excluded = [];
+  const latest = latestByType(files), base = [latest['copilot-users'], latest['chat-users']].find(f => f?.rows.length), people = new Map(), matched = [], excluded = [];
   if (!base) return { rows: [], matched, excluded };
   const form = f => { const r = f.rows.find(x => x.user); return r ? nameForm(r.user) : null; }, reference = form(base);
   const add = (type, action) => {
@@ -353,7 +367,7 @@ export const HARNESSES = { copilot: tx('Copilot harness'), standard: tx('Standar
 const STANDARD_FEATURES = ['classic answer', 'generative answer', 'agent action', 'graph grounding', 'tenant graph grounding'];
 export function harnessOf(a) {
   if (a.origin !== 'studio') return null;
-  const of = rows => { const features = rows.map(r => normalize(r.feature)); return features.includes('process agent') ? 'copilot' : features.some(x => STANDARD_FEATURES.includes(x)) ? 'standard' : null; };
+  const of = rows => { const features = rows.flatMap(r => r.whole || r).map(r => normalize(r.feature)); return features.includes('process agent') ? 'copilot' : features.some(x => STANDARD_FEATURES.includes(x)) ? 'standard' : null; };
   const all = [...new Set((a.details?.length || !a.namesakes?.length ? [a.details || []] : a.namesakes).map(of))];
   return all.length === 1 ? all[0] : null;
 }

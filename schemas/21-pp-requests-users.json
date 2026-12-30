@@ -1,0 +1,84 @@
+{
+  "id": "pp-requests-users",
+  "order": 21,
+  "title": "Power Platform requests, licensed users",
+  "family": "capacity",
+  "console": "Power Platform admin center",
+  "path": "Licensing > Capacity add-ons > Download reports > New > Microsoft Power Platform requests > Licensed User",
+  "file": "00000000-0000-0000-0000-000000000000_PowerPlatformRequestLicensedUser_2026_11_28_2026_12_31.csv",
+  "pattern": "PowerPlatformRequestLicensedUser|Utilisateur avec une licence pour la demande",
+  "grain": "One row per environment, person, day and license.",
+  "population": "People with a license whose flows ran.",
+  "period": {
+    "origin": "dates",
+    "column": "date",
+    "certain": true,
+    "text": "About one month. Every row has a date."
+  },
+  "freshness": "The report is prepared in a few minutes, then stays 30 days in the list. Preview.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations",
+  "pitfalls": [
+    "A person with several licenses has several rows for the same day, with the same number of requests. Adding them up counts the same requests several times.",
+    "Only the requests of Power Automate are counted.",
+    "The person is an ID, without a name. The flow is not named.",
+    "The daily limit shows 0 for people licensed through Power Apps per app. Microsoft states that it is 6,000.",
+    "The limit of this report is per person. Until a rollout that starts in April 2027, Microsoft applies a higher limit, per flow."
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "console": "en",
+    "headers": "en"
+  },
+  "columns": [
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment ID"],
+      "meaning": "ID of the environment."
+    },
+    {
+      "id": "environment",
+      "type": "text",
+      "names": ["Environment Name"],
+      "meaning": "Name of the environment."
+    },
+    {
+      "id": "callerId",
+      "type": "identifier",
+      "names": ["Caller ID"],
+      "meaning": "ID of the person in Microsoft Entra."
+    },
+    {
+      "id": "callerType",
+      "type": "text",
+      "names": ["Caller Type"],
+      "meaning": "Type of caller.",
+      "optional": true
+    },
+    {
+      "id": "date",
+      "type": "date",
+      "names": ["Usage Datetime"],
+      "meaning": "Day of the requests."
+    },
+    {
+      "id": "entitled",
+      "type": "number",
+      "names": ["Entitled Quantity"],
+      "meaning": "Requests allowed per day by the license of this row."
+    },
+    {
+      "id": "consumed",
+      "type": "number",
+      "names": ["Total consumed quantity"],
+      "meaning": "Total of the requests.",
+      "optional": true
+    },
+    {
+      "id": "requests",
+      "type": "number",
+      "names": ["Power Automate Requests"],
+      "meaning": "Requests made by the flows of this person."
+    }
+  ]
+}

@@ -2,11 +2,12 @@
 import { t, tx, num, longDate } from './i18n.js';
 import { groupBy, profile, writeCsv, isUsed, normalize, platformOf, instructionsOf, actionsOf, ORIGINS, HARNESSES } from './reader.js';
 import { h, config, state, fileOf, credits, personName, people, table, button, sources, download, sourceText, missingExport } from './base.js';
-import { everyone, allAgents, findPerson, findAgent, agentName, appsOf, creditText, personMark } from './links.js';
-import { swarm } from './swarm.js';
+import { everyone, allAgents, findPerson, findAgent, agentName, appsOf, creditText, personMark, platform, findElement, findEnvironment, elementsOf, agentOf, elementName, environmentName, elementOwner, elementMark, elementLabel, typeName, itemStatus, environmentKind, environmentLabel, gigabytes, storedIn } from './links.js';
+import { KINDS_OF_ITEM } from './platform.js';
+import { swarm, mix } from './swarm.js';
 import { orbit } from './shapes.js';
 import { palette, small, visual } from './look.js';
-import { appImage, appColor, appMark, agentImage, agentLabel, originColor, personImage, personLabelled, harnessTag } from './icons.js';
+import { appImage, appColor, appMark, agentImage, agentLabel, originColor, personImage, personLabelled, harnessTag, itemColor, itemImage, environmentColor, environmentImage, publisherMark } from './icons.js';
 import { bars } from './charts.js';
 
 const block = (title, ...content) => h('section', {}, h('h4', {}, title), content);
@@ -78,13 +79,13 @@ function personRows(p, owned) {
 function saveSheet(s) {
   const comma = num(1.5, 1).includes(','), rows = s.rows().filter(r => r.value != null && (r.value !== '' || !r.measure)).map(r => ({ [t('Section')]: r.section, [t('Item')]: r.item, [t('Detail')]: r.detail, [t('Measure')]: r.measure, [t('Value')]: r.value, [t('Source')]: r.type && fileOf(r.type) ? sourceText(fileOf(r.type)) : '' }));
   if (state.sample) rows.unshift({ ...Object.fromEntries(Object.keys(rows[0]).map(k => [k, ''])), [t('Section')]: t('Fictional data') });
-  const file = s.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  const file = [s.title, state.domain].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
   download(`copilot-${file || 'export'}.csv`, writeCsv(rows, comma ? { separator: ';', decimal: ',' } : {}));
 }
 
 function agentSheet(id) {
   const a = findAgent(id), tones = palette(); if (!a) return null;
-  const color = originColor(a.origin), shareOf = p => p.measured || p.credits || p.responses || 0, who = [...a.people].sort((x, y) => shareOf(y) - shareOf(x));
+  const held = elementsOf(a), color = originColor(a.origin), shareOf = p => p.measured || p.credits || p.responses || 0, who = [...a.people].sort((x, y) => shareOf(y) - shareOf(x));
   const used = p => p.measured != null ? t('{a} billable out of {b}', { a: credits(p.credits || 0), b: credits(p.measured) }) : t('{n} responses', { n: p.responses || 0 });
   const uses = groupBy(a.details, r => join([r.feature, r.channel]), ['credits', 'nonBilled']).sort((x, y) => y.credits + y.nonBilled - x.credits - x.nonBilled);
   return {
@@ -95,6 +96,7 @@ function agentSheet(id) {
     content: [
       uses.length > 0 && block(t('What it consumes'), bars(uses.map(g => ({ name: g.group, a: g.credits, b: g.nonBilled })), [{ id: 'a', name: t('Billed'), color: tones.credits }, { id: 'b', name: t('Non-billed'), color: tones.profiles[0] }], { format: credits })),
       ...registryBlocks(a),
+      held.length > 0 && block(t('Power Platform'), h('ul', { class: 'rows' }, held.map(x => h('li', {}, h('button', { type: 'button', onclick: () => go({ type: 'element', id: x.id }) }, environmentLabel(x.environment)), h('span', {}, itemStatus(x.status)))))),
       ...[['model', tx('AI models')], ['knowledge', tx('Knowledge sources')], ['tool', tx('Tools')]].map(([field, name]) => { const values = [...new Set(a.details.map(r => r[field]).filter(Boolean))]; return values.length > 0 && block(t(name), h('ul', { class: 'chips' }, values.map(v => h('li', {}, v)))); }),
       who.length > 0 && block(a.sources.includes('pp-users') ? t('People, credit export') : t('People'), table('sheet', who, [
         { title: t('Person'), get: p => personName(p.user, findPerson(p.user)?.name), show: x => personLabelled(x) }, who.some(p => p.responses != null) && { title: t('Responses'), num: 1, get: p => p.responses }, { title: t('Billable'), num: 1, get: p => p.credits, show: credits }, { title: t('Measured'), num: 1, main: 1, get: p => p.measured, show: credits }].filter(Boolean), { limit: 8, can: p => findPerson(p.user), open: p => go({ type: 'person', id: p.user }) }),
@@ -107,20 +109,21 @@ function agentSheet(id) {
 function personSheet(user) {
   const p = findPerson(user), tones = palette(); if (!p) return null;
   const top = Math.max(1, ...p.agentCredits.map(a => a.measured)), kind = profile(p, config), name = personName(p.user, p.name), target = a => { const known = findAgent(a.id); return known && { type: 'agent', id: known.id }; };
-  const owned = ownedAgents(p.user);
+  const owned = ownedAgents(p.user), held = platform().items.filter(x => x.user && x.user.toLowerCase() === p.user.toLowerCase()), calls = platform().callers.find(c => c.user && c.user.toLowerCase() === p.user.toLowerCase());
   const links = [...p.apps.filter(a => a.inPeriod).map(a => ({ name: t(a.name), value: .4, detail: lastSeen(a.date), color: '#ffffff', icon: appImage(a.name), item: { type: 'app', id: a.name } })),
     ...p.agentCredits.map(a => ({ name: a.name, value: .5 + a.measured / top / 2, detail: creditText(a.measured), color: '#ffffff', icon: agentImage(findAgent(a.id) || a), caption: true, item: target(a) }))];
   return {
     icon: personImage(tones.usage), kind: t('Person'), title: name, color: tones.usage, about: join([p.department, p.licensed ? t('Copilot license') : p.licensed === false && t('No license'), kind && t(kind), lastSeen(p.lastActivity)]),
     drawing: links.length > 0 && orbit({ name, value: 1, color: tones.usage, icon: personImage(), detail: kind ? t(kind) : '' }, links), legend: [],
-    facts: [[p.activeDays, t('active days')], [p.prompts, t('prompts')], [p.agents, t('agents used')], [p.responses, t('agent responses')], [p.tasks, t('Cowork tasks')], [p.credits || null, t('Copilot Studio credits'), { format: credits }], [p.serviceCredits, t('Cowork credits'), { format: credits }], [p.searches, t('searches')]],
+    facts: [[p.activeDays, t('active days')], [p.prompts, t('prompts')], [p.agents, t('agents used')], [p.responses, t('agent responses')], [p.tasks, t('Cowork tasks')], [p.credits || null, t('Copilot Studio credits'), { format: credits }], [p.serviceCredits, t('Cowork credits'), { format: credits }], [p.searches, t('searches')], [calls?.requests, t('Power Automate requests')]],
     content: [
       p.apps.length > 0 && block(t('Apps, last activity'), h('ul', { class: 'rows' }, [...p.apps].sort((a, b) => a.date < b.date ? 1 : -1).map(a => h('li', { class: !a.inPeriod && 'old' }, h('button', { type: 'button', disabled: !a.inPeriod, onclick: () => go({ type: 'app', id: a.name }) }, appMark(a.name)), h('span', {}, longDate(a.date)))))),
       p.agentCredits.length > 0 && block(t('Copilot Studio agents'), h('ul', { class: 'rows' }, p.agentCredits.map(a => h('li', {}, h('button', { type: 'button', disabled: !target(a), onclick: () => go(target(a)) }, agentLabel(findAgent(a.id) || a, a.name), harnessTag(findAgent(a.id)?.harness)), h('span', {}, t('{a} billable out of {b}', { a: credits(a.credits), b: credits(a.measured) })))))),
       owned.length > 0 && block(t('Agents they own'), table('owned', owned, [{ title: t('Name'), get: r => r.agent, show: (x, r) => r.known ? agentLabel(r.known, x) : x }, { title: t('Status'), get: statusOf }, { title: t('Changed on'), num: 1, get: r => r.modifiedOn, show: longDate }], { limit: 8, can: r => r.known, open: r => go({ type: 'agent', id: r.known.id }) })),
+      held.length > 0 && block(t('Owned in the Power Platform'), table('held', held, [{ title: t('Name'), get: elementName, show: (x, e) => elementLabel(e, x) }, { title: t('Environment'), get: e => environmentName(e.environment) }, { title: t('Status'), get: e => e.status && itemStatus(e.status) }], { limit: 8, open: e => go({ type: 'element', id: e.id }) })),
       p.agents > p.agentCredits.length && h('p', { class: 'note' }, t('Agents used: {n} in the Agents report, which does not name them.', { n: p.agents }))
     ],
-    rows: () => personRows(p, owned), files: [...everyone().matched, owned.length > 0 && fileOf('registry-agents')], footnote: t('Microsoft states that this data is not meant to evaluate a person.')
+    rows: () => [...personRows(p, owned), line(t('Power Platform'), name, '', t('Power Automate requests'), calls?.requests, 'pp-requests-users'), ...held.map(x => line(t('Owned in the Power Platform'), elementName(x), environmentName(x.environment), t('Status'), itemStatus(x.status), 'pp-inventory'))], files: [...everyone().matched, owned.length > 0 && fileOf('registry-agents'), held.length > 0 && fileOf('pp-inventory'), calls && fileOf('pp-requests-users')], footnote: t('Microsoft states that this data is not meant to evaluate a person.')
   };
 }
 
@@ -137,13 +140,48 @@ function appSheet(name) {
   };
 }
 
-const SHEETS = { agent: agentSheet, person: personSheet, app: appSheet };
+// ---------- Power Platform
+const pairs = list => h('ul', { class: 'rows pairs' }, list.filter(([, v]) => v).map(([name, value]) => h('li', {}, h('span', {}, name), h('span', {}, value))));
+function elementSheet(id) {
+  const x = findElement(id), tones = palette(); if (!x) return null;
+  const e = x.environment, owner = x.user && findPerson(x.user), agent = agentOf(x), color = itemColor(x.kind), inside = 'pp-inventory', name = elementName(x), by = (user, written) => written && personName(user || written, written);
+  const links = [e && { name: environmentName(e), value: 1, detail: environmentKind(e.type), color: mix(environmentColor(e.type), '#ffffff', .82), icon: environmentImage(e.type), caption: true, item: { type: 'environment', id: e.id } }, x.owner && { name: elementOwner(x), value: 1, detail: t('Owner'), color: tones.usage, icon: personImage(), caption: true, item: owner && { type: 'person', id: owner.user } },
+    ...x.connectors.map(c => ({ name: c, value: .8, detail: t('Connector'), color: '#ffffff', icon: publisherMark(c), caption: true }))].filter(Boolean);
+  return {
+    icon: itemImage(x), kind: typeName(x.type), title: name, color, about: join([environmentName(e), x.status && itemStatus(x.status)]), legend: [], drawing: links.length > 1 && orbit({ name, value: 1, color, icon: itemImage(x), badge: true, detail: typeName(x.type) }, links),
+    facts: [[x.credits, t('billed credits'), { format: credits }], [x.nonBilled || null, t('non-billed credits'), { format: credits }], [x.requests, t('requests')], [x.connectors.length || null, t('connectors')]],
+    content: [
+      block(t('Details'), pairs([[t('Environment'), e && h('button', { type: 'button', onclick: () => go({ type: 'environment', id: e.id }) }, environmentLabel(e))], [t('Owner'), owner ? h('button', { type: 'button', onclick: () => go({ type: 'person', id: owner.user }) }, personLabelled(elementOwner(x))) : elementOwner(x)], [t('Status'), x.status && itemStatus(x.status)], [t('Created on'), x.createdOn && longDate(x.createdOn)], [t('Created by'), by(x.creator, x.createdBy)], [t('Changed on'), x.modifiedOn && longDate(x.modifiedOn)], [t('Changed by'), by(x.modifier, x.modifiedBy)]])),
+      agent && block(t('Usage and credits'), h('ul', { class: 'rows' }, h('li', {}, h('button', { type: 'button', onclick: () => go({ type: 'agent', id: agent.id }) }, agentLabel(agent, agentName(agent)))))),
+      x.connectors.length > 0 && block(t('Connectors'), h('ul', { class: 'chips' }, x.connectors.map(c => h('li', {}, c))))
+    ],
+    rows: () => [...[[t('Type'), typeName(x.type)], [t('Environment'), environmentName(e)], [t('Environment type'), e?.type && environmentKind(e.type)], [t('Status'), x.status && itemStatus(x.status)], [t('Owner'), elementOwner(x)], [t('Connectors'), x.connectors.join(', ')], [t('Created on'), x.createdOn], [t('Changed on'), x.modifiedOn]].map(([measure, value]) => line(t('Details'), name, '', measure, value, inside)), line(t('Details'), name, '', t('Billed credits'), x.credits, 'pp-agents'), line(t('Details'), name, '', t('Requests'), x.requests, 'pp-requests-services')],
+    files: [fileOf(inside), x.credits != null && fileOf('pp-agents')]
+  };
+}
+function environmentSheet(id) {
+  const e = findEnvironment(id), tones = palette(); if (!e) return null;
+  const color = environmentColor(e.type), name = environmentName(e), many = kind => e.items.filter(x => x.kind === kind).length || null, stored = storedIn(e), spent = fileOf('pp-environments') ? 'pp-environments' : 'pp-agents';
+  return {
+    icon: environmentImage(e.type), kind: t('Environment'), title: name, color, about: join([e.type && environmentKind(e.type), e.region, e.managed != null && (e.managed ? t('managed') : t('not managed')), e.group]), legend: [],
+    drawing: e.items.length > 0 && orbit({ name, value: 1, big: num(e.items.length), color: '#ffffff', icon: environmentImage(e.type), detail: t('{n} elements', { n: e.items.length }) }, [...e.items].sort((a, b) => a.kind.localeCompare(b.kind)).map(x => ({ ...elementMark(x, typeName(x.type)), color: mix(itemColor(x.kind), '#ffffff', .82), value: 1 })), MOST),
+    facts: [...Object.entries(KINDS_OF_ITEM).map(([k, label]) => [many(k), t(label), { icon: null }]), [e.credits, t('credits'), { format: credits }], [stored && gigabytes(stored), t('GB of storage'), { format: v => num(v, 2) }], [e.requests, t('requests')]],
+    content: [
+      stored > 0 && block(t('Storage on {date}', { date: longDate(e.storage.day) }), bars([['database', t('Database')], ['file', t('Files')], ['log', t('Logs')]].map(([k, label]) => ({ name: label, v: gigabytes(e.storage[k] || 0) })), [{ id: 'v', name: t('Storage, GB'), color: tones.usage }], { format: v => `${num(v, 2)} ${t('GB')}` })),
+      e.items.length > 0 && block(t('Elements'), table('inside', e.items, [{ title: t('Name'), get: elementName, show: (x, i) => elementLabel(i, x) }, { title: t('Owner'), get: elementOwner }, { title: t('Status'), get: x => x.status && itemStatus(x.status) }, e.items.some(x => x.credits != null) && { title: t('Credits'), num: 1, main: 1, get: x => x.credits, show: credits }].filter(Boolean), { limit: 12, open: x => go({ type: 'element', id: x.id }) }))
+    ],
+    rows: () => [...[[t('Environment type'), e.type && environmentKind(e.type)], [t('Region'), e.region], [t('Managed environment'), e.managed == null ? null : e.managed ? t('Yes') : t('No')], [t('Environment group'), e.group]].map(([m, v]) => line(t('Environment'), name, '', m, v, 'pp-inventory')), line(t('Environment'), name, '', t('Billed credits'), e.credits, spent), ...[['database', t('Database, GB')], ['file', t('Files, GB')], ['log', t('Logs, GB')]].map(([k, m]) => line(t('Environment'), name, e.storage?.day || '', m, e.storage?.[k] == null ? null : gigabytes(e.storage[k]), 'pp-storage')), line(t('Environment'), name, '', t('Requests'), e.requests, 'pp-requests-users'), ...e.items.map(x => line(t('Elements'), elementName(x), typeName(x.type), t('Status'), itemStatus(x.status), 'pp-inventory'))],
+    files: [e.items.length > 0 && fileOf('pp-inventory'), e.credits != null && fileOf(spent), e.storage && fileOf('pp-storage'), e.requests != null && fileOf('pp-requests-users')]
+  };
+}
+
+const SHEETS = { agent: agentSheet, person: personSheet, app: appSheet, element: elementSheet, environment: environmentSheet };
 let dialog, drawing, trail = [];
 
 function render() {
   const item = trail.at(-1), s = SHEETS[item.type](item.id); if (s && !visual()) s.drawing = null;   // its links are also in the lists below
   if (!s) { trail.pop(); if (!trail.length) dialog.close(); return; }
-  state.replay = true; delete state.sort.sheet; delete state.sort.owned;
+  state.replay = true; for (const id of ['sheet', 'owned', 'held', 'inside']) delete state.sort[id];
   dialog.style.setProperty('--c', s.color); dialog.setAttribute('aria-label', s.title);
   const icon = (sign, label, action, style = '') => { const b = button(sign, action, `round ${style}`); b.setAttribute('aria-label', label); return b; };
   dialog.replaceChildren(...[
@@ -167,10 +205,12 @@ export function openSheet(item) {
 
 // ---------- one field to find people, agents and apps
 export function search() {
-  const found = h('ul', { class: 'found', hidden: true }), label = t('Find a person, an agent, an app'), simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); let all;
+  const found = h('ul', { class: 'found', hidden: true }), label = t('Find a person, an agent, an app, a flow'), simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); let all;
   const index = () => [
     ...[...new Set(['copilot-users', 'chat-users'].flatMap(type => appsOf(type).map(a => a.name)))].map(n => ({ name: t(n), icon: appImage(n), kind: t('App'), item: { type: 'app', id: n } })),
     ...allAgents().map(a => ({ name: agentName(a), icon: agentImage(a), kind: a.origin === 'unknown' ? t(KINDS[a.kind]) : t(ORIGINS[a.origin]), item: { type: 'agent', id: a.id } })),
+    ...platform().environments.filter(e => e.name).map(e => ({ name: e.name, icon: environmentImage(e.type), kind: t('Environment'), item: { type: 'environment', id: e.id } })),
+    ...platform().items.filter(x => !agentOf(x)).map(x => ({ name: elementName(x), icon: itemImage(x), kind: typeName(x.type), item: { type: 'element', id: x.id } })),
     ...everyone().rows.map(p => ({ name: personName(p.user, p.name), more: state.hideNames ? '' : p.user, icon: personImage(config.colors.usage), kind: t('Person'), item: { type: 'person', id: p.user } }))];
   const close = () => { found.hidden = true; }, choose = x => { close(); field.value = ''; openSheet(x.item); };
   const look = () => {
