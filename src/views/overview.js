@@ -3,9 +3,9 @@ import { t, tx, num } from '../i18n.js';
 import { sum, groupBy, creditCategory, monthToDate, median, CATEGORIES, PUBLISHER_NAMES, isUsed } from '../reader.js';
 import { h, config, state, schemas, fileOf, credits, people, periodText, activeRows, total, goTo } from '../base.js';
 import { allAgents, isShared, agentsByUse, agentsByCredits, profileGroups, licenseGroups, personMark, appsOf, appMarks, useWords } from '../links.js';
-import { swarm, mix, inkOn } from '../swarm.js';
+import { mix, inkOn } from '../swarm.js';
 import { bubbles, tiles, dots, calendar } from '../shapes.js';
-import { figure, share, palette } from '../look.js';
+import { figure, share, palette, visual, figuresOnly, drawingOf } from '../look.js';
 import { fleet, fleetGroups, publisherImage } from './fleet.js';
 
 // The environment with allocated capacity, else the one that consumes the most.
@@ -32,15 +32,15 @@ export const BLOCKS = {
   } },
   apps: { title: tx('Copilot by app'), type: 'copilot-users', tab: 'adoption', color: () => white, read: f => ({ value: appsPerPerson(f), after: t('apps per person, median'), shape: bubbles(appMarks('copilot-users')) }) },
   capacity: { title: tx('Capacity used'), type: 'pp-environments', tab: 'credits', color: c => sunny(c.credits), read(f) {
-    const { days, used, limit } = capacityOf(f); return { value: limit ? used / limit * 100 : used, format: limit ? share : credits, after: limit ? t('{n} out of {total}', { n: Math.round(used), total: limit }) : t('credits this month'), shape: calendar(days, { bare: true, color: black, line: black, limitName: t('allocated'), format: credits }) };
+    const { days, used, limit } = capacityOf(f); return { value: limit ? used / limit * 100 : used, format: limit ? share : credits, after: limit ? t('{n} out of {total}', { n: Math.round(used), total: limit }) : t('credits this month'), shape: !figuresOnly() && calendar(days, { bare: true, color: black, line: black, limitName: t('allocated'), format: credits }) };
   } },
-  licenses: { title: tx('Candidates for a license'), type: 'chat-users', tab: 'adoption', color: () => black, read() { const tones = palette(true), wanted = licenseGroups(tones.profiles[0], tones.usage).at(-1); return { value: wanted.count, after: t('{n} days or more', { n: config.regularDays }), shape: dots([wanted], { bare: true }) }; } },
+  licenses: { title: tx('Candidates for a license'), type: 'chat-users', tab: 'adoption', color: () => black, read() { const tones = palette(true), wanted = licenseGroups(tones.profiles[0], tones.usage).at(-1); return { value: wanted.count, after: t('{n} days or more', { n: config.regularDays }), ...(visual() ? { shape: dots([wanted], { bare: true }) } : { facts: profileGroups('chat-users', []).slice(2).map(g => [g.count, g.name]) }) }; } },
   credits: { title: tx('Copilot Studio credits'), type: 'pp-agents', tab: 'credits', color: c => c.credits, read(f, back) {
-    const tones = [mix(config.colors.agents, white, .72), white, mix(back, white, .62)]; return { value: total(f, 'credits'), format: credits, legend: [1, 0, 2].map(i => [tones[i], categoryWord(i)]), shape: tiles(agentsByCredits(a => tones[CATEGORIES.indexOf(a.category)] || white)) };
+    const tones = [mix(config.colors.agents, white, .72), white, mix(back, white, .62)]; return { value: total(f, 'credits'), format: credits, legend: !figuresOnly() && [1, 0, 2].map(i => [tones[i], categoryWord(i)]), shape: tiles(agentsByCredits(a => tones[CATEGORIES.indexOf(a.category)] || white)) };
   } },
   agents: { title: tx('Agents'), type: 'agents-agents', or: 'registry-agents', tab: 'agents', color: c => c.agents, read(f, back) {
     const light = mix(back, white, .5); const n = sharedAgents(), all = reportedAgents().length, names = severalPeople(), registry = fleet(), used = all > 0 && [[white, `${num(n)} ${names[0]}`], [light, `${num(all - n)} ${names[1]}`]];
-    if (registry) return { value: registry.all.length, after: t('in the registry'), facts: [...registry.publishers.filter(([id]) => id !== 'other').map(([id, list]) => [list.length, t(PUBLISHER_NAMES[id]), publisherImage(id)]), useWords() && [registry.all.filter(isUsed).length, useWords()[0]]], shape: all ? bubbles(agentsByUse(a => isShared(a) ? white : light)) : dots([{ name: t('Agents'), color: white, count: registry.all.length, items: fleetGroups(registry, 'publisher').flatMap(g => g.items) }], { look: 'icon', bare: true, unit: tx('1 icon = {n} agents') }) };
+    if (registry) return { value: registry.all.length, after: t('in the registry'), facts: [...registry.publishers.filter(([id]) => id !== 'other').map(([id, list]) => [list.length, t(PUBLISHER_NAMES[id]), publisherImage(id)]), useWords() && [registry.all.filter(isUsed).length, useWords()[0]]], shape: all ? bubbles(agentsByUse(a => isShared(a) ? white : light)) : !visual() ? dots(fleetGroups(registry, 'publisher', () => white)) : dots([{ name: t('Agents'), color: white, count: registry.all.length, items: fleetGroups(registry, 'publisher').flatMap(g => g.items) }], { look: 'icon', bare: true, unit: tx('1 icon = {n} agents') }) };
     return { value: all, after: t('agents used'), legend: used, shape: bubbles(agentsByUse(a => isShared(a) ? white : light)) };
   } },
   cowork: { title: tx('Cowork tasks'), type: 'cowork-users', tab: 'cowork', color: () => white, read(f) {
@@ -56,7 +56,7 @@ function blockOf(id) {
   return h('div', { class: `block ${id}`, style: `--back:${back};--front:${ink}`, onclick: open }, h('h3', {}, h('button', { type: 'button', 'aria-label': `${t(title)}, ${periodText(f)}` }, t(title))),
     h('div', { class: 'line' }, figure(r.value, { format: r.format, after: r.after }), r.legend && h('p', { class: 'legend' }, r.legend.map(([c, name]) => h('span', {}, h('i', { style: `background:${c}` }), name)))),
     r.facts && h('p', { class: 'facts' }, r.facts.filter(Boolean).map(([n, name, icon]) => h('span', {}, icon && h('img', { src: icon, alt: '', width: 16, height: 16 }), h('b', {}, num(n)), ' ', name))),
-    r.shape && swarm({ ink, paper: back }).set(r.shape, t(title)).host);
+    r.shape && drawingOf(r.shape, t(title), { ink, paper: back, alive: false, fill: true, plain: back !== white }));
 }
 
 export const overview = {

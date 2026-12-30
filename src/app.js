@@ -4,6 +4,7 @@ import { readExport } from './reader.js';
 import { h, config, state, screen, schemas, examples, examplesDate, version, button, forgetPeople } from './base.js';
 import { search } from './sheet.js';
 import { present, canPresent } from './present.js';
+import { DISPLAYS } from './settings.js';
 import { overview } from './views/overview.js';
 import { priorities } from './views/priorities.js';
 import { adoption } from './views/adoption.js';
@@ -17,7 +18,7 @@ import { customize } from './views/customize.js';
 
 const originalPage = '<!doctype html>\n' + document.documentElement.outerHTML; // before any change
 const $ = id => document.getElementById(id);
-const address = new URLSearchParams(location.search);                          // ?lang=fr and ?demo
+const address = new URLSearchParams(location.search);                          // ?lang=fr, ?demo and ?display=figures
 
 // To add a tab: write its view in src/views/, import it above, add it here, then name it in config.json.
 const TABS = [overview, priorities, adoption, agents, creditsView, users, cowork];
@@ -84,7 +85,7 @@ const HEX = /^#[0-9a-f]{6}$/i, IMAGE = /^data:image\/(png|jpeg|webp|svg\+xml)[;,
 const pageTitle = () => config.title || t('Copilot usage');
 
 function applyConfig() {
-  const root = document.documentElement.style;
+  const root = document.documentElement.style; document.body.dataset.display = config.display;
   for (const [name, color] of Object.entries(config.colors)) if (HEX.test(color)) root.setProperty(`--${name}`, color);
   root.setProperty('--on-header', isLight(config.colors.header) ? '#0b0f0d' : '#ffffff');
   document.title = [pageTitle(), config.organization].filter(Boolean).join(' · ');
@@ -113,5 +114,6 @@ function draw(top) {
 $('present').addEventListener('click', present);
 screen.draw = draw; screen.language = chooseLanguage;
 chooseLanguage(address.get('lang') || config.language);
+if (DISPLAYS.includes(address.get('display'))) config.display = address.get('display');
 state.tab = firstTab();
 if (address.has('demo')) trySample(); else draw();

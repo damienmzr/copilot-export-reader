@@ -1,11 +1,19 @@
 // Adjust the dashboard on screen, then save it: a page with your name on it, or a config.json for the repository.
 import { t, tx } from '../i18n.js';
 import { h, config, state, button, download, screen } from '../base.js';
-import { readSettings, mergeSettings } from '../settings.js';
+import { readSettings, mergeSettings, DISPLAYS } from '../settings.js';
 import { BLOCKS } from './overview.js';
 
 const LOGO_BYTES = 300_000;
 const COLORS = [['header', tx('Header')], ['usage', tx('Usage')], ['agents', tx('Agents')], ['credits', tx('Credits')]];
+// Three levels, from the most drawn to the plainest, each with a small picture of itself.
+const LEVEL_WORDS = { visual: [tx('Visual'), tx('Bubbles and silhouettes that move. To present.')], classic: [tx('Classic'), tx('Bars and columns, less movement. To follow month after month.')], figures: [tx('Figures'), tx('Numbers and tables, no drawing. To analyze.')] };
+const LEVEL_PICTURES = {
+  visual: (a, b, c) => `<circle cx="40" cy="38" r="25" fill="${a}"/><circle cx="79" cy="24" r="14" fill="${b}"/><circle cx="78" cy="55" r="16" fill="${c}"/><circle cx="104" cy="42" r="9" fill="${a}"/><circle cx="12" cy="61" r="7" fill="${b}"/>`,
+  classic: (a, b, c) => `<rect x="8" y="9" width="104" height="14" rx="4" fill="${a}"/><rect x="8" y="31" width="74" height="14" rx="4" fill="${b}"/><rect x="8" y="53" width="42" height="14" rx="4" fill="${c}"/>`,
+  figures: a => `<text x="8" y="40" font-family="Outfit,Segoe UI,sans-serif" font-weight="800" font-size="38" fill="${a}">85 %</text><g stroke="#b9c3bf" stroke-width="3"><path d="M8 52h104M8 61h104M8 70h104"/></g>`
+};
+const levelPicture = id => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 76" width="120" height="76">${LEVEL_PICTURES[id](config.colors.usage, config.colors.agents, config.colors.credits)}</svg>`);
 // While the fictional data is shown, its license count must not be saved.
 const settings = () => ({ ...config, licenses: state.sample ? config.licenses : state.licenses, hideNames: state.hideNames });
 
@@ -38,6 +46,7 @@ export const customize = (tabs, original) => ({
     return [
       h('div', { class: 'intro' }, h('h2', {}, t('Make it your dashboard')), h('p', {}, t('The saved page keeps your settings, never your exports.')),
         h('div', { class: 'actions' }, button(t('Save my page'), () => download('copilot-dashboard.html', customPage(original), 'text/html'), 'primary'), button(t('Download config.json'), () => download('config.json', JSON.stringify(settings(), null, 2) + '\n', 'application/json')), button(t('Load my settings'), () => source.click())), source, taken),
+      h('section', { class: 'card' }, h('h3', {}, t('Display')), h('div', { class: 'levels', role: 'group', 'aria-label': t('Display') }, DISPLAYS.map(id => h('button', { type: 'button', 'data-level': id, 'aria-pressed': String(id === (DISPLAYS.includes(config.display) ? config.display : 'visual')), onclick: () => { change('display', id); document.querySelector(`[data-level=${id}]`).focus({ preventScroll: true }); } }, h('img', { src: levelPicture(id), alt: '', width: 120, height: 76 }), h('b', {}, t(LEVEL_WORDS[id][0])), h('span', {}, t(LEVEL_WORDS[id][1])))))),
       h('div', { class: 'pair' },
         h('section', { class: 'card form' }, h('h3', {}, t('Identity')), textField('title', t('Title'), t('Copilot usage')), textField('organization', t('Organization'), t('Name shown above the title')), field(t('Logo, 300 KB at most'), h('input', { type: 'file', accept: 'image/png,image/svg+xml,image/jpeg,image/webp', onchange: readLogo })), config.logo && button(t('Remove the logo'), () => change('logo', ''), 'link'), status, textField('note', t('Footer note'), t('Internal use'))),
         h('section', { class: 'card form' }, h('h3', {}, t('Colors and thresholds')),

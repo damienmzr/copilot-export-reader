@@ -1,11 +1,11 @@
 // The drawing. Every mark (dot, bubble, tile, bar) glides slowly from its old place to its new one, on a canvas.
 // The table below each drawing holds the same data for the keyboard, screen readers and print.
 import { num } from './i18n.js';
-import { h, state, tooltip } from './base.js';
+import { h, config, state, tooltip } from './base.js';
 
 const DURATION = 1900, ease = p => 1 - (1 - p) ** 3.2, between = (a, b, p) => a + (b - a) * p, clamp = p => Math.max(0, Math.min(1, p));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-export const calm = () => still.matches;
+export const calm = () => still.matches || config.display === 'figures';
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 export const mix = (a, b, p) => '#' + rgb(a).map((v, i) => Math.round(between(v, rgb(b)[i], p)).toString(16).padStart(2, '0')).join('');
 const light = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -61,7 +61,7 @@ export function swarm({ ink = '#0b0f0d', paper = '#ffffff', alive = false, open,
   const request = () => { cancelAnimationFrame(frameId); frameId = requestAnimationFrame(paint); };
 
   function paint(time) {
-    const p = Math.max(0, (time - start) / DURATION), seen = [], drift = alive && !calm(); pen.clearRect(0, 0, W, H);
+    const p = Math.max(0, (time - start) / DURATION), seen = [], drift = alive && !calm() && config.display !== 'classic'; pen.clearRect(0, 0, W, H);
     if (lines.length) { const at = b => p < 1 && now[b] || goal[b].to; pen.globalAlpha = clamp(p * 1.6 - .3) * .3; pen.strokeStyle = ink; pen.lineWidth = 2; for (const [a, b] of lines) if (goal[b] && !goal[b].leaving) { pen.beginPath(); pen.moveTo(goal[a].to.x, goal[a].to.y); pen.lineTo(at(b).x, at(b).y); pen.stroke(); } }
     goal.forEach(({ from, to, late }, i) => {
       const q = ease(clamp(p * 1.35 - late * .35)), o = { color: to.color.map((v, j) => between(from.color[j], v, q)) }; for (const k of ['x', 'y', 'w', 'h', 'r']) o[k] = between(from[k], to[k], q);

@@ -1,7 +1,7 @@
 // Colors of the drawings, computed from the four colors of config.json, and the blocks that surround a drawing.
-import { t, num, percent } from './i18n.js';
+import { t, num, percent, longDate } from './i18n.js';
 import { CATEGORIES } from './reader.js';
-import { h, config, choices } from './base.js';
+import { h, config, choices, table } from './base.js';
 import { mix, countUp, swarm } from './swarm.js';
 import { bubbles, tiles, strips } from './shapes.js';
 
@@ -24,10 +24,40 @@ export const headline = (value, options, list, ...more) => h('div', { class: 'he
 // The same data as bubbles, tiles or bars.
 export const threeShapes = data => ({ bubbles: [t('Bubbles'), bubbles(data)], tiles: [t('Tiles'), tiles(data)], bars: [t('Bars'), strips(data)] });
 
+// ---------- the display level, chosen in Customize: visual (as drawn), classic (bars), figures (numbers only)
+export const visual = () => !['classic', 'figures'].includes(config.display);
+export const figuresOnly = () => config.display === 'figures';
+// Days stay in columns: they already are a plain chart. `plain`: on a colored background, the full color of an app or a tool would not be readable.
+export const plainShape = (shape, plain) => visual() || figuresOnly() || !shape.list ? shape : strips(plain ? shape.list.map(d => ({ ...d, strong: null })) : shape.list, 12, shape.whole, plain);
+
+// The numbers of a shape, in a few lines. The style sheet hides the lines that do not fit.
+const linesOf = shape => shape.days ? [...shape.days].reverse().map(d => [longDate(d.date), shape.format(d.value)]) : (shape.whole ? shape.list : [...shape.list].sort((a, b) => b.value - a.value)).filter(d => d.value > 0 || shape.names).slice(0, 24).map(d => [d.name, d.value > 0 ? num(d.value) : '', d.icon]);
+export function numberLines(shape) {
+  const list = linesOf(shape);
+  return h('ul', { class: 'lines', style: `--n:${Math.min(6, list.length)}` }, (list.length > 1 || shape.names) && list.map(([name, value, icon]) => h('li', {}, icon && h('img', { src: icon, alt: '', width: 20, height: 20 }), h('span', {}, name), h('b', {}, value))));
+}
+// The same thing in a card: every number, sortable.
+function numberTable(shape, id, open) {
+  if (shape.days) return table(id, shape.days, [{ title: t('Date'), main: 1, get: d => d.date, show: longDate }, { title: t('Value'), num: 1, get: d => d.value, show: shape.format }, shape.days.at(-1).limit && { title: shape.limitName, num: 1, get: d => d.limit }, shape.days.at(-1).limit && { title: '%', num: 1, get: d => d.limit ? d.value / d.limit : null, show: x => percent(x, 1) }].filter(Boolean), { limit: 10 });
+  const all = shape.list.reduce((s, d) => s + d.value, 0), icon = d => d.icon && !d.figure ? h('span', { class: 'app' }, h('img', { src: d.icon, alt: '', width: 22, height: 22 }), d.name) : d.name;
+  return table(id, shape.list, [{ title: t('Name'), main: shape.whole, up: 1, get: d => shape.whole ? shape.list.indexOf(d) : d.name, show: (_, d) => icon(d) }, { title: t('Number'), num: 1, main: !shape.whole, get: d => d.value, show: v => num(v) }, shape.whole && { title: '%', num: 1, get: d => d.value / (all || 1), show: x => percent(x, 1) }].filter(Boolean), { limit: 10, can: d => d.item, open: open && (d => open(d.item)) });
+}
+// Two bars do not need the height of a hundred bubbles.
+const fitBars = (host, shape) => { host.style.cssText = !visual() && shape?.list ? (n => `height:${n}px;min-height:${n}px`)(48 * Math.max(2, Math.min(12, shape.list.filter(d => d.value > 0).length))) : ''; };
+// What the overview, the priorities and the presentation use: a drawing, or its numbers in a few lines.
+export function drawingOf(shape, name, options = {}) {
+  if (figuresOnly()) return numberLines(shape);
+  const { host } = swarm({ alive: true, ...options }).set(plainShape(shape, options.plain), name); if (!options.fill) fitBars(host, shape.whole && shape); return host;
+}
+
 // A drawing and the buttons that change what it shows. shapes: { id: [name, shape] }, or a function that returns them for each audience.
-export function chart(shapes, name, { open, tall = false, size = tall ? 'tall' : '', audiences, filter, changed } = {}) {
-  let who = audiences?.[0]?.[0], kept = '', shown = typeof shapes === 'function' ? shapes(who, kept) : shapes, id = Object.keys(shown)[0];
-  const drawing = swarm({ open, alive: true, className: size }), draw = () => drawing.set(shown[id][1], `${name}, ${shown[id][0]}`), names = Object.entries(shown).map(([k, [label]]) => [k, label]); draw();
+// `tabled`: the card already has a table of the same numbers, so the figures level adds none.
+export function chart(shapes, name, { open, tall = false, size = tall ? 'tall' : '', audiences, filter, changed, tabled } = {}) {
+  if (tabled && figuresOnly()) return null;
+  let who = audiences?.[0]?.[0], kept = '', shown = typeof shapes === 'function' ? shapes(who, kept) : shapes; const names = figuresOnly() ? [] : Object.entries(shown).map(([k, [label]]) => [k, label]);
+  let id = !visual() && shown.bars ? 'bars' : Object.keys(shown)[0];
+  const drawing = figuresOnly() ? { host: h('div', {}), set(shape) { this.host.replaceChildren(numberTable(shape, `chart-${name}`, open)); } } : swarm({ open, alive: true, className: size });
+  const draw = () => { const shape = shown[id][1]; drawing.set(names.length > 1 ? shape : plainShape(shape), `${name}, ${shown[id][0]}`); if (!figuresOnly()) fitBars(drawing.host, (id === 'bars' || names.length === 1) && shape); }; draw();
   // The filter counts what the view shows: a choice that the new view does not have goes back to all.
   const slot = filter && h('div', {}), filters = () => { const list = typeof filter.list === 'function' ? filter.list(who) : filter.list; if (!list.some(([k]) => k === kept)) { kept = ''; filter.change(kept); } slot.replaceChildren(choices(list, kept, x => { kept = x; shown = shapes(who, x); draw(); filter.change(x); }, filter.label)); }; if (filter) filters();
   return [slot, (names.length > 1 || audiences?.length > 1) && h('div', { class: 'above' }, audiences?.length > 1 && choices(audiences, who, x => { who = x; if (filter) filters(); shown = shapes(x, kept); draw(); changed?.(x); }, t('View')), names.length > 1 && choices(names, id, x => { id = x; draw(); }, t('Shape'))), drawing.host];

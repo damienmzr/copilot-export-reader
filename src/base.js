@@ -97,9 +97,9 @@ export function choices(list, chosen, action, label) {
 export const activeRows = f => f.rows.filter(r => isActive(r, f.period));
 export const total = (f, field) => sum(f.rows, field);
 
-// A click on a header sorts. In a column: get reads the value, show formats it, num marks a number, main sorts first.
+// A click on a header sorts. In a column: get reads the value, show formats it, num marks a number, main sorts first (up: from the smallest).
 export function table(id, rows, columns, { limit = 25, open, can = () => true } = {}) {
-  const main = columns.findIndex(c => c.main), sort = state.sort[id] ||= { i: main >= 0 ? main : Math.max(0, columns.findIndex(c => c.num)), way: -1, all: false };
+  const main = columns.findIndex(c => c.main), sort = state.sort[id] ||= { i: main >= 0 ? main : Math.max(0, columns.findIndex(c => c.num)), way: columns[main]?.up || -1, all: false };
   const column = columns[sort.i] || columns[0];
   const sorted = [...rows].sort((a, b) => {
     const x = column.get(a), y = column.get(b); if (x == null || y == null) return (x == null) - (y == null);

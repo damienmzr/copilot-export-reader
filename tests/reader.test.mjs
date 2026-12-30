@@ -234,3 +234,8 @@ test('settings of an earlier version: read from a config.json or a saved page, c
 test('CSV for Excel: separator and decimal of the language, formulas neutralized', () => {
   assert.equal(R.writeCsv([{ a: 1.5, b: 'x;y', c: '=1+1' }], { separator: ';', decimal: ',' }), '\uFEFFa;b;c\r\n1,5;"x;y";\'=1+1\r\n');
 });
+
+test('display level: kept from saved settings, an unknown one is ignored', () => {
+  assert.equal(mergeSettings({ display: 'visual' }, { display: 'figures' }, [], []).display, 'figures');
+  for (const display of ['huge', 3, null]) assert.equal(mergeSettings({ display: 'classic' }, { display }, [], []).display, 'classic');
+});

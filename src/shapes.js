@@ -1,7 +1,9 @@
 // Where each mark goes. A shape takes the data, then the size of the drawing, and returns { marks, notes }.
 // The drawing itself, and the slow glide from one shape to the next, are in swarm.js.
+// Each shape also carries its data (list or days), so that look.js can show the same numbers as bars or in a table.
 import { t, tx, num, longDate, shortDate } from './i18n.js';
 
+const carry = (data, shape) => Object.assign(shape, data);
 const add = (list, f) => list.reduce((s, x) => s + f(x), 0);
 const note = (x, y, text, size, weight, align = 'left', opacity = 1) => ({ x, y, text: String(text), size, weight, align, opacity });
 const tipOf = d => [d.name, d.detail || num(d.value)];
@@ -46,27 +48,28 @@ function squarify(values, x, y, w, h, out = []) {
 }
 
 // data: [{ name, value, color, detail, icon, item }]. Beyond the limit, the smallest ones are only in the table.
-const largest = (data, limit) => data.filter(d => d.value > 0).sort((a, b) => b.value - a.value).slice(0, limit);
+const largest = (data, limit, ordered) => { const list = data.filter(d => d.value > 0); return (ordered ? list : list.sort((a, b) => b.value - a.value)).slice(0, limit); };
 const marked = d => ({ color: d.color, name: d.name, value: num(d.value), icon: d.icon, badge: d.badge, figure: d.figure, item: d.item, tip: tipOf(d) });
 
-export const bubbles = (data, limit = 90) => (W, H) => { const list = largest(data, limit); return { marks: pack(list.map(d => Math.sqrt(d.value)), W, H).map((p, i) => ({ ...marked(list[i]), x: p.x, y: p.y, w: 2 * p.r, h: 2 * p.r, r: p.r })), notes: [] }; };
+export const bubbles = (data, limit = 90) => carry({ list: data }, (W, H) => { const list = largest(data, limit); return { marks: pack(list.map(d => Math.sqrt(d.value)), W, H).map((p, i) => ({ ...marked(list[i]), x: p.x, y: p.y, w: 2 * p.r, h: 2 * p.r, r: p.r })), notes: [] }; });
 
-export const tiles = (data, limit = 60) => (W, H) => { const list = largest(data, limit); return { marks: squarify(list.map(d => d.value), 0, 0, W, H).map((p, i) => ({ ...marked(list[i]), x: p.x + p.w / 2, y: p.y + p.h / 2, w: Math.max(2, p.w - 5), h: Math.max(2, p.h - 5), r: 12 })), notes: [] }; };
+export const tiles = (data, limit = 60) => carry({ list: data }, (W, H) => { const list = largest(data, limit); return { marks: squarify(list.map(d => d.value), 0, 0, W, H).map((p, i) => ({ ...marked(list[i]), x: p.x + p.w / 2, y: p.y + p.h / 2, w: Math.max(2, p.w - 5), h: Math.max(2, p.h - 5), r: 12 })), notes: [] }; });
 
-export const strips = (data, limit = 12) => (W, H) => {
-  const list = largest(data, Math.min(limit, Math.max(3, Math.floor(H / 34)))), marks = [], notes = []; if (!list.length) return { marks, notes };
-  const h = Math.min(56, H / list.length), top = list[0].value, narrow = W < 560, icon = list.some(d => d.icon) ? 34 : 0, from = narrow ? icon : Math.min(250, W * .3) + icon;
+// `ordered` keeps the order of the data: no usage, occasional, regular, frequent. `middle` centers a few bars in a high drawing.
+export const strips = (data, limit = 12, ordered = false, middle = false) => carry({ list: data }, (W, H) => {
+  const list = largest(data, Math.min(limit, Math.max(3, Math.floor(H / 34))), ordered), marks = [], notes = []; if (!list.length) return { marks, notes };
+  const h = Math.min(56, H / list.length), above = middle ? (H - h * list.length) / 2 : 0, top = Math.max(...list.map(d => d.value)), narrow = W < 560, icon = list.some(d => d.icon) ? 34 : 0, from = narrow ? icon : Math.min(250, W * .3) + icon;
   list.forEach((d, i) => {
-    const y = i * h + h / 2, length = Math.max(4, (W - from - 80) * d.value / top), thick = narrow ? h * .34 : h * .62, at = narrow ? y + h * .2 : y;
+    const y = above + i * h + h / 2, length = Math.max(4, (W - from - 80) * d.value / top), thick = narrow ? h * .34 : h * .62, at = narrow ? y + h * .2 : y;
     marks.push({ ...marked(d), color: d.strong || d.color, name: null, icon: null, figure: null, x: from + length / 2, y: at, w: length, h: thick, r: Math.min(8, thick / 2) });
-    if (d.icon) marks.push({ x: 13, y, w: 26, h: 26, r: 6, color: d.color, icon: d.icon, bare: true });
+    if (d.icon) marks.push({ x: 13, y, w: 26, h: 26, r: 6, color: d.color, icon: d.plainIcon || d.icon, bare: true });
     notes.push(note(icon, narrow ? y - h * .1 : y + 5, d.name, narrow ? 13 : 15, 500), note(from + length + 10, at + 6, num(d.value), 16, 800));
   });
   return { marks, notes };
-};
+});
 
 // One person, one silhouette. groups: [{ name, color, hollow, count, items }]. Past 1,500 people, one dot stands for several.
-export const dots = (groups, { bare = false, look = 'person', unit = tx('1 figure = {n} people') } = {}) => (W, H) => {
+export const dots = (groups, { bare = false, look = 'person', unit = tx('1 figure = {n} people') } = {}) => carry({ list: groups.map(g => ({ name: g.name, value: g.count, color: g.color, icon: g.icon })), whole: true }, (W, H) => {
   const everyone = add(groups, g => g.count), per = [1, 2, 5, 10, 25, 50, 100, 250, 500].find(k => everyone / k <= 1500) || 1000, marks = [], notes = [], shown = groups.filter(g => g.count).map(g => ({ ...g, n: Math.ceil(g.count / per) }));
   if (!shown.length) return { marks, notes };
   const narrow = shown.length > 2 && W < (H < 260 ? 430 : 520), split = g => W < 520 && g.name.length > 16 ? g.name.split(/(?<=,) /) : [g.name], foot = bare ? 0 : 41 + 17 * Math.max(...shown.map(g => split(g).length)), gap = 26, least = g => bare ? 0 : Math.max(92, W < 520 ? 0 : g.name.length * 7.6 + (g.icon ? 24 : 0)), rows = Math.ceil(shown.length / 2), low = per > 1 ? 24 : 0, room = H - low;
@@ -83,17 +86,17 @@ export const dots = (groups, { bare = false, look = 'person', unit = tx('1 figur
   });
   if (per > 1) notes.push(note(0, H - 4, t(unit, { n: per }), 14, 500, 'left', .7));
   return { marks, notes };
-};
+});
 
 // One column per day, with an optional limit. days: [{ date, value, limit }]
-export const calendar = (days, { color, line, limitName, format = num, bare = false }) => (W, H) => {
+export const calendar = (days, { color, line, limitName, format = num, bare = false }) => carry({ days, format, limitName }, (W, H) => {
   if (!days.length) return { marks: [], notes: [] };
   const limit = days.at(-1).limit || 0, head = bare ? 4 : 30, foot = bare ? 2 : 24, top = Math.max(limit, ...days.map(d => d.value), 1) * 1.02, y = v => H - foot - v / top * (H - foot - head), step = W / days.length;
   const marks = days.map((d, i) => ({ x: (i + .5) * step, y: (y(0) + y(d.value)) / 2, w: step * .74, h: Math.max(1, y(0) - y(d.value)), r: Math.min(5, step * .3), color, tip: [longDate(d.date), format(d.value)] }));
   const notes = [note(0, H - 5, shortDate(days[0].date), 14, 500, 'left', .8), note(W, H - 5, shortDate(days.at(-1).date), 14, 500, 'right', .8)];
   if (limit) { marks.push({ x: W / 2, y: y(limit), w: W, h: 3, r: 1.5, color: line, tip: [limitName, num(limit)] }); notes.push(note(0, y(limit) - 10, `${num(limit)} ${limitName}`, 15, 700)); }
   return { marks, notes: bare ? [] : notes };
-};
+});
 
 // What is linked to one agent, one person or one app: the subject in the middle, its links around it.
 export const orbit = (center, links, limit = 100) => (W, H) => {

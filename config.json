@@ -12,6 +12,7 @@
   "sharedAgentUsers": 2,
   "alertShare": 80,
   "hideNames": true,
+  "display": "visual",
   "tabs": ["overview", "priorities", "adoption", "agents", "credits", "users", "cowork"],
   "tiles": ["rate", "apps", "agents", "credits", "capacity", "licenses", "cowork"],
   "note": ""

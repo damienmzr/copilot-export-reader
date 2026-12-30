@@ -5,7 +5,7 @@ import { h, config, state, fileOf, credits, personName, people, table, button, s
 import { everyone, allAgents, findPerson, findAgent, agentName, appsOf, creditText, personMark } from './links.js';
 import { swarm } from './swarm.js';
 import { orbit } from './shapes.js';
-import { palette, small } from './look.js';
+import { palette, small, visual } from './look.js';
 import { appImage, appColor, appMark, agentImage, agentLabel, originColor, personImage, personLabelled, harnessTag } from './icons.js';
 import { bars } from './charts.js';
 
@@ -141,7 +141,7 @@ const SHEETS = { agent: agentSheet, person: personSheet, app: appSheet };
 let dialog, drawing, trail = [];
 
 function render() {
-  const item = trail.at(-1), s = SHEETS[item.type](item.id);
+  const item = trail.at(-1), s = SHEETS[item.type](item.id); if (s && !visual()) s.drawing = null;   // its links are also in the lists below
   if (!s) { trail.pop(); if (!trail.length) dialog.close(); return; }
   state.replay = true; delete state.sort.sheet; delete state.sort.owned;
   dialog.style.setProperty('--c', s.color); dialog.setAttribute('aria-label', s.title);
