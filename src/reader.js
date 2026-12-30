@@ -136,7 +136,7 @@ export function readExport(schemas, name, content, modifiedOn = null) {
   const style = schema.columns.some((c, i) => place[i] >= 0 && same(c.names_fr, i) && !same(c.names, i)) ? 'fr' : 'en';
   if (found.method === 'position') alert('warning', tx('Recognized by its file name and number of columns, not by its headers. Check the column order before you use the numbers.'));
   if (found.missing.length) alert('warning', tx('Expected columns not found: {list}. Microsoft may have changed the export.'), { list: found.missing.join(', ') });
-  if (found.unknown.length) alert('info', tx('Unknown columns, ignored: {list}.'), { list: found.unknown.join(', ') });
+  if (found.unknown.length && !schema.partial) alert('info', tx('Unknown columns, ignored: {list}.'), { list: found.unknown.join(', ') });
   if (csv.openQuote) alert('error', tx('The file ends in the middle of a cell: incomplete download.'));
 
   let doubtful = 0, unreadable = 0, shifted = 0; const currencies = new Set();
@@ -282,6 +282,7 @@ export function pseudonymizer(label = () => 'Person') {
 
 // One line per person. Two exports are matched only when names have the same form: clear address, short code or long code.
 const nameForm = v => /@/.test(v) ? 'address' : /^[0-9A-F]{32}$/i.test(v) ? 'short code' : 'other';
+export const domainOf = user => !isHidden(user) && user.includes('@') ? user.split('@').pop().toLowerCase() : null;
 export function peopleTable(files) {
   const latest = latestByType(files), base = latest['copilot-users'] || latest['chat-users'], people = new Map(), matched = [], excluded = [];
   if (!base) return { rows: [], matched, excluded };
@@ -293,7 +294,7 @@ export function peopleTable(files) {
     for (const r of f.rows) {
       if (!r.user) continue;
       const k = r.user.toLowerCase();
-      if (!people.has(k)) people.set(k, { user: r.user, name: null, licensed: null, active: null, activeDays: null, prompts: null, agents: null, responses: null, credits: null, serviceCredits: null, tasks: null, searches: null, lastActivity: null, apps: [], agentCredits: [] });
+      if (!people.has(k)) people.set(k, { user: r.user, name: null, licensed: null, active: null, activeDays: null, prompts: null, agents: null, responses: null, credits: null, serviceCredits: null, tasks: null, searches: null, lastActivity: null, department: null, domain: domainOf(r.user), apps: [], agentCredits: [] });
       const o = people.get(k);
       if (r.name && !isHidden(r.name)) o.name ||= r.name;
       action(o, r, f);
@@ -312,6 +313,12 @@ export function peopleTable(files) {
   add('cowork-users', (o, r) => { o.tasks = r.tasks; });
   add('costs-users', (o, r) => { o.serviceCredits = r.credits; });
   add('pp-users', (o, r) => { o.credits = (o.credits || 0) + (r.credits || 0); if (r.agent) o.agentCredits.push({ id: r.agentId || r.agent, name: r.agent, credits: r.credits || 0, measured: r.measured || 0 }); });
+  // The directory describes the people of the reports: it never adds anyone.
+  const list = latest.directory;
+  if (list?.rows.length) {
+    if (form(list) !== reference) excluded.push(list);
+    else { matched.push(list); for (const r of list.rows) { const o = r.user && people.get(r.user.toLowerCase()); if (o) o.department = r.department; } }
+  }
   return { rows: [...people.values()], matched, excluded };
 }
 
@@ -510,6 +517,8 @@ export function cleanTables(files, { alias = null } = {}) {
 
 // Output CSV. A cell that starts like a formula is neutralized.
 // For Excel in a language with decimal commas: { separator: ';', decimal: ',' }.
+// What the page may keep of a file. A list with personal columns is cut down to the columns that are read.
+export const contentToKeep = (f, content) => f.schema?.partial ? writeCsv(f.rows.map(r => Object.fromEntries(f.schema.columns.map(c => [c.names[0], r[c.id]])))) || f.schema.columns.map(c => c.names[0]).join(',') : content;
 export function writeCsv(rows, { separator = ',', decimal = '.' } = {}) {
   if (!rows.length) return '';
   const columns = Object.keys(rows[0]);

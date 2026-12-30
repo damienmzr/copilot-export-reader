@@ -32,7 +32,8 @@ button, input, select { font: inherit; color: inherit }
 #brand { display: flex; align-items: center; gap: 12px; margin-right: auto; font-weight: 500 }
 #brand h1 { color: inherit; font-weight: 800; font-size: 21px; letter-spacing: -.01em; white-space: nowrap }
 #brand img { display: block; height: 36px; max-width: 130px; object-fit: contain }
-@media (max-width: 1420px) { #brand img { max-width: 96px } #brand h1 { font-size: 18px } }
+#brand img.on-white { box-sizing: border-box; height: 48px; max-width: 150px; padding: 4px 8px; border-radius: 8px; background: #fff }
+@media (max-width: 1420px) { #brand img:not(.on-white) { max-width: 96px } #brand h1 { font-size: 18px } }
 @media (min-width: 900px) and (max-width: 1420px) { #find .search { width: 215px } }
 #tools { display: flex; gap: 2px }
 #tools button { background: none; border: 0; border-radius: 8px; padding: 8px 9px; cursor: pointer; opacity: .82 }
@@ -65,6 +66,10 @@ button, input, select { font: inherit; color: inherit }
 main { outline: 0; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); padding-bottom: 40px }
 .view-welcome { padding-top: 24px }
 .pair { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+#organization { color: var(--ink); font-weight: 700 }
+#organization:empty { display: none }
+.keep { margin-top: 18px }
+.keep .note { margin: 2px 0 0 }
 .footer { color: var(--soft); font-size: 14px; padding-block: 0 32px; display: grid; gap: 4px }
 #author { display: flex; align-items: center; gap: 8px }
 #author a { display: inline-flex; padding: 3px 0 }

@@ -43,6 +43,10 @@ export function present() {
   }
   const d = h('dialog', { class: 'present', tabindex: -1, 'aria-label': t('Presentation'), onkeydown: e => { if (e.code === 'ArrowRight') turn(at + 1); if (e.code === 'ArrowLeft') turn(at - 1); } },
     h('div', { class: 'scene' }, side, picture.host), h('div', { class: 'controls' }, state.sample && h('p', { class: 'fictional' }, t('Fictional data')), steps, play, button(t('Close'), () => d.close())));
-  d.addEventListener('close', () => { clearTimeout(timer); tip.hidden = true; document.body.append(tip); if (document.fullscreenElement) document.exitFullscreen(); d.remove(); });
-  document.body.append(d); d.showModal(); d.focus(); d.requestFullscreen?.().catch(() => {}); turn(0);
+  const left = () => { if (!document.fullscreenElement) d.close(); };
+  d.addEventListener('close', () => { clearTimeout(timer); document.removeEventListener('fullscreenchange', left); tip.hidden = true; document.body.append(tip); if (document.fullscreenElement) document.exitFullscreen(); d.remove(); });
+  // Chrome refuses to put a dialog in full screen: the page goes first, then the dialog opens over it. Refused, it opens in the window.
+  const open = () => { document.body.append(d); d.showModal(); d.focus(); turn(0); }, page = document.documentElement;
+  if (!page.requestFullscreen) return open();
+  page.requestFullscreen().then(() => document.addEventListener('fullscreenchange', left), () => {}).then(open);
 }

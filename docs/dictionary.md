@@ -517,3 +517,26 @@ Generated from `schemas/`. Recorded in a French-language tenant on December 29, 
 - The same Copilot Studio agent can appear twice, shared by its creator and published by your organization. Microsoft describes this as expected.
 - Title ID matches the Agents report, Bot Id matches the Power Platform credit reports: this file links the two.
 - The file has far more agents than the Agents report, which only lists the ones used in the period.
+
+## 18. Directory, department of each person
+
+- **Where**: Microsoft Entra admin center, Entra ID > Users > All users > Download users
+- **File**: `users.csv`
+- **One row**: One row per account.
+- **Who is in it**: All the accounts of the directory, or only those of the filter that was applied before the download.
+- **Period**: Not applicable: this is a list, not consumption.
+- **Freshness**: The state of the directory when the file is downloaded.
+- **Documentation**: https://learn.microsoft.com/entra/identity/users/users-bulk-download
+- **English headers**: from the documentation, never seen in a file
+
+| Column | French name, if different | Type | Meaning | Note |
+|---|---|---|---|---|
+| `userPrincipalName` or `User principal name` or `UPN` | `Nom d’utilisateur principal` or `Nom d'utilisateur principal` or `Utilisateur principal` | person | Sign-in name. It links the department to the usage reports. |  |
+| `department` or `Division` | `Service` or `Direction` or `Département` | text | Department written in the directory. |  |
+
+**Pitfalls**
+
+- I have not opened a real file: the headers come from the Microsoft documentation.
+- Only the account and the department are read and kept. The other columns, such as phone numbers and addresses, are left out.
+- The department is only as good as the directory: accounts without a department are listed as such.
+- Any CSV file with these two columns works, for example a list prepared by your HR team.

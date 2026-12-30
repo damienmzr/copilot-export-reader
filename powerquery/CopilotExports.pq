@@ -206,7 +206,10 @@ let
             [id = "deployment", names = {"Deployment"}, names_fr = {}, kind = "text", optional = false],
             [id = "runtime", names = {"Run Time"}, names_fr = {}, kind = "integer", optional = false],
             [id = "tags", names = {"Tags"}, names_fr = {}, kind = "text", optional = false],
-            [id = "lastUsed", names = {"Last used"}, names_fr = {}, kind = "date", optional = false]}]
+            [id = "lastUsed", names = {"Last used"}, names_fr = {}, kind = "date", optional = false]}],
+        [id = "directory", columns = {
+            [id = "user", names = {"userPrincipalName", "User principal name", "UPN"}, names_fr = {"Nom d’utilisateur principal", "Nom d'utilisateur principal", "Utilisateur principal"}, kind = "person", optional = false],
+            [id = "department", names = {"department", "Division"}, names_fr = {"Service", "Direction", "Département"}, kind = "text", optional = false]}]
     },
 
     // ---------- cells

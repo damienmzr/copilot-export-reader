@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "Copilot Export Reader",
+    "id": "349ae966-ee63-4597-bc93-0b103a9bc3a8",
+    "version": "1.4.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "developer": {
+      "name": "OuiThink",
+      "websiteUrl": "https://ouithink.fr",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.24.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Dashboard of the Copilot usage and credit exports kept in a SharePoint library."
+      },
+      "longDescription": {
+        "default": "Dashboard of the Copilot usage and credit exports kept in a SharePoint library."
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "Copilot Export Reader",
+        "description": "Copilot dashboard web part",
+        "id": "fb502889-ce8b-4ac4-84f4-f04ccb0e4771",
+        "version": "1.4.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/copilot-export-reader.sppkg"
+  }
+}

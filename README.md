@@ -38,11 +38,16 @@ Microsoft spreads Copilot usage, agents and credits over several admin centers. 
 2. Drop your exports, all at once. Not sure where they are? The page lists the menu path of each one.
 3. In **Files**, confirm the period of the exports that do not contain it.
 
-Seventeen exports are recognized, with English or French headers: Copilot, Copilot Chat, Copilot Search, Agents (three tabs), agent registry (list of agents, active users), Cowork, Cost Management (four views), Copilot Studio credits (three reports) and apps. One is enough to start.
+The same dashboard also runs on a SharePoint page, for a team: see [`sharepoint/`](sharepoint/README.md).
+
+Eighteen files are recognized, with English or French headers: Copilot, Copilot Chat, Copilot Search, Agents (three tabs), agent registry (list of agents, active users), Cowork, Cost Management (four views), Copilot Studio credits (three reports), apps, and the list of users of Microsoft Entra. One is enough to start.
+
+The list of users adds the **department** of each person, with a filter in **People**. Only the account and the department are read and kept: phone numbers, addresses and the other columns are left out. A filter on the **domain** appears when the exports contain several.
 
 ### Privacy
 
-- The page has no network access: its [content security policy](src/page.html) blocks every connection. Nothing is stored in the browser either.
+- The page has no network access: its [content security policy](src/page.html) blocks every connection.
+- Nothing is stored either, unless you tick **Keep my files and settings on this computer**. The exports then stay in this browser, not encrypted, until you untick it. Another local HTML page opened in the same browser could read them: leave it unticked on a shared computer. `"keep": true` in the configuration ticks it from the start.
 - Names are replaced with numbers by default. **Hide names** shows or hides them. Agent names and instructions stay readable: check them before you share your screen.
 - The page you save from **Customize** contains your settings and your logo, never your exports.
 - This data is not meant to evaluate individuals. Check your internal rules before you share a list of people.
@@ -69,6 +74,7 @@ Your file only needs what you change from [`config.json`](config.json):
   "logo": "logo.png",
   "colors": { "header": "#0a2540" },
   "licenses": 300,
+  "purchasedLicenses": 320,
   "display": "classic",
   "tabs": ["overview", "priorities", "agents", "credits"],
   "icons": { "Word": "icons/word.svg", "HR Questions": "icons/hr.png" }
@@ -121,7 +127,7 @@ With a clone, `git pull` and build again with the same configuration file.
 
 ## What was checked, and what was not
 
-- Sixteen of the seventeen exports were read from real files, all from French-language tenants. The apps export was only seen without data.
+- Sixteen of the eighteen files were read from real exports, all from French-language tenants. The apps export was only seen without data. The list of users of Microsoft Entra follows the Microsoft documentation: no real file was opened.
 - Five exports have **English headers taken from the documentation**, never seen in a file: the three Agents reports, spending policies and apps. The [dictionary](docs/dictionary.md) says which. Menu paths in English also come from the documentation.
 - **The origin of an agent** comes from the registry. Without that export it is deduced, and the page says so.
 - **The harness of a Copilot Studio agent** is in no export: it is deduced from the billed features. Without billed or measured credits, nothing is shown.

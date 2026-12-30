@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "copilot-dashboard-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/copilotDashboard/CopilotDashboardWebPart.js",
+          "manifest": "./src/webparts/copilotDashboard/CopilotDashboardWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "CopilotDashboardWebPartStrings": "lib/webparts/copilotDashboard/loc/{locale}.js"
+  }
+}

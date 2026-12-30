@@ -1,0 +1,47 @@
+{
+  "id": "directory",
+  "order": 18,
+  "title": "Directory, department of each person",
+  "family": "inventory",
+  "partial": true,
+  "console": "Microsoft Entra admin center",
+  "path": "Entra ID > Users > All users > Download users",
+  "file": "users.csv",
+  "pattern": "^$",
+  "grain": "One row per account.",
+  "population": "All the accounts of the directory, or only those of the filter that was applied before the download.",
+  "period": {
+    "origin": "none",
+    "text": "Not applicable: this is a list, not consumption."
+  },
+  "freshness": "The state of the directory when the file is downloaded.",
+  "learn": "https://learn.microsoft.com/entra/identity/users/users-bulk-download",
+  "pitfalls": [
+    "I have not opened a real file: the headers come from the Microsoft documentation.",
+    "Only the account and the department are read and kept. The other columns, such as phone numbers and addresses, are left out.",
+    "The department is only as good as the directory: accounts without a department are listed as such.",
+    "Any CSV file with these two columns works, for example a list prepared by your HR team."
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "console": "none",
+    "headers": "none",
+    "englishHeaders": "from the documentation, never seen in a file"
+  },
+  "columns": [
+    {
+      "id": "user",
+      "type": "person",
+      "names": ["userPrincipalName", "User principal name", "UPN"],
+      "names_fr": ["Nom d’utilisateur principal", "Nom d'utilisateur principal", "Utilisateur principal"],
+      "meaning": "Sign-in name. It links the department to the usage reports."
+    },
+    {
+      "id": "department",
+      "type": "text",
+      "names": ["department", "Division"],
+      "names_fr": ["Service", "Direction", "Département"],
+      "meaning": "Department written in the directory."
+    }
+  ]
+}

@@ -67,7 +67,7 @@ function agentRows(a) {
 function personRows(p, owned) {
   const name = personName(p.user, p.name), about = t('Person'), use = p.licensed ? 'copilot-users' : 'chat-users', kind = profile(p, config);
   return [
-    line(about, name, '', t('License'), p.licensed == null ? null : p.licensed ? t('Yes') : t('No'), use), line(about, name, '', t('Profile'), kind && t(kind), use), line(about, name, '', t('Active days'), p.activeDays, use), line(about, name, '', t('Prompts'), p.prompts, use),
+    line(about, name, '', t('License'), p.licensed == null ? null : p.licensed ? t('Yes') : t('No'), use), line(about, name, '', t('Department'), p.department, 'directory'), line(about, name, '', t('Profile'), kind && t(kind), use), line(about, name, '', t('Active days'), p.activeDays, use), line(about, name, '', t('Prompts'), p.prompts, use),
     line(about, name, '', t('Agents used'), p.agents, 'agents-users'), line(about, name, '', t('Agent responses'), p.responses, 'agents-users'), line(about, name, '', t('Cowork tasks'), p.tasks, 'cowork-users'), line(about, name, '', t('Cowork credits'), p.serviceCredits, 'costs-users'), line(about, name, '', t('Searches'), p.searches, 'search-users'),
     ...p.apps.map(a => line(t('Apps'), t(a.name), '', t('Last activity'), a.date, use)),
     ...p.agentCredits.flatMap(a => { const known = findAgent(a.id), detail = known?.harness ? t(HARNESSES[known.harness]) : ''; return [line(t('Copilot Studio agents'), a.name, detail, t('Billable credits'), a.credits, 'pp-users'), line(t('Copilot Studio agents'), a.name, detail, t('Measured credits'), a.measured, 'pp-users')]; }),
@@ -111,7 +111,7 @@ function personSheet(user) {
   const links = [...p.apps.filter(a => a.inPeriod).map(a => ({ name: t(a.name), value: .4, detail: lastSeen(a.date), color: '#ffffff', icon: appImage(a.name), item: { type: 'app', id: a.name } })),
     ...p.agentCredits.map(a => ({ name: a.name, value: .5 + a.measured / top / 2, detail: creditText(a.measured), color: '#ffffff', icon: agentImage(findAgent(a.id) || a), caption: true, item: target(a) }))];
   return {
-    icon: personImage(tones.usage), kind: t('Person'), title: name, color: tones.usage, about: join([p.licensed ? t('Copilot license') : p.licensed === false && t('No license'), kind && t(kind), lastSeen(p.lastActivity)]),
+    icon: personImage(tones.usage), kind: t('Person'), title: name, color: tones.usage, about: join([p.department, p.licensed ? t('Copilot license') : p.licensed === false && t('No license'), kind && t(kind), lastSeen(p.lastActivity)]),
     drawing: links.length > 0 && orbit({ name, value: 1, color: tones.usage, icon: personImage(), detail: kind ? t(kind) : '' }, links), legend: [],
     facts: [[p.activeDays, t('active days')], [p.prompts, t('prompts')], [p.agents, t('agents used')], [p.responses, t('agent responses')], [p.tasks, t('Cowork tasks')], [p.credits || null, t('Copilot Studio credits'), { format: credits }], [p.serviceCredits, t('Cowork credits'), { format: credits }], [p.searches, t('searches')]],
     content: [

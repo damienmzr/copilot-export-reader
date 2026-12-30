@@ -1,0 +1,671 @@
+﻿userPrincipalName,department
+alix.fictional@example.test,Finance
+camille.fictional@example.test,Purchasing
+charlie.fictional@example.test,Communications
+claude.fictional@subsidiary.test,Customer Service
+dominique.fictional@example.test,Legal
+eden.fictional@example.test,Information Technology
+gaby.fictional@example.test,Human Resources
+jo.fictional@example.test,
+lou.fictional@subsidiary.test,Finance
+maxime.fictional@example.test,Finance
+morgan.fictional@example.test,Purchasing
+noa.fictional@example.test,Communications
+sacha.fictional@example.test,Customer Service
+sam.fictional@subsidiary.test,Legal
+swann.fictional@example.test,Information Technology
+andrea.fictional@example.test,Human Resources
+ange.fictional@example.test,Sales
+celeste.fictional@example.test,Finance
+dany.fictional@subsidiary.test,Finance
+elie.fictional@example.test,Purchasing
+florence.fictional@example.test,Communications
+jackie.fictional@example.test,Customer Service
+kim.fictional@example.test,Legal
+leslie.fictional@subsidiary.test,Information Technology
+marie.fictional@example.test,Human Resources
+nour.fictional@example.test,Sales
+pascal.fictional@example.test,Finance
+robin.fictional@example.test,Finance
+stephane.fictional@subsidiary.test,Purchasing
+yael.fictional@example.test,Communications
+alix.example@example.test,Customer Service
+camille.example@example.test,Legal
+charlie.example@example.test,Information Technology
+claude.example@subsidiary.test,Human Resources
+dominique.example@example.test,Sales
+eden.example@example.test,Finance
+gaby.example@example.test,Finance
+jo.example@example.test,Purchasing
+lou.example@subsidiary.test,Communications
+maxime.example@example.test,Customer Service
+morgan.example@example.test,Legal
+noa.example@example.test,Information Technology
+sacha.example@example.test,Human Resources
+sam.example@subsidiary.test,Sales
+swann.example@example.test,Finance
+andrea.example@example.test,Finance
+ange.example@example.test,Purchasing
+celeste.example@example.test,Communications
+dany.example@subsidiary.test,
+elie.example@example.test,Legal
+florence.example@example.test,Information Technology
+jackie.example@example.test,Human Resources
+kim.example@example.test,Sales
+leslie.example@subsidiary.test,Finance
+marie.example@example.test,Finance
+nour.example@example.test,Purchasing
+pascal.example@example.test,Communications
+robin.example@example.test,Customer Service
+stephane.example@subsidiary.test,Legal
+yael.example@example.test,Information Technology
+alix.model@example.test,Human Resources
+camille.model@example.test,Sales
+charlie.model@example.test,Finance
+claude.model@subsidiary.test,Finance
+dominique.model@example.test,Purchasing
+eden.model@example.test,Communications
+gaby.model@example.test,Customer Service
+jo.model@example.test,Legal
+lou.model@subsidiary.test,Information Technology
+maxime.model@example.test,Human Resources
+morgan.model@example.test,Sales
+noa.model@example.test,Finance
+sacha.model@example.test,Finance
+sam.model@subsidiary.test,Purchasing
+swann.model@example.test,Communications
+andrea.model@example.test,Customer Service
+ange.model@example.test,Legal
+celeste.model@example.test,Information Technology
+dany.model@subsidiary.test,Human Resources
+elie.model@example.test,Sales
+florence.model@example.test,Finance
+jackie.model@example.test,Finance
+kim.model@example.test,Purchasing
+leslie.model@subsidiary.test,Communications
+marie.model@example.test,Customer Service
+nour.model@example.test,Legal
+pascal.model@example.test,Information Technology
+robin.model@example.test,Human Resources
+stephane.model@subsidiary.test,Sales
+yael.model@example.test,
+alix.specimen@example.test,Finance
+camille.specimen@example.test,Purchasing
+charlie.specimen@example.test,Communications
+claude.specimen@subsidiary.test,Customer Service
+dominique.specimen@example.test,Legal
+eden.specimen@example.test,Information Technology
+gaby.specimen@example.test,Human Resources
+jo.specimen@example.test,Sales
+lou.specimen@subsidiary.test,Finance
+maxime.specimen@example.test,Finance
+morgan.specimen@example.test,Purchasing
+noa.specimen@example.test,Communications
+sacha.specimen@example.test,Customer Service
+sam.specimen@subsidiary.test,Legal
+swann.specimen@example.test,Information Technology
+andrea.specimen@example.test,Human Resources
+ange.specimen@example.test,Sales
+celeste.specimen@example.test,Finance
+dany.specimen@subsidiary.test,Finance
+elie.specimen@example.test,Purchasing
+florence.specimen@example.test,Communications
+jackie.specimen@example.test,Customer Service
+kim.specimen@example.test,Legal
+leslie.specimen@subsidiary.test,Information Technology
+marie.specimen@example.test,Human Resources
+nour.specimen@example.test,Sales
+pascal.specimen@example.test,Finance
+robin.specimen@example.test,Finance
+stephane.specimen@subsidiary.test,Purchasing
+yael.specimen@example.test,Communications
+alix.trial@example.test,Customer Service
+camille.trial@example.test,Legal
+charlie.trial@example.test,Information Technology
+claude.trial@subsidiary.test,Human Resources
+dominique.trial@example.test,Sales
+eden.trial@example.test,Finance
+gaby.trial@example.test,Finance
+jo.trial@example.test,Purchasing
+lou.trial@subsidiary.test,Communications
+maxime.trial@example.test,Customer Service
+morgan.trial@example.test,
+noa.trial@example.test,Information Technology
+sacha.trial@example.test,Human Resources
+sam.trial@subsidiary.test,Sales
+swann.trial@example.test,Finance
+andrea.trial@example.test,Finance
+ange.trial@example.test,Purchasing
+celeste.trial@example.test,Communications
+dany.trial@subsidiary.test,Customer Service
+elie.trial@example.test,Legal
+florence.trial@example.test,Information Technology
+jackie.trial@example.test,Human Resources
+kim.trial@example.test,Sales
+leslie.trial@subsidiary.test,Finance
+marie.trial@example.test,Finance
+nour.trial@example.test,Purchasing
+pascal.trial@example.test,Communications
+robin.trial@example.test,Customer Service
+stephane.trial@subsidiary.test,Legal
+yael.trial@example.test,Information Technology
+alix.mockup@example.test,Human Resources
+camille.mockup@example.test,Sales
+charlie.mockup@example.test,Finance
+claude.mockup@subsidiary.test,Finance
+dominique.mockup@example.test,Purchasing
+eden.mockup@example.test,Communications
+gaby.mockup@example.test,Customer Service
+jo.mockup@example.test,Legal
+lou.mockup@subsidiary.test,Information Technology
+maxime.mockup@example.test,Human Resources
+morgan.mockup@example.test,Sales
+noa.mockup@example.test,Finance
+sacha.mockup@example.test,Finance
+sam.mockup@subsidiary.test,Purchasing
+swann.mockup@example.test,Communications
+andrea.mockup@example.test,Customer Service
+ange.mockup@example.test,Legal
+celeste.mockup@example.test,Information Technology
+dany.mockup@subsidiary.test,Human Resources
+elie.mockup@example.test,Sales
+florence.mockup@example.test,Finance
+jackie.mockup@example.test,
+kim.mockup@example.test,Purchasing
+leslie.mockup@subsidiary.test,Communications
+marie.mockup@example.test,Customer Service
+nour.mockup@example.test,Legal
+pascal.mockup@example.test,Information Technology
+robin.mockup@example.test,Human Resources
+stephane.mockup@subsidiary.test,Sales
+yael.mockup@example.test,Finance
+alix.template@example.test,Finance
+camille.template@example.test,Purchasing
+charlie.template@example.test,Communications
+claude.template@subsidiary.test,Customer Service
+dominique.template@example.test,Legal
+eden.template@example.test,Information Technology
+gaby.template@example.test,Human Resources
+jo.template@example.test,Sales
+lou.template@subsidiary.test,Finance
+maxime.template@example.test,Finance
+morgan.template@example.test,Purchasing
+noa.template@example.test,Communications
+sacha.template@example.test,Customer Service
+sam.template@subsidiary.test,Legal
+swann.template@example.test,Information Technology
+andrea.template@example.test,Human Resources
+ange.template@example.test,Sales
+celeste.template@example.test,Finance
+dany.template@subsidiary.test,Finance
+elie.template@example.test,Purchasing
+florence.template@example.test,Communications
+jackie.template@example.test,Customer Service
+kim.template@example.test,Legal
+leslie.template@subsidiary.test,Information Technology
+marie.template@example.test,Human Resources
+nour.template@example.test,Sales
+pascal.template@example.test,Finance
+robin.template@example.test,Finance
+stephane.template@subsidiary.test,Purchasing
+yael.template@example.test,Communications
+alix.pattern@example.test,Customer Service
+camille.pattern@example.test,Legal
+charlie.pattern@example.test,
+claude.pattern@subsidiary.test,Human Resources
+dominique.pattern@example.test,Sales
+eden.pattern@example.test,Finance
+gaby.pattern@example.test,Finance
+jo.pattern@example.test,Purchasing
+lou.pattern@subsidiary.test,Communications
+maxime.pattern@example.test,Customer Service
+morgan.pattern@example.test,Legal
+noa.pattern@example.test,Information Technology
+sacha.pattern@example.test,Human Resources
+sam.pattern@subsidiary.test,Sales
+swann.pattern@example.test,Finance
+andrea.pattern@example.test,Finance
+ange.pattern@example.test,Purchasing
+celeste.pattern@example.test,Communications
+dany.pattern@subsidiary.test,Customer Service
+elie.pattern@example.test,Legal
+florence.pattern@example.test,Information Technology
+jackie.pattern@example.test,Human Resources
+kim.pattern@example.test,Sales
+leslie.pattern@subsidiary.test,Finance
+marie.pattern@example.test,Finance
+nour.pattern@example.test,Purchasing
+pascal.pattern@example.test,Communications
+robin.pattern@example.test,Customer Service
+stephane.pattern@subsidiary.test,Legal
+yael.pattern@example.test,Information Technology
+alix.sample@example.test,Human Resources
+camille.sample@example.test,Sales
+charlie.sample@example.test,Finance
+claude.sample@subsidiary.test,Finance
+dominique.sample@example.test,Purchasing
+eden.sample@example.test,Communications
+gaby.sample@example.test,Customer Service
+jo.sample@example.test,Legal
+lou.sample@subsidiary.test,Information Technology
+maxime.sample@example.test,Human Resources
+morgan.sample@example.test,Sales
+noa.sample@example.test,Finance
+sacha.sample@example.test,Finance
+sam.sample@subsidiary.test,
+swann.sample@example.test,Communications
+andrea.sample@example.test,Customer Service
+ange.sample@example.test,Legal
+celeste.sample@example.test,Information Technology
+dany.sample@subsidiary.test,Human Resources
+elie.sample@example.test,Sales
+florence.sample@example.test,Finance
+jackie.sample@example.test,Finance
+kim.sample@example.test,Purchasing
+leslie.sample@subsidiary.test,Communications
+marie.sample@example.test,Customer Service
+nour.sample@example.test,Legal
+pascal.sample@example.test,Information Technology
+robin.sample@example.test,Human Resources
+stephane.sample@subsidiary.test,Sales
+yael.sample@example.test,Finance
+alix.prototype@example.test,Finance
+camille.prototype@example.test,Purchasing
+charlie.prototype@example.test,Communications
+claude.prototype@subsidiary.test,Customer Service
+dominique.prototype@example.test,Legal
+eden.prototype@example.test,Information Technology
+gaby.prototype@example.test,Human Resources
+jo.prototype@example.test,Sales
+lou.prototype@subsidiary.test,Finance
+maxime.prototype@example.test,Finance
+morgan.prototype@example.test,Purchasing
+noa.prototype@example.test,Communications
+sacha.prototype@example.test,Customer Service
+sam.prototype@subsidiary.test,Legal
+swann.prototype@example.test,Information Technology
+andrea.prototype@example.test,Human Resources
+ange.prototype@example.test,Sales
+celeste.prototype@example.test,Finance
+dany.prototype@subsidiary.test,Finance
+elie.prototype@example.test,Purchasing
+florence.prototype@example.test,Communications
+jackie.prototype@example.test,Customer Service
+kim.prototype@example.test,Legal
+leslie.prototype@subsidiary.test,Information Technology
+marie.prototype@example.test,
+nour.prototype@example.test,Sales
+pascal.prototype@example.test,Finance
+robin.prototype@example.test,Finance
+stephane.prototype@subsidiary.test,Purchasing
+yael.prototype@example.test,Communications
+alix.draft@example.test,Customer Service
+camille.draft@example.test,Legal
+charlie.draft@example.test,Information Technology
+claude.draft@subsidiary.test,Human Resources
+dominique.draft@example.test,Sales
+eden.draft@example.test,Finance
+gaby.draft@example.test,Finance
+jo.draft@example.test,Purchasing
+lou.draft@subsidiary.test,Communications
+maxime.draft@example.test,Customer Service
+morgan.draft@example.test,Legal
+noa.draft@example.test,Information Technology
+sacha.draft@example.test,Human Resources
+sam.draft@subsidiary.test,Sales
+swann.draft@example.test,Finance
+andrea.draft@example.test,Finance
+ange.draft@example.test,Purchasing
+celeste.draft@example.test,Communications
+dany.draft@subsidiary.test,Customer Service
+elie.draft@example.test,Legal
+florence.draft@example.test,Information Technology
+jackie.draft@example.test,Human Resources
+kim.draft@example.test,Sales
+leslie.draft@subsidiary.test,Finance
+marie.draft@example.test,Finance
+nour.draft@example.test,Purchasing
+pascal.draft@example.test,Communications
+robin.draft@example.test,Customer Service
+stephane.draft@subsidiary.test,Legal
+yael.draft@example.test,Information Technology
+alix.sketch@example.test,Human Resources
+camille.sketch@example.test,Sales
+charlie.sketch@example.test,Finance
+claude.sketch@subsidiary.test,Finance
+dominique.sketch@example.test,Purchasing
+eden.sketch@example.test,
+gaby.sketch@example.test,Customer Service
+jo.sketch@example.test,Legal
+lou.sketch@subsidiary.test,Information Technology
+maxime.sketch@example.test,Human Resources
+morgan.sketch@example.test,Sales
+noa.sketch@example.test,Finance
+sacha.sketch@example.test,Finance
+sam.sketch@subsidiary.test,Purchasing
+swann.sketch@example.test,Communications
+andrea.sketch@example.test,Customer Service
+ange.sketch@example.test,Legal
+celeste.sketch@example.test,Information Technology
+dany.sketch@subsidiary.test,Human Resources
+elie.sketch@example.test,Sales
+florence.sketch@example.test,Finance
+jackie.sketch@example.test,Finance
+kim.sketch@example.test,Purchasing
+leslie.sketch@subsidiary.test,Communications
+marie.sketch@example.test,Customer Service
+nour.sketch@example.test,Legal
+pascal.sketch@example.test,Information Technology
+robin.sketch@example.test,Human Resources
+stephane.sketch@subsidiary.test,Sales
+yael.sketch@example.test,Finance
+alix.outline@example.test,Finance
+camille.outline@example.test,Purchasing
+charlie.outline@example.test,Communications
+claude.outline@subsidiary.test,Customer Service
+dominique.outline@example.test,Legal
+eden.outline@example.test,Information Technology
+gaby.outline@example.test,Human Resources
+jo.outline@example.test,Sales
+lou.outline@subsidiary.test,Finance
+maxime.outline@example.test,Finance
+morgan.outline@example.test,Purchasing
+noa.outline@example.test,Communications
+sacha.outline@example.test,Customer Service
+sam.outline@subsidiary.test,Legal
+swann.outline@example.test,Information Technology
+andrea.outline@example.test,Human Resources
+ange.outline@example.test,
+celeste.outline@example.test,Finance
+dany.outline@subsidiary.test,Finance
+elie.outline@example.test,Purchasing
+florence.outline@example.test,Communications
+jackie.outline@example.test,Customer Service
+kim.outline@example.test,Legal
+leslie.outline@subsidiary.test,Information Technology
+marie.outline@example.test,Human Resources
+nour.outline@example.test,Sales
+pascal.outline@example.test,Finance
+robin.outline@example.test,Finance
+stephane.outline@subsidiary.test,Purchasing
+yael.outline@example.test,Communications
+alix.canvas@example.test,Customer Service
+camille.canvas@example.test,Legal
+charlie.canvas@example.test,Information Technology
+claude.canvas@subsidiary.test,Human Resources
+dominique.canvas@example.test,Sales
+eden.canvas@example.test,Finance
+gaby.canvas@example.test,Finance
+jo.canvas@example.test,Purchasing
+lou.canvas@subsidiary.test,Communications
+maxime.canvas@example.test,Customer Service
+morgan.canvas@example.test,Legal
+noa.canvas@example.test,Information Technology
+sacha.canvas@example.test,Human Resources
+sam.canvas@subsidiary.test,Sales
+swann.canvas@example.test,Finance
+andrea.canvas@example.test,Finance
+ange.canvas@example.test,Purchasing
+celeste.canvas@example.test,Communications
+dany.canvas@subsidiary.test,Customer Service
+elie.canvas@example.test,Legal
+florence.canvas@example.test,Information Technology
+jackie.canvas@example.test,Human Resources
+kim.canvas@example.test,Sales
+leslie.canvas@subsidiary.test,Finance
+marie.canvas@example.test,Finance
+nour.canvas@example.test,Purchasing
+pascal.canvas@example.test,Communications
+robin.canvas@example.test,
+stephane.canvas@subsidiary.test,Legal
+yael.canvas@example.test,Information Technology
+alix.tracing@example.test,Human Resources
+camille.tracing@example.test,Sales
+charlie.tracing@example.test,Finance
+claude.tracing@subsidiary.test,Finance
+dominique.tracing@example.test,Purchasing
+eden.tracing@example.test,Communications
+gaby.tracing@example.test,Customer Service
+jo.tracing@example.test,Legal
+lou.tracing@subsidiary.test,Information Technology
+maxime.tracing@example.test,Human Resources
+morgan.tracing@example.test,Sales
+noa.tracing@example.test,Finance
+sacha.tracing@example.test,Finance
+sam.tracing@subsidiary.test,Purchasing
+swann.tracing@example.test,Communications
+andrea.tracing@example.test,Customer Service
+ange.tracing@example.test,Legal
+celeste.tracing@example.test,Information Technology
+dany.tracing@subsidiary.test,Human Resources
+elie.tracing@example.test,Sales
+florence.tracing@example.test,Finance
+jackie.tracing@example.test,Finance
+kim.tracing@example.test,Purchasing
+leslie.tracing@subsidiary.test,Communications
+marie.tracing@example.test,Customer Service
+nour.tracing@example.test,Legal
+pascal.tracing@example.test,Information Technology
+robin.tracing@example.test,Human Resources
+stephane.tracing@subsidiary.test,Sales
+yael.tracing@example.test,Finance
+alix.rough@example.test,Finance
+camille.rough@example.test,Purchasing
+charlie.rough@example.test,Communications
+claude.rough@subsidiary.test,Customer Service
+dominique.rough@example.test,Legal
+eden.rough@example.test,Information Technology
+gaby.rough@example.test,Human Resources
+jo.rough@example.test,Sales
+lou.rough@subsidiary.test,
+maxime.rough@example.test,Finance
+morgan.rough@example.test,Purchasing
+noa.rough@example.test,Communications
+sacha.rough@example.test,Customer Service
+sam.rough@subsidiary.test,Legal
+swann.rough@example.test,Information Technology
+andrea.rough@example.test,Human Resources
+ange.rough@example.test,Sales
+celeste.rough@example.test,Finance
+dany.rough@subsidiary.test,Finance
+elie.rough@example.test,Purchasing
+florence.rough@example.test,Communications
+jackie.rough@example.test,Customer Service
+kim.rough@example.test,Legal
+leslie.rough@subsidiary.test,Information Technology
+marie.rough@example.test,Human Resources
+nour.rough@example.test,Sales
+pascal.rough@example.test,Finance
+robin.rough@example.test,Finance
+stephane.rough@subsidiary.test,Purchasing
+yael.rough@example.test,Communications
+alix.demo@example.test,Customer Service
+camille.demo@example.test,Legal
+charlie.demo@example.test,Information Technology
+claude.demo@subsidiary.test,Human Resources
+dominique.demo@example.test,Sales
+eden.demo@example.test,Finance
+gaby.demo@example.test,Finance
+jo.demo@example.test,Purchasing
+lou.demo@subsidiary.test,Communications
+maxime.demo@example.test,Customer Service
+morgan.demo@example.test,Legal
+noa.demo@example.test,Information Technology
+sacha.demo@example.test,Human Resources
+sam.demo@subsidiary.test,Sales
+swann.demo@example.test,Finance
+andrea.demo@example.test,Finance
+ange.demo@example.test,Purchasing
+celeste.demo@example.test,Communications
+dany.demo@subsidiary.test,Customer Service
+elie.demo@example.test,
+florence.demo@example.test,Information Technology
+jackie.demo@example.test,Human Resources
+kim.demo@example.test,Sales
+leslie.demo@subsidiary.test,Finance
+marie.demo@example.test,Finance
+nour.demo@example.test,Purchasing
+pascal.demo@example.test,Communications
+robin.demo@example.test,Customer Service
+stephane.demo@subsidiary.test,Legal
+yael.demo@example.test,Information Technology
+alix.dummy@example.test,Human Resources
+camille.dummy@example.test,Sales
+charlie.dummy@example.test,Finance
+claude.dummy@subsidiary.test,Finance
+dominique.dummy@example.test,Purchasing
+eden.dummy@example.test,Communications
+gaby.dummy@example.test,Customer Service
+jo.dummy@example.test,Legal
+lou.dummy@subsidiary.test,Information Technology
+maxime.dummy@example.test,Human Resources
+morgan.dummy@example.test,Sales
+noa.dummy@example.test,Finance
+sacha.dummy@example.test,Finance
+sam.dummy@subsidiary.test,Purchasing
+swann.dummy@example.test,Communications
+andrea.dummy@example.test,Customer Service
+ange.dummy@example.test,Legal
+celeste.dummy@example.test,Information Technology
+dany.dummy@subsidiary.test,Human Resources
+elie.dummy@example.test,Sales
+florence.dummy@example.test,Finance
+jackie.dummy@example.test,Finance
+kim.dummy@example.test,Purchasing
+leslie.dummy@subsidiary.test,Communications
+marie.dummy@example.test,Customer Service
+nour.dummy@example.test,Legal
+pascal.dummy@example.test,Information Technology
+robin.dummy@example.test,Human Resources
+stephane.dummy@subsidiary.test,Sales
+yael.dummy@example.test,Finance
+alix.simulated@example.test,
+camille.simulated@example.test,Purchasing
+charlie.simulated@example.test,Communications
+claude.simulated@subsidiary.test,Customer Service
+dominique.simulated@example.test,Legal
+eden.simulated@example.test,Information Technology
+gaby.simulated@example.test,Human Resources
+jo.simulated@example.test,Sales
+lou.simulated@subsidiary.test,Finance
+maxime.simulated@example.test,Finance
+morgan.simulated@example.test,Purchasing
+noa.simulated@example.test,Communications
+sacha.simulated@example.test,Customer Service
+sam.simulated@subsidiary.test,Legal
+swann.simulated@example.test,Information Technology
+andrea.simulated@example.test,Human Resources
+ange.simulated@example.test,Sales
+celeste.simulated@example.test,Finance
+dany.simulated@subsidiary.test,Finance
+elie.simulated@example.test,Purchasing
+florence.simulated@example.test,Communications
+jackie.simulated@example.test,Customer Service
+kim.simulated@example.test,Legal
+leslie.simulated@subsidiary.test,Information Technology
+marie.simulated@example.test,Human Resources
+nour.simulated@example.test,Sales
+pascal.simulated@example.test,Finance
+robin.simulated@example.test,Finance
+stephane.simulated@subsidiary.test,Purchasing
+yael.simulated@example.test,Communications
+alix.invented@example.test,Customer Service
+camille.invented@example.test,Legal
+charlie.invented@example.test,Information Technology
+claude.invented@subsidiary.test,Human Resources
+dominique.invented@example.test,Sales
+eden.invented@example.test,Finance
+gaby.invented@example.test,Finance
+jo.invented@example.test,Purchasing
+lou.invented@subsidiary.test,Communications
+maxime.invented@example.test,Customer Service
+morgan.invented@example.test,Legal
+noa.invented@example.test,
+sacha.invented@example.test,Human Resources
+sam.invented@subsidiary.test,Sales
+swann.invented@example.test,Finance
+andrea.invented@example.test,Finance
+ange.invented@example.test,Purchasing
+celeste.invented@example.test,Communications
+dany.invented@subsidiary.test,Customer Service
+elie.invented@example.test,Legal
+florence.invented@example.test,Information Technology
+jackie.invented@example.test,Human Resources
+kim.invented@example.test,Sales
+leslie.invented@subsidiary.test,Finance
+marie.invented@example.test,Finance
+nour.invented@example.test,Purchasing
+pascal.invented@example.test,Communications
+robin.invented@example.test,Customer Service
+stephane.invented@subsidiary.test,Legal
+yael.invented@example.test,Information Technology
+alix.imagined@example.test,Human Resources
+camille.imagined@example.test,Sales
+charlie.imagined@example.test,Finance
+claude.imagined@subsidiary.test,Finance
+dominique.imagined@example.test,Purchasing
+eden.imagined@example.test,Communications
+gaby.imagined@example.test,Customer Service
+jo.imagined@example.test,Legal
+lou.imagined@subsidiary.test,Information Technology
+maxime.imagined@example.test,Human Resources
+morgan.imagined@example.test,Sales
+noa.imagined@example.test,Finance
+sacha.imagined@example.test,Finance
+sam.imagined@subsidiary.test,Purchasing
+swann.imagined@example.test,Communications
+andrea.imagined@example.test,Customer Service
+ange.imagined@example.test,Legal
+celeste.imagined@example.test,Information Technology
+dany.imagined@subsidiary.test,Human Resources
+elie.imagined@example.test,Sales
+florence.imagined@example.test,Finance
+jackie.imagined@example.test,Finance
+kim.imagined@example.test,
+leslie.imagined@subsidiary.test,Communications
+marie.imagined@example.test,Customer Service
+nour.imagined@example.test,Legal
+pascal.imagined@example.test,Information Technology
+robin.imagined@example.test,Human Resources
+stephane.imagined@subsidiary.test,Sales
+yael.imagined@example.test,Finance
+alix.theoretical@example.test,Finance
+camille.theoretical@example.test,Purchasing
+charlie.theoretical@example.test,Communications
+claude.theoretical@subsidiary.test,Customer Service
+dominique.theoretical@example.test,Legal
+eden.theoretical@example.test,Information Technology
+gaby.theoretical@example.test,Human Resources
+jo.theoretical@example.test,Sales
+lou.theoretical@subsidiary.test,Finance
+maxime.theoretical@example.test,Finance
+morgan.theoretical@example.test,Purchasing
+noa.theoretical@example.test,Communications
+sacha.theoretical@example.test,Customer Service
+sam.theoretical@subsidiary.test,Legal
+swann.theoretical@example.test,Information Technology
+andrea.theoretical@example.test,Human Resources
+ange.theoretical@example.test,Sales
+celeste.theoretical@example.test,Finance
+dany.theoretical@subsidiary.test,Finance
+elie.theoretical@example.test,Purchasing
+florence.theoretical@example.test,Communications
+jackie.theoretical@example.test,Customer Service
+kim.theoretical@example.test,Legal
+leslie.theoretical@subsidiary.test,Information Technology
+marie.theoretical@example.test,Human Resources
+nour.theoretical@example.test,Sales
+pascal.theoretical@example.test,Finance
+robin.theoretical@example.test,Finance
+stephane.theoretical@subsidiary.test,Purchasing
+yael.theoretical@example.test,Communications
+alix.hypothesis@example.test,Customer Service
+camille.hypothesis@example.test,Legal
+charlie.hypothesis@example.test,Information Technology
+claude.hypothesis@subsidiary.test,
+dominique.hypothesis@example.test,Sales
+eden.hypothesis@example.test,Finance
+gaby.hypothesis@example.test,Finance
+jo.hypothesis@example.test,Purchasing
+lou.hypothesis@subsidiary.test,Communications
+maxime.hypothesis@example.test,Customer Service
