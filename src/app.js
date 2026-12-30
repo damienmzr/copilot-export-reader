@@ -1,7 +1,7 @@
 // Start-up, file reading and navigation.
-import { t, languages, currentLanguage, setLanguage } from './i18n.js';
+import { t, num, languages, currentLanguage, setLanguage } from './i18n.js';
 import { readExport, contentToKeep } from './reader.js';
-import { h, host, config, state, screen, schemas, examples, examplesDate, version, button, forgetPeople } from './base.js';
+import { h, host, config, state, screen, schemas, examples, examplesDate, version, button, forgetPeople, domains } from './base.js';
 import { search } from './sheet.js';
 import { present, canPresent } from './present.js';
 import { DISPLAYS, mergeSettings, readSettings } from './settings.js';
@@ -11,6 +11,7 @@ import { priorities } from './views/priorities.js';
 import { adoption } from './views/adoption.js';
 import { users } from './views/users.js';
 import { agents } from './views/agents.js';
+import { platformView } from './views/platform.js';
 import { creditsView } from './views/credits.js';
 import { cowork } from './views/cowork.js';
 import { welcome, files } from './views/files.js';
@@ -22,7 +23,8 @@ const $ = id => document.getElementById(id);
 const address = new URLSearchParams(location.search);                          // ?lang=fr, ?demo and ?display=figures
 
 // To add a tab: write its view in src/views/, import it above, add it here, then name it in config.json.
-const TABS = [overview, priorities, adoption, agents, creditsView, users, cowork];
+const TABS = [overview, priorities, adoption, agents, platformView, creditsView, users, cowork];
+config.knownTabs = TABS.map(o => o.id);                                         // so that a newer page knows which of its tabs these settings never saw
 const customizeView = customize(TABS, originalPage);
 const TOOLS = [files, exportView, customizeView];
 
@@ -96,17 +98,24 @@ function applyConfig() {
   $('privacy').textContent = host ? t('Your files are read from the SharePoint library, in this page. Nothing is sent anywhere else.') : memory.on ? t('Your files are read in this page, on your computer. Nothing is sent. They are kept in this browser.') : t('Your files are read in this page, on your computer. Nothing is sent, nothing is kept after you close it.');
 }
 
+// One domain for the whole page. It only appears when the exports name several.
+function scope(view) {
+  const list = domains(); if (!list.some(d => d.domain === state.domain)) state.domain = '';
+  if (list.length < 2 || [files, customizeView].includes(view)) return [];
+  return [h('select', { class: state.domain && 'on', 'aria-label': t('Domain'), onchange: e => { state.domain = e.target.value; draw(true); } }, h('option', { value: '' }, t('All domains')), list.map(d => h('option', { value: d.domain, selected: d.domain === state.domain }, `${d.domain} (${num(d.people)})`)))];
+}
+
 function draw(top) {
   state.replay = !!top;
   const filled = state.files.length > 0, current = [...TABS, ...TOOLS].find(v => v.id === state.tab) || files;
-  $('tip').hidden = true; applyConfig();
+  $('tip').hidden = true; applyConfig(); $('scope').replaceChildren(...(filled ? scope(current) : []));
   const link = v => h('button', { type: 'button', 'aria-current': v === current ? 'page' : null, onclick: () => { state.tab = v.id; draw(true); } }, t(v.title));
   $('tabs').hidden = !filled; $('tabs').replaceChildren(...visibleTabs().map(link));
   $('tools').replaceChildren(...(filled ? TOOLS : [customizeView]).map(link));
   $('find').replaceChildren(...(filled ? [search()] : []));
   $('present').hidden = !filled || !canPresent(); $('hide-block').hidden = !filled; $('hide').checked = state.hideNames;
   const banner = state.sample && h('div', { class: 'sample' }, h('b', {}, t('Fictional data')), h('span', {}, t('None of these people exist.')), button(t('Read my files'), () => $('picker').click(), 'link'));
-  const wrong = state.files.filter(f => f.schema && f.alerts.some(a => a.level === 'error')).length, aside = state.files.filter(f => !f.schema).length, periods = state.files.filter(f => f.schema && f.schema.family !== 'inventory' && !(f.period.start && f.period.end)).length;
+  const wrong = state.files.filter(f => f.schema && f.alerts.some(a => a.level === 'error')).length, aside = state.files.filter(f => !f.schema).length, periods = state.files.filter(f => f.schema && f.rows.length && f.schema.family !== 'inventory' && !(f.period.start && f.period.end)).length;
   const check = filled && !state.sample && current !== files && wrong + aside + periods > 0 && h('div', { class: 'sample check' }, wrong > 0 && h('span', {}, t('Files without usable data: {n}', { n: wrong })), aside > 0 && h('span', {}, t('Files not recognized: {n}', { n: aside })), periods > 0 && h('span', {}, t('Periods to fill in: {n}', { n: periods })), button(t('See the files'), () => { state.tab = 'files'; draw(true); }, 'link'));
   $('view').className = `view-${filled || current === customizeView ? current.id : 'welcome'}`;
   $('notice').replaceChildren(...[banner, check].filter(Boolean)); document.body.classList.toggle('fit', filled && current === overview);

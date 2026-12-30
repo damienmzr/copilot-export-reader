@@ -2,6 +2,7 @@
 import { t, tx, num, longDate, shortDate, setDictionaries } from './i18n.js';
 import { latestByType, pseudonymizer, isActive, sum } from './reader.js';
 import { currentTabs } from './settings.js';
+import { domainsOf, onlyDomain } from './domain.js';
 
 // Set by the SharePoint web part, which runs this page in a frame: where the exports come from. Null for a page opened from a computer.
 export const host = window.copilotHost || null;
@@ -11,10 +12,11 @@ export const config = readJson('config');
 setDictionaries(dictionaries);
 config.tabs = currentTabs(config.tabs);
 
-const noFilter = { search: '', license: '', profile: '', usage: '', domain: '', department: '' };
+const noFilter = { search: '', license: '', profile: '', usage: '', department: '' };
 export const state = {
   files: [],                    // exports that were read
   tab: config.tabs[0] || 'files',
+  domain: '',                   // one domain for every tab, or all of them
   sample: false,                // true while the fictional data is shown
   licenses: config.licenses,
   purchased: config.purchasedLicenses,
@@ -27,6 +29,26 @@ export const state = {
 // app.js puts the function that redraws the screen here.
 export const screen = { draw: () => {}, language: () => {} };
 export const goTo = (tab, filters) => { state.tab = tab; if (filters) state.filters = { ...noFilter, ...filters }; screen.draw(true); };
+
+// ---------- the files, all of them or one domain
+// Computed again only when a file, a period or the domain changes.
+export const once = (compute, read = visibleFiles) => {
+  let seen = [], result, done = false;
+  return () => { const files = read(), now = files.flatMap(f => [f, f.period.start, f.period.end]); if (!done || now.length !== seen.length || now.some((v, i) => v !== seen[i])) { seen = now; result = compute(files); done = true; } return result; };
+};
+export const everyFile = () => state.files;
+export const domains = once(domainsOf, everyFile);
+let cut = { domain: '' };
+export function visibleFiles() {
+  if (!state.domain) return state.files;
+  if (cut.domain !== state.domain) { const domain = state.domain; cut = { domain, read: once(files => onlyDomain(files, domain), everyFile) }; }
+  return cut.read();
+}
+// Without the exports that only know the whole organization.
+export const countedFiles = () => visibleFiles().filter(f => !f.whole);
+// The number of licenses is the one of the organization: it says nothing about one domain.
+export const assigned = () => state.domain ? null : state.licenses;
+export const bought = () => state.domain ? null : state.purchased;
 
 // ---------- HTML elements
 export function h(tag, props, ...children) {
@@ -70,7 +92,7 @@ export const periodText = f => f.schema.family === 'inventory' ? (f.period.end ?
 export function enterPeriod(f, { start, end }) {
   f.period = { start, end, certain: !!(start && end), byHand: true, source: { text: tx('entered by you') } }; f.alerts = f.alerts.filter(a => !/^(Period to confirm|Unknown period)/.test(a.text));
 }
-export const sourceText = f => `${t(f.schema.title)}, ${periodText(f)}`;
+export const sourceText = f => [t(f.schema.title), periodText(f), state.domain].filter(Boolean).join(', ');
 
 const personLabel = () => t('Person');
 let alias = pseudonymizer(personLabel);
@@ -79,13 +101,17 @@ export const currentAlias = () => state.hideNames ? alias : null;
 export const personName = (user, name) => !user ? t('not specified') : state.hideNames ? alias(user) : name || user;
 
 // ---------- blocks
-export const fileOf = type => { const f = latestByType(state.files)[type]; return f?.rows.length ? f : null; };
+export const fileOf = type => { const f = latestByType(visibleFiles())[type]; return f?.rows.length ? f : null; };
+// Why an export that was added shows nothing for the chosen domain.
+export const emptyForDomain = type => { const f = state.domain ? latestByType(state.files)[type] : null; return f?.rows.length ? (latestByType(visibleFiles())[type].whole ? t('Whole organization only') : t('Nothing for {domain}', { domain: state.domain })) : null; };
+export const showAll = () => { state.domain = ''; screen.draw(); };
 export const button = (label, action, style = '') => h('button', { type: 'button', class: `btn ${style}`, onclick: action }, label);
 export const card = (title, note, ...content) => h('section', { class: 'card' }, h('h3', {}, title), note && h('p', { class: 'note' }, note), h('div', { class: 'body' }, content));
 export const group = (style, ...content) => h('div', { class: style }, content);
 
 export function missingExport(type) {
-  const s = schemas.find(x => x.id === type);
+  const s = schemas.find(x => x.id === type), empty = emptyForDomain(type);
+  if (empty) return h('div', { class: 'absent' }, h('p', {}, `${empty}. ${t(s.title)}.`), button(t('Show all domains'), showAll, 'link'));
   return h('div', { class: 'absent' }, h('p', {}, t('Missing export: “{title}”.', { title: t(s.title) })), h('p', { class: 'note' }, `${t(s.console)}, ${t(s.path)}.`));
 }
 // Draws the card when the export is there, says where to find it otherwise.

@@ -1,7 +1,7 @@
 // Writes docs/dictionary.md from the schemas.
 import fs from 'node:fs';
 import { schemas } from './schemas.mjs';
-const TYPES = { integer: 'integer', number: 'number', date: 'date', 'date-us': 'date, month first', 'date-registry': 'date', text: 'text', person: 'person', identifier: 'identifier', boolean: 'yes or no' };
+const TYPES = { integer: 'integer', number: 'number', date: 'date', 'date-us': 'date, month first', 'date-registry': 'date', 'date-local': 'date, in the order of the console language', text: 'text', person: 'person', identifier: 'identifier', boolean: 'yes or no' };
 const cell = s => String(s || '').replace(/\|/g, '\\|'), names = list => (list || []).map(n => `\`${cell(n)}\``).join(' or ');
 const row = c => `| ${names(c.names)} | ${names(c.names_fr)} | ${TYPES[c.type]} | ${cell(c.meaning)} | ${cell(c.note)} |`;
 const section = s => `## ${s.order}. ${s.title}

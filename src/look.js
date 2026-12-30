@@ -38,7 +38,7 @@ export function numberLines(shape) {
 }
 // The same thing in a card: every number, sortable.
 function numberTable(shape, id, open) {
-  if (shape.days) return table(id, shape.days, [{ title: t('Date'), main: 1, get: d => d.date, show: longDate }, { title: t('Value'), num: 1, get: d => d.value, show: shape.format }, shape.days.at(-1).limit && { title: shape.limitName, num: 1, get: d => d.limit }, shape.days.at(-1).limit && { title: '%', num: 1, get: d => d.limit ? d.value / d.limit : null, show: x => percent(x, 1) }].filter(Boolean), { limit: 10 });
+  if (shape.days) return table(id, shape.days, [{ title: t('Date'), main: 1, get: d => d.date, show: longDate }, { title: t('Value'), num: 1, get: d => d.value, show: v => shape.format(v) }, shape.days.at(-1).limit && { title: shape.limitName, num: 1, get: d => d.limit }, shape.days.at(-1).limit && { title: '%', num: 1, get: d => d.limit ? d.value / d.limit : null, show: x => percent(x, 1) }].filter(Boolean), { limit: 10 });
   const all = shape.list.reduce((s, d) => s + d.value, 0), icon = d => d.icon && !d.figure ? h('span', { class: 'app' }, h('img', { src: d.icon, alt: '', width: 22, height: 22 }), d.name) : d.name;
   return table(id, shape.list, [{ title: t('Name'), main: shape.whole, up: 1, get: d => shape.whole ? shape.list.indexOf(d) : d.name, show: (_, d) => icon(d) }, { title: t('Number'), num: 1, main: !shape.whole, get: d => d.value, show: v => num(v) }, shape.whole && { title: '%', num: 1, get: d => d.value / (all || 1), show: x => percent(x, 1) }].filter(Boolean), { limit: 10, can: d => d.item, open: open && (d => open(d.item)) });
 }

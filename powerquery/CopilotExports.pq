@@ -3,7 +3,7 @@
 // Usage: CopilotExports("C:\Copilot exports", "pp-agents")
 let
     Schemas = {
-        [id = "copilot-users", columns = {
+        [id = "copilot-users", only = null, columns = {
             [id = "refreshed", names = {"Report Refresh Date"}, names_fr = {}, kind = "date", optional = false],
             [id = "user", names = {"User Principal Name"}, names_fr = {}, kind = "person", optional = false],
             [id = "name", names = {"Display Name"}, names_fr = {}, kind = "person", optional = false],
@@ -24,7 +24,7 @@ let
             [id = "dLoop", names = {"Last activity date of Loop Copilot (UTC)"}, names_fr = {}, kind = "date", optional = false],
             [id = "dApp", names = {"Last activity date of Microsoft 365 Copilot (app) (UTC)"}, names_fr = {}, kind = "date", optional = false],
             [id = "dEdge", names = {"Last activity date of Edge (UTC)"}, names_fr = {}, kind = "date", optional = false]}],
-        [id = "chat-users", columns = {
+        [id = "chat-users", only = null, columns = {
             [id = "refreshed", names = {"Report refresh date"}, names_fr = {}, kind = "date", optional = false],
             [id = "userId", names = {"User guid"}, names_fr = {}, kind = "identifier", optional = false],
             [id = "user", names = {"User principal name"}, names_fr = {}, kind = "person", optional = false],
@@ -42,12 +42,12 @@ let
             [id = "dTeams", names = {"Last activity date of Teams (UTC)"}, names_fr = {}, kind = "date", optional = false],
             [id = "dOutlook", names = {"Last activity date of Outlook (UTC)"}, names_fr = {}, kind = "date", optional = false],
             [id = "dCloud", names = {"Last activity date of Copilot.cloud.microsoft (UTC)"}, names_fr = {}, kind = "date", optional = false]}],
-        [id = "search-users", columns = {
+        [id = "search-users", only = null, columns = {
             [id = "user", names = {"User ID"}, names_fr = {}, kind = "person", optional = false],
             [id = "name", names = {"Display name"}, names_fr = {}, kind = "person", optional = false],
             [id = "searches", names = {"Total searches"}, names_fr = {}, kind = "integer", optional = false],
             [id = "lastActivity", names = {"Last activity date (UTC)"}, names_fr = {}, kind = "date", optional = false]}],
-        [id = "agents-agents", columns = {
+        [id = "agents-agents", only = null, columns = {
             [id = "agentId", names = {"Agent ID"}, names_fr = {"ID de l’agent"}, kind = "identifier", optional = false],
             [id = "agent", names = {"Agent name"}, names_fr = {"Nom de l’assistant"}, kind = "text", optional = false],
             [id = "creator", names = {"Creator type"}, names_fr = {"Type de créateur"}, kind = "text", optional = false],
@@ -55,25 +55,25 @@ let
             [id = "activeUnlicensed", names = {"Active users (unlicensed)"}, names_fr = {"Utilisateurs actifs (sans licence)"}, kind = "integer", optional = false],
             [id = "responses", names = {"Responses sent to users"}, names_fr = {"Réponses envoyées aux utilisateurs"}, kind = "integer", optional = false],
             [id = "lastActivity", names = {"Last activity date (UTC)"}, names_fr = {"Date de la dernière activité (UTC)"}, kind = "date", optional = false]}],
-        [id = "agents-users", columns = {
+        [id = "agents-users", only = null, columns = {
             [id = "user", names = {"Username"}, names_fr = {"Nom d’utilisateur"}, kind = "person", optional = false],
             [id = "name", names = {"Display name"}, names_fr = {"Nom complet"}, kind = "person", optional = false],
             [id = "agentCount", names = {"Number of agents used"}, names_fr = {"Nombre d’agents utilisés"}, kind = "integer", optional = false],
             [id = "responses", names = {"Agent responses received"}, names_fr = {"Agent de réponses reçues"}, kind = "integer", optional = false],
             [id = "lastActivity", names = {"Last activity date (UTC)"}, names_fr = {"Date de la dernière activité (UTC)"}, kind = "date", optional = false]}],
-        [id = "agents-pairs", columns = {
+        [id = "agents-pairs", only = null, columns = {
             [id = "agentId", names = {"Agent ID"}, names_fr = {"ID de l’agent"}, kind = "identifier", optional = false],
             [id = "agent", names = {"Agent name"}, names_fr = {"Nom de l’assistant"}, kind = "text", optional = false],
             [id = "creator", names = {"Creator type"}, names_fr = {"Type de créateur"}, kind = "text", optional = false],
             [id = "user", names = {"Username"}, names_fr = {"Nom d’utilisateur"}, kind = "person", optional = false],
             [id = "responses", names = {"Responses sent to users"}, names_fr = {"Réponses envoyées aux utilisateurs"}, kind = "integer", optional = false],
             [id = "lastActivity", names = {"Last activity date (UTC)"}, names_fr = {"Date de la dernière activité (UTC)"}, kind = "date", optional = false]}],
-        [id = "registry-users", columns = {
+        [id = "registry-users", only = null, columns = {
             [id = "user", names = {"User Principal Name"}, names_fr = {}, kind = "person", optional = false],
             [id = "agentCount", names = {"Total Agents Used"}, names_fr = {}, kind = "integer", optional = false],
             [id = "sessions", names = {"Total Sessions"}, names_fr = {}, kind = "integer", optional = false],
             [id = "lastActivity", names = {"Last Activity Date"}, names_fr = {}, kind = "date-registry", optional = false]}],
-        [id = "cowork-users", columns = {
+        [id = "cowork-users", only = null, columns = {
             [id = "user", names = {"UserPrincipalName"}, names_fr = {}, kind = "person", optional = false],
             [id = "name", names = {"DisplayName"}, names_fr = {}, kind = "person", optional = false],
             [id = "tasks", names = {"TotalTasks"}, names_fr = {}, kind = "integer", optional = false],
@@ -81,7 +81,7 @@ let
             [id = "userTasks", names = {"UserInitiatedTasks"}, names_fr = {}, kind = "integer", optional = false],
             [id = "activeDays", names = {"ActiveDays"}, names_fr = {}, kind = "integer", optional = false],
             [id = "lastActivity", names = {"LastActivityDate"}, names_fr = {}, kind = "date", optional = false]}],
-        [id = "costs-services", columns = {
+        [id = "costs-services", only = null, columns = {
             [id = "service", names = {"Service or agent"}, names_fr = {}, kind = "text", optional = false],
             [id = "users", names = {"Active users"}, names_fr = {}, kind = "integer", optional = false],
             [id = "sessions", names = {"Session count"}, names_fr = {}, kind = "integer", optional = false],
@@ -89,7 +89,7 @@ let
             [id = "cost", names = {"Spend"}, names_fr = {}, kind = "number", optional = false],
             [id = "currency", names = {"Currency"}, names_fr = {}, kind = "text", optional = false],
             [id = "lastActivity", names = {"Last activity date"}, names_fr = {}, kind = "date", optional = false]}],
-        [id = "costs-sessions", columns = {
+        [id = "costs-sessions", only = null, columns = {
             [id = "date", names = {"Date"}, names_fr = {}, kind = "date", optional = false],
             [id = "session", names = {"Session ID"}, names_fr = {}, kind = "identifier", optional = false],
             [id = "userId", names = {"User ID"}, names_fr = {}, kind = "identifier", optional = false],
@@ -99,7 +99,7 @@ let
             [id = "model", names = {"Primary Model Name"}, names_fr = {}, kind = "text", optional = false],
             [id = "service", names = {"AI Service"}, names_fr = {}, kind = "text", optional = false],
             [id = "cost", names = {"Spend"}, names_fr = {}, kind = "number", optional = false]}],
-        [id = "costs-users", columns = {
+        [id = "costs-users", only = null, columns = {
             [id = "name", names = {"Display Name"}, names_fr = {"Nom d’affichage"}, kind = "person", optional = false],
             [id = "user", names = {"User Principal Name"}, names_fr = {"Nom d’utilisateur principal"}, kind = "person", optional = false],
             [id = "limit", names = {"Monthly credit limit"}, names_fr = {"Limite de crédit mensuelle"}, kind = "number", optional = false],
@@ -110,7 +110,7 @@ let
             [id = "lastActivity", names = {"Last activity date"}, names_fr = {"Date de la dernière activité"}, kind = "date", optional = false],
             [id = "sessions", names = {"Session Count"}, names_fr = {"Nombre de sessions"}, kind = "integer", optional = false],
             [id = "usedShare", names = {"% Used"}, names_fr = {"% utilisé"}, kind = "number", optional = false]}],
-        [id = "costs-policies", columns = {
+        [id = "costs-policies", only = null, columns = {
             [id = "policy", names = {"Policy"}, names_fr = {"Stratégie de dépense"}, kind = "text", optional = false],
             [id = "scope", names = {"Scope"}, names_fr = {"S’applique à"}, kind = "text", optional = false],
             [id = "users", names = {"Active users"}, names_fr = {"Utilisateurs actifs"}, kind = "integer", optional = false],
@@ -120,7 +120,7 @@ let
             [id = "usedShare", names = {"Limit utilization"}, names_fr = {"Taux d’utilisation du crédit"}, kind = "number", optional = false],
             [id = "billing", names = {"Billing method"}, names_fr = {"Méthode de facturation"}, kind = "text", optional = false],
             [id = "status", names = {"Policy status"}, names_fr = {"Statut de la stratégie"}, kind = "text", optional = false]}],
-        [id = "pp-environments", columns = {
+        [id = "pp-environments", only = [column = "capacity", words = {"message", "credit"}], columns = {
             [id = "planId", names = {"BillingPlan Id"}, names_fr = {}, kind = "identifier", optional = false],
             [id = "plan", names = {"BillingPlan Name"}, names_fr = {}, kind = "text", optional = false],
             [id = "environmentId", names = {"Environment Id"}, names_fr = {}, kind = "identifier", optional = false],
@@ -130,7 +130,7 @@ let
             [id = "prepaid", names = {"Prepaid Consumed Quantity"}, names_fr = {}, kind = "number", optional = false],
             [id = "payg", names = {"Pay as you go Consumed Quantity"}, names_fr = {}, kind = "number", optional = false],
             [id = "date", names = {"Usage Date"}, names_fr = {}, kind = "date-us", optional = false]}],
-        [id = "pp-agents", columns = {
+        [id = "pp-agents", only = null, columns = {
             [id = "agent", names = {"Agent Name"}, names_fr = {}, kind = "text", optional = false],
             [id = "agentId", names = {"Agent Id"}, names_fr = {}, kind = "identifier", optional = false],
             [id = "product", names = {"Product"}, names_fr = {}, kind = "text", optional = false],
@@ -144,7 +144,7 @@ let
             [id = "scenario", names = {"Scenario Name"}, names_fr = {}, kind = "text", optional = false],
             [id = "environmentId", names = {"Environment Id"}, names_fr = {}, kind = "identifier", optional = false],
             [id = "environment", names = {"Environment Name"}, names_fr = {}, kind = "text", optional = false]}],
-        [id = "pp-users", columns = {
+        [id = "pp-users", only = null, columns = {
             [id = "userId", names = {"User Id"}, names_fr = {}, kind = "identifier", optional = false],
             [id = "user", names = {"User Email"}, names_fr = {}, kind = "person", optional = false],
             [id = "agentId", names = {"Agent Id"}, names_fr = {}, kind = "identifier", optional = false],
@@ -152,7 +152,7 @@ let
             [id = "credits", names = {"Billable credit used"}, names_fr = {}, kind = "number", optional = false],
             [id = "measured", names = {"Credits used"}, names_fr = {}, kind = "number", optional = false],
             [id = "licensed", names = {"M365 Copilot Licensed"}, names_fr = {}, kind = "boolean", optional = false]}],
-        [id = "apps", columns = {
+        [id = "apps", only = null, columns = {
             [id = "app", names = {"Name"}, names_fr = {"Nom"}, kind = "text", optional = false],
             [id = "user", names = {"Owner"}, names_fr = {"Propriétaire"}, kind = "person", optional = false],
             [id = "userId", names = {"Owner ID"}, names_fr = {"ID du propriétaire"}, kind = "identifier", optional = false],
@@ -165,7 +165,7 @@ let
             [id = "modifiedOn", names = {"Last modified on"}, names_fr = {"Date de la dernière modification"}, kind = "date", optional = false],
             [id = "modifiedBy", names = {"Last modified by"}, names_fr = {"Dernière modification par"}, kind = "person", optional = false],
             [id = "appId", names = {"App ID"}, names_fr = {"ID d’application"}, kind = "identifier", optional = false]}],
-        [id = "registry-agents", columns = {
+        [id = "registry-agents", only = null, columns = {
             [id = "agent", names = {"Name"}, names_fr = {}, kind = "text", optional = false],
             [id = "status", names = {"Status"}, names_fr = {}, kind = "text", optional = false],
             [id = "channel", names = {"Channel"}, names_fr = {}, kind = "text", optional = false],
@@ -207,9 +207,69 @@ let
             [id = "runtime", names = {"Run Time"}, names_fr = {}, kind = "integer", optional = false],
             [id = "tags", names = {"Tags"}, names_fr = {}, kind = "text", optional = false],
             [id = "lastUsed", names = {"Last used"}, names_fr = {}, kind = "date", optional = false]}],
-        [id = "directory", columns = {
+        [id = "directory", only = null, columns = {
             [id = "user", names = {"userPrincipalName", "User principal name", "UPN"}, names_fr = {"Nom d’utilisateur principal", "Nom d'utilisateur principal", "Utilisateur principal"}, kind = "person", optional = false],
-            [id = "department", names = {"department", "Division"}, names_fr = {"Service", "Direction", "Département"}, kind = "text", optional = false]}]
+            [id = "department", names = {"department", "Division"}, names_fr = {"Service", "Direction", "Département"}, kind = "text", optional = false],
+            [id = "name", names = {"displayName", "Display name"}, names_fr = {"Nom d’affichage", "Nom d'affichage", "Nom complet"}, kind = "person", optional = true],
+            [id = "userId", names = {"id", "Object ID", "objectId"}, names_fr = {"ID d’objet", "ID d'objet"}, kind = "identifier", optional = true]}],
+        [id = "pp-inventory", only = null, columns = {
+            [id = "item", names = {"Item name"}, names_fr = {"Nom de l’élément"}, kind = "text", optional = false],
+            [id = "type", names = {"Item type"}, names_fr = {"Type d’élément"}, kind = "text", optional = false],
+            [id = "itemId", names = {"Item ID"}, names_fr = {"ID d’élément"}, kind = "identifier", optional = false],
+            [id = "status", names = {"Status"}, names_fr = {"Statut"}, kind = "text", optional = false],
+            [id = "owner", names = {"Owner"}, names_fr = {"Propriétaire"}, kind = "person", optional = false],
+            [id = "modifiedOn", names = {"Modified on"}, names_fr = {"Modifié le"}, kind = "date-local", optional = false],
+            [id = "modifiedBy", names = {"Last modified by"}, names_fr = {"Auteur de la dernière modification"}, kind = "person", optional = false],
+            [id = "createdOn", names = {"Created on"}, names_fr = {"Créé le"}, kind = "date-local", optional = false],
+            [id = "createdBy", names = {"Created by"}, names_fr = {"Créé par"}, kind = "person", optional = false],
+            [id = "connectors", names = {"Connectors"}, names_fr = {"Connecteurs"}, kind = "text", optional = false],
+            [id = "environment", names = {"Environment"}, names_fr = {"Environnement"}, kind = "text", optional = false],
+            [id = "environmentId", names = {"Environment ID"}, names_fr = {"ID d’environnement"}, kind = "identifier", optional = false],
+            [id = "environmentType", names = {"Environment type"}, names_fr = {"Type d’environnement"}, kind = "text", optional = false],
+            [id = "region", names = {"Environment region"}, names_fr = {"Région de l’environnement"}, kind = "text", optional = false],
+            [id = "managed", names = {"Managed environment"}, names_fr = {"Environnement géré"}, kind = "boolean", optional = false],
+            [id = "environmentGroup", names = {"Environment group"}, names_fr = {"Groupe d’environnements"}, kind = "text", optional = false],
+            [id = "environmentGroupId", names = {"Environment group ID"}, names_fr = {"ID de groupe d’environnements"}, kind = "identifier", optional = false]}],
+        [id = "pp-storage", only = [column = "capacity", words = {"database", "file", "log"}], columns = {
+            [id = "planId", names = {"BillingPlan Id"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "plan", names = {"BillingPlan Name"}, names_fr = {}, kind = "text", optional = false],
+            [id = "environmentId", names = {"Environment Id"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "environment", names = {"Environment Name"}, names_fr = {}, kind = "text", optional = false],
+            [id = "capacity", names = {"Capacity Type"}, names_fr = {}, kind = "text", optional = false],
+            [id = "allocated", names = {"Entitled Quantity"}, names_fr = {}, kind = "number", optional = false],
+            [id = "megabytes", names = {"Prepaid Consumed Quantity"}, names_fr = {}, kind = "number", optional = false],
+            [id = "payg", names = {"Pay as you go Consumed Quantity"}, names_fr = {}, kind = "number", optional = false],
+            [id = "date", names = {"Usage Date"}, names_fr = {}, kind = "date-us", optional = false]}],
+        [id = "pp-requests-users", only = null, columns = {
+            [id = "environmentId", names = {"Environment ID"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "environment", names = {"Environment Name"}, names_fr = {}, kind = "text", optional = false],
+            [id = "callerId", names = {"Caller ID"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "callerType", names = {"Caller Type"}, names_fr = {}, kind = "text", optional = true],
+            [id = "date", names = {"Usage Datetime"}, names_fr = {}, kind = "date", optional = false],
+            [id = "entitled", names = {"Entitled Quantity"}, names_fr = {}, kind = "number", optional = false],
+            [id = "consumed", names = {"Total consumed quantity"}, names_fr = {}, kind = "number", optional = true],
+            [id = "requests", names = {"Power Automate Requests"}, names_fr = {}, kind = "number", optional = false]}],
+        [id = "pp-requests-services", only = null, columns = {
+            [id = "environmentId", names = {"Environment ID"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "environment", names = {"Environment Name"}, names_fr = {}, kind = "text", optional = false],
+            [id = "callerId", names = {"Caller ID"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "callerType", names = {"Caller Type"}, names_fr = {}, kind = "text", optional = false],
+            [id = "resourceType", names = {"Resource Type"}, names_fr = {}, kind = "text", optional = false],
+            [id = "flowId", names = {"Resource ID"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "meter", names = {"Meter Category"}, names_fr = {}, kind = "text", optional = true],
+            [id = "subMeter", names = {"Meter Subcategory"}, names_fr = {}, kind = "text", optional = true],
+            [id = "date", names = {"Usage Datetime"}, names_fr = {}, kind = "date", optional = false],
+            [id = "requests", names = {"Consumed Quantity"}, names_fr = {}, kind = "number", optional = false]}],
+        [id = "pp-requests-flows", only = null, columns = {
+            [id = "environmentId", names = {"Environment ID"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "environment", names = {"Environment Name"}, names_fr = {}, kind = "text", optional = false],
+            [id = "region", names = {"Environment Region"}, names_fr = {}, kind = "text", optional = true],
+            [id = "flowId", names = {"Caller ID"}, names_fr = {}, kind = "identifier", optional = false],
+            [id = "callerType", names = {"Caller Type"}, names_fr = {}, kind = "text", optional = true],
+            [id = "flowGroupId", names = {"Flow Group ID"}, names_fr = {}, kind = "identifier", optional = true],
+            [id = "date", names = {"Usage Datetime"}, names_fr = {}, kind = "date", optional = false],
+            [id = "entitled", names = {"Entitled Quantity"}, names_fr = {}, kind = "number", optional = false],
+            [id = "requests", names = {"Consumed Quantity"}, names_fr = {}, kind = "number", optional = false]}]
     },
 
     // ---------- cells
@@ -232,7 +292,7 @@ let
 
     // ---------- dates
     Months = [janv = 1, jan = 1, january = 1, janvier = 1, févr = 2, feb = 2, february = 2, février = 2, mars = 3, mar = 3, march = 3, avr = 4, avril = 4, apr = 4, april = 4, mai = 5, may = 5, juin = 6, jun = 6, june = 6, juil = 7, juillet = 7, jul = 7, july = 7, août = 8, aug = 8, august = 8, sept = 9, sep = 9, septembre = 9, september = 9, oct = 10, octobre = 10, october = 10, nov = 11, novembre = 11, november = 11, déc = 12, dec = 12, décembre = 12, december = 12],
-    MakeDate = (y, m, d) as nullable date => try #date(y, m, d) otherwise null,
+    MakeDate = (y, m, d) as nullable date => try #date(if y < 100 then 2000 + y else y, m, d) otherwise null,
     // Registry export: day and month can be swapped. The order that falls inside the period wins.
     ReadDate = (v, kind as text, fr as logical, last as nullable date) as nullable date =>
         let
@@ -272,12 +332,26 @@ let
             unknown = List.Count(headers) - List.Count(List.Select(List.Distinct(places), each _ >= 0))
         in
             if found < 0.75 then -1 else found - unknown / (List.Count(headers) * 4),
-    Recognize = (headers as list) as nullable text =>
-        let scores = List.Transform(Schemas, each [id = _[id], score = Score(headers, _)]), best = List.Max(List.Transform(scores, each [score]))
+    Fits = (headers as list, lines as list, s as record) as logical =>
+        if s[only] = null then true
+        else let place = Place(headers, List.First(List.Select(s[columns], each [id] = s[only][column]))),
+                 values = if place < 0 then {} else List.Distinct(List.Select(List.Transform(lines, each Normal(_{place})), each _ <> ""))
+             in List.AllTrue(List.Transform(values, (v) => List.AnyTrue(List.Transform(s[only][words], each Text.Contains(v, _))))),
+    Recognize = (headers as list, lines as list) as nullable text =>
+        let scores = List.Transform(Schemas, each [id = _[id], score = let n = Score(headers, _) in if n >= 0 and Fits(headers, lines, _) then n else -1]), best = List.Max(List.Transform(scores, each [score]))
         in if best < 0 then null else List.First(List.Select(scores, each [score] = best))[id],
     // French headers mean decimal commas.
     IsFrench = (headers as list, columns as list) as logical => List.AnyTrue(List.Transform(columns, (c) =>
         List.ContainsAny(headers, List.Transform(c[names_fr], Normal)) and not List.ContainsAny(headers, List.Transform(c[names], Normal)))),
+
+    // Dates written in the language of the console: a number above 12 settles the order for the whole file.
+    DayFirst = (lines as list, headers as list, columns as list, fr as logical) as logical =>
+        let
+            places = List.Select(List.Transform(List.Select(columns, each [kind] = "date-local"), each Place(headers, _)), each _ >= 0),
+            parts = List.Select(List.Transform(List.Combine(List.Transform(places, (p) => List.Transform(lines, (line) => Clean(line{p}) ?? ""))), each Text.Split(_, "/")), each List.Count(_) = 3),
+            above = (n) => List.AnyTrue(List.Transform(parts, each (try Number.FromText(_{n}) otherwise 0) > 12))
+        in
+            if above(0) then true else if above(1) then false else fr,
 
     // ---------- reading
     Read = (folder as text, export as text) as table =>
@@ -288,23 +362,26 @@ let
             files = Table.SelectRows(Folder.Files(folder), each Text.Lower([Extension]) = ".csv"),
             opened = List.Transform(Table.ToRecords(files), (f) =>
                 let
-                    raw = Table.Buffer(Csv.Document(f[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])), lines = Table.ToRows(raw),
+                    options = [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv], whole = Csv.Document(f[Content], options),
+                    // Some reports start with a sentence. The headers are then on the second line.
+                    raw = Table.Buffer(if Table.ColumnCount(whole) > 1 then whole else Csv.Document(Text.AfterDelimiter(Text.FromBinary(f[Content], 65001), "#(lf)"), Record.RemoveFields(options, "Encoding"))), lines = Table.ToRows(raw),
                     headers = if List.IsEmpty(lines) then {} else List.Transform(lines{0}, Normal)
                 in
-                    [name = f[Name], modified = Date.From(f[Date modified]), headers = headers, lines = List.Skip(lines), export = if List.IsEmpty(headers) then null else Recognize(headers)]),
+                    [name = f[Name], modified = Date.From(f[Date modified]), headers = headers, lines = List.Skip(lines), export = if List.IsEmpty(headers) then null else Recognize(headers, List.Skip(lines))]),
             kept = List.Select(opened, each [export] = export),
             tables = List.Transform(kept, (f) =>
                 let
-                    fr = IsFrench(f[headers], columns), nameDate = NameDate(f[name]), places = List.Transform(columns, each Place(f[headers], _)),
+                    fr = IsFrench(f[headers], columns), dayFirst = DayFirst(f[lines], f[headers], columns, fr), nameDate = NameDate(f[name]), places = List.Transform(columns, each Place(f[headers], _)),
                     values = List.Transform(f[lines], (line) => List.Transform(List.Zip({columns, places}), (z) =>
                         let v = if z{1} < 0 then null else line{z{1}}, k = z{0}[kind] in
                         if k = "integer" or k = "number" then ReadNumber(v, fr)
-                        else if Text.StartsWith(k, "date") then ReadDate(v, k, fr, nameDate ?? f[modified])
+                        else if Text.StartsWith(k, "date") then ReadDate(v, k, if k = "date-local" then dayFirst else fr, nameDate ?? f[modified])
                         else if k = "boolean" then (if Clean(v) = null then null else List.Contains({"oui", "yes", "true", "vrai"}, Normal(v)))
                         else Clean(v))),
                     useful = List.Select(values, each List.NonNullCount(_) > 0),
                     base = Table.FromRows(useful, ids),
-                    end = if List.Contains(ids, "refreshed") then List.Max(Table.Column(base, "refreshed")) else nameDate,
+                    end = if List.Contains(ids, "refreshed") then List.Max(Table.Column(base, "refreshed"))
+                        else if Text.StartsWith(export, "pp-requests") or export = "pp-storage" then List.Max(Table.Column(base, "date")) else nameDate,
                     days = if List.Contains(ids, "days") then List.Max(Table.Column(base, "days"))
                         else if Text.StartsWith(export, "agents-") then List.First(List.Select(List.Transform(Text.Split(f[name], "_"), each try Number.FromText(_) otherwise 0), each _ > 0 and _ <= 180))
                         else if export = "registry-users" then 30 else null,

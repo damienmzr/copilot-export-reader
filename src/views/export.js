@@ -2,7 +2,8 @@
 import { t, tx, num, percent } from '../i18n.js';
 import { cleanTables, writeCsv, indicators } from '../reader.js';
 import { workbookSheets, buildWorkbook } from '../workbook.js';
-import { h, config, state, rowCount, button, download, currentAlias, credits, sourceText } from '../base.js';
+import { h, config, state, rowCount, button, download, currentAlias, credits, sourceText, countedFiles, assigned, emptyForDomain } from '../base.js';
+import { platformTables } from '../platform.js';
 
 const CONTENT = {
   sources: tx('One export per row: type, period, checks. The source_id column links all the other tables.'),
@@ -11,14 +12,16 @@ const CONTENT = {
   agents: tx('Agents report, per agent.'),
   agents_people: tx('Agents report and registry, per person.'),
   agents_registry: tx('Agent registry, one row per entry, without the instructions.'),
-  credits: tx('Every credit export, each with its source. Filter on type before any sum.')
+  credits: tx('Every credit export, each with its source. Filter on type before any sum.'),
+  platform_items: tx('Power Platform inventory: agents, apps, flows and sites, with their environment.'),
+  platform_environments: tx('One row per environment: elements, credits, storage and requests, each in its column.')
 };
 
 // Eight numbers of the month, as a text to paste. Each one keeps its source.
 function monthSummary() {
   const valueOf = i => i.unit === '%' ? percent(i.value, 100) : `${credits(i.value ?? 0)} ${t(i.unit)}`;
-  return [t('Copilot, summary of the month'), ...indicators(state.files, { licenses: state.licenses, regularDays: config.regularDays, sharedAgentUsers: config.sharedAgentUsers }).map(i => 'value' in i
-    ? `${t(i.title)}: ${valueOf(i)} (${t(i.detail.text, i.detail.vars).replace(/\.$/, '')}). ${t('Source: {source}', { source: sourceText(i.source) })}` : `${t(i.title)}: ${t('Export not added')}`)].join('\n');
+  return [t('Copilot, summary of the month'), state.domain, ...indicators(countedFiles(), { licenses: assigned(), regularDays: config.regularDays, sharedAgentUsers: config.sharedAgentUsers }).map(i => 'value' in i
+    ? `${t(i.title)}: ${valueOf(i)} (${t(i.detail.text, i.detail.vars).replace(/\.$/, '')}). ${t('Source: {source}', { source: sourceText(i.source) })}` : `${t(i.title)}: ${(i.type && emptyForDomain(i.type)) || t('Export not added')}`)].filter(Boolean).join('\n');
 }
 async function copy(b, content) {
   const say = m => { const before = b.textContent; b.textContent = m; setTimeout(() => { b.textContent = before; }, 1800); };
@@ -29,7 +32,7 @@ async function copy(b, content) {
 export const exportView = {
   id: 'export', title: tx('Export'),
   draw() {
-    const tables = Object.entries(cleanTables(state.files, { alias: currentAlias() })), save = (name, rows) => download(`${name}.csv`, writeCsv(rows));
+    const tables = Object.entries({ ...cleanTables(countedFiles(), { alias: currentAlias() }), ...platformTables(countedFiles(), { alias: currentAlias() }) }), save = (name, rows) => download(`${[name, state.domain].filter(Boolean).join('-')}.csv`, writeCsv(rows));
     const saveAll = async () => { for (const [name, rows] of tables) if (rows.length) { save(name, rows); await new Promise(r => setTimeout(r, 300)); } };
     const sheets = workbookSheets(), saved = h('p', { class: 'note', role: 'status' }), saveWorkbook = async e => {
       const b = e.target; b.disabled = true;

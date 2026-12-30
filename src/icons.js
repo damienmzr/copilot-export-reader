@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import { h, config } from './base.js';
 import { ORIGINS, HARNESSES, normalize } from './reader.js';
 import { inkOn } from './swarm.js';
+import { ITEM_TYPES } from './platform.js';
 
 const APPS = {
   Teams: ['T', '#5b5fc7'], Word: ['W', '#2b66b8'], Excel: ['X', '#1d7044'], PowerPoint: ['P', '#d63f4c'], Outlook: ['O', '#1a73b8'], OneNote: ['N', '#7a3fa0'], Loop: ['L', '#7048c4'], Edge: ['E', '#0d7f94'],
@@ -36,6 +37,18 @@ const ORIGIN_LOOKS = {
 const originLook = origin => ORIGIN_LOOKS[origin] || ORIGIN_LOOKS.org, sign = (color, content) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><rect width="96" height="96" rx="24" fill="${color}"/>${content}</svg>`);
 export const originColor = origin => originLook(origin)[0];
 export const originImage = origin => own(ORIGINS[origin]) || sign(originColor(origin), originLook(origin)[1](originColor(origin)));
+// Power Platform. An image of config.json wins, by type (“Cloud flow”, “Canvas app”) or by kind (“Power Automate”, “Power Apps”).
+const ITEM_LOOKS = {
+  flow: [originColor('automation'), originLook('automation')[1](), 'Power Automate'], agent: [originColor('studio'), originLook('studio')[1](originColor('studio')), 'Copilot Studio'],
+  app: ['#a8326c', '<rect x="20" y="22" width="56" height="52" rx="9" fill="#fff"/><path d="M20 38h56" stroke="#a8326c" stroke-width="5"/><g fill="#a8326c"><rect x="29" y="47" width="16" height="18" rx="4"/><rect x="51" y="47" width="16" height="7" rx="3"/><rect x="51" y="58" width="16" height="7" rx="3"/></g>', 'Power Apps'],
+  site: ['#1295aa', '<g fill="none" stroke="#fff" stroke-width="6"><circle cx="48" cy="48" r="28"/><ellipse cx="48" cy="48" rx="12" ry="28"/><path d="M20 48h56"/></g>', 'Power Pages'], other: ['#7d8884', '<circle cx="48" cy="48" r="22" fill="#fff"/>', '']
+};
+export const itemColor = kind => ITEM_LOOKS[kind][0];
+export const kindImage = kind => own(ITEM_LOOKS[kind][2]) || sign(...ITEM_LOOKS[kind]);
+export const itemImage = x => own(ITEM_TYPES[normalize(x.type)] || x.type) || kindImage(x.kind);
+const ENVIRONMENT_COLORS = { production: '#0b7a5c', default: '#3d4a46', sandbox: '#5c6764', trial: '#7d8884', developer: '#7d8884' };
+export const environmentColor = type => ENVIRONMENT_COLORS[normalize(type)] || '#5c6764';
+export const environmentImage = type => sign(environmentColor(type), '<g fill="#fff"><path d="M48 18 78 33 48 48 18 33z"/><path d="M18 47l30 15 30-15v6L48 68 18 53z"/><path d="M18 63l30 15 30-15v6L48 84 18 69z"/></g>');
 // An agent on the color of its status.
 export const statusImage = color => sign(color, `<circle cx="48" cy="48" r="30" fill="${inkOn(color)}"/>${eyes(40, color)}`);
 // A publisher of the store: its image from config.json, else its first letter, always on the same color.

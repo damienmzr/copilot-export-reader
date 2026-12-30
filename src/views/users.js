@@ -20,13 +20,13 @@ const appRow = p => h('span', { class: 'app-row' }, usedApps(p).map(a => h('img'
 export const users = {
   id: 'users', title: tx('People'),
   draw() {
-    const { rows, matched, excluded } = everyone(), F = state.filters, valuesOf = name => [...new Set(rows.map(p => p[name]).filter(Boolean))].sort((a, b) => a.localeCompare(b)), domains = valuesOf('domain'), departments = valuesOf('department'); if (!rows.length) return card(t('People'), null, missingExport('copilot-users'));
+    const { rows, matched, excluded } = everyone(), F = state.filters, valuesOf = name => [...new Set(rows.map(p => p[name]).filter(Boolean))].sort((a, b) => a.localeCompare(b)), departments = valuesOf('department'); if (!rows.length) return card(t('People'), null, missingExport('copilot-users'));
     // A value of another set of files would leave the list empty without a word.
-    if (!domains.includes(F.domain)) F.domain = ''; if (F.department !== NONE && !departments.includes(F.department)) F.department = '';
+    if (F.department !== NONE && !departments.includes(F.department)) F.department = '';
     const counter = h('p', { class: 'figure huge', 'aria-live': 'polite' }), zone = h('div', {}), figures = h('div', {});
     const matches = p => {
       const q = normalize(F.search);
-      return (!q || normalize(`${personName(p.user, p.name)} ${state.hideNames ? '' : p.user}`).includes(q)) && (!F.license || p.licensed === (F.license === 'yes')) && (!F.profile || F.profile.split('|').includes(profile(p, config))) && (!F.usage || USAGES[F.usage][1](p)) && (!F.domain || p.domain === F.domain) && (!F.department || (p.department || NONE) === F.department);
+      return (!q || normalize(`${personName(p.user, p.name)} ${state.hideNames ? '' : p.user}`).includes(q)) && (!F.license || p.licensed === (F.license === 'yes')) && (!F.profile || F.profile.split('|').includes(profile(p, config))) && (!F.usage || USAGES[F.usage][1](p)) && (!F.department || (p.department || NONE) === F.department);
     };
     const fill = () => {
       const shown = rows.filter(matches); counter.replaceChildren(num(shown.length), h('small', {}, t('people out of {total}', { total: rows.length })));
@@ -49,7 +49,6 @@ export const users = {
         choice('license', t('License'), [['', t('All licenses')], ['yes', t('With a license')], ['no', t('Without a license')]]),
         choice('profile', t('Profile'), [['', t('All profiles')], ...PROFILES.map(p => [p, t(p)]), [`${PROFILES[2]}|${PROFILES[3]}`, t('Regular or frequent')]]),
         choice('usage', t('Usage'), [['', t('All usages')], ...Object.entries(USAGES).map(([k, [label]]) => [k, t(label)])]),
-        domains.length > 1 && choice('domain', t('Domain'), [['', t('All domains')], ...domains.map(x => [x, x])]),
         departments.length > 0 && choice('department', t('Department'), [['', t('All departments')], ...departments.map(x => [x, x]), rows.some(p => !p.department) && [NONE, t('Without a department')]].filter(Boolean))), zone,
       sources(...matched), excluded.length > 0 && h('p', { class: 'source' }, t('Not matched, because people are written differently: {list}.', { list: excluded.map(f => t(f.schema.title)).join(' · ') })))];
   }

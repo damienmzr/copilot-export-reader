@@ -1,0 +1,88 @@
+{
+  "id": "pp-requests-flows",
+  "order": 23,
+  "title": "Power Platform requests, flows with their own license",
+  "family": "capacity",
+  "console": "Power Platform admin center",
+  "path": "Licensing > Capacity add-ons > Download reports > New > Microsoft Power Platform requests > Per Flow Licensed Flows",
+  "file": "00000000-0000-0000-0000-000000000000_PowerPlatformRequestPerFlowLicensedFlows_2026_11_28_2026_12_31.csv",
+  "pattern": "PowerPlatformRequestPerFlow|Flux avec une licence par flux",
+  "grain": "One row per flow and day.",
+  "population": "Flows with a Process or per flow license.",
+  "period": {
+    "origin": "dates",
+    "column": "date",
+    "certain": true,
+    "text": "About one month. Every row has a date."
+  },
+  "freshness": "The report is prepared in a few minutes, then stays 30 days in the list. Preview.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations",
+  "pitfalls": [
+    "Empty when no flow has its own license."
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "console": "en",
+    "headers": "en",
+    "note": "headers only, no row"
+  },
+  "columns": [
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment ID"],
+      "meaning": "ID of the environment."
+    },
+    {
+      "id": "environment",
+      "type": "text",
+      "names": ["Environment Name"],
+      "meaning": "Name of the environment."
+    },
+    {
+      "id": "region",
+      "type": "text",
+      "names": ["Environment Region"],
+      "meaning": "Region of the environment.",
+      "optional": true
+    },
+    {
+      "id": "flowId",
+      "type": "identifier",
+      "names": ["Caller ID"],
+      "meaning": "ID of the flow."
+    },
+    {
+      "id": "callerType",
+      "type": "text",
+      "names": ["Caller Type"],
+      "meaning": "Type of caller.",
+      "optional": true
+    },
+    {
+      "id": "flowGroupId",
+      "type": "identifier",
+      "names": ["Flow Group ID"],
+      "meaning": "ID of the group of flows that shares a license.",
+      "optional": true
+    },
+    {
+      "id": "date",
+      "type": "date",
+      "names": ["Usage Datetime"],
+      "meaning": "Day of the requests."
+    },
+    {
+      "id": "entitled",
+      "type": "number",
+      "names": ["Entitled Quantity"],
+      "meaning": "Requests allowed per day."
+    },
+    {
+      "id": "requests",
+      "type": "number",
+      "names": ["Consumed Quantity"],
+      "meaning": "Requests made that day."
+    }
+  ]
+}

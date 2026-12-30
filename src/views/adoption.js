@@ -1,7 +1,7 @@
 // Adoption: which apps, how often, and who should have a license.
 import { t, tx, num, percent } from '../i18n.js';
 import { profile, isActive, median, PROFILES } from '../reader.js';
-import { h, config, state, screen, fileOf, card, table, group, sources, missingExport, activeRows, total, goTo, button } from '../base.js';
+import { h, config, state, screen, fileOf, card, table, group, sources, missingExport, activeRows, total, goTo, button, assigned, bought } from '../base.js';
 import { appsOf, appMarks, profileGroups, licenseGroups } from '../links.js';
 import { appMark } from '../icons.js';
 import { bubbles, strips, dots } from '../shapes.js';
@@ -27,11 +27,11 @@ export const adoption = {
   id: 'adoption', title: tx('Adoption'),
   draw() {
     const f = fileOf(WITH), chat = fileOf(WITHOUT), tones = palette(); if (!f && !chat) return card(t('Apps'), null, missingExport(WITH));
-    const n = f && activeRows(f).length, rate = f && state.licenses, seen = (license, ...names) => () => goTo('users', { license, profile: names.join('|') }), audiences = [f && [WITH, t('With a license')], chat && [WITHOUT, t('Without a license')]].filter(Boolean);
+    const n = f && activeRows(f).length, rate = f && assigned(), seen = (license, ...names) => () => goTo('users', { license, profile: names.join('|') }), audiences = [f && [WITH, t('With a license')], chat && [WITHOUT, t('Without a license')]].filter(Boolean);
     return [
       headline(rate ? n / rate * 100 : n ?? activeRows(chat).length, { format: rate ? share : num, after: rate ? t('active licenses') : t('active people') },
-        [f && [n, t('active with a license')], f && rate && state.purchased >= state.licenses && [state.purchased - state.licenses, t('licenses to assign, out of {n} purchased', { n: num(state.purchased) })], chat && [activeRows(chat).length, t('active without a license')], f && [median(activeRows(f).map(r => r.activeDays || 0)), t('active days, median')], f && [appsPerPerson(f), t('apps per person, median')], f && [total(f, 'prompts') / Math.max(1, n), t('prompts per person')]],
-        f && h('label', { class: 'field inline' }, h('span', {}, t('Assigned licenses')), h('input', { type: 'number', min: 1, value: state.licenses ?? '', onchange: e => { state.licenses = Math.round(+e.target.value) || null; screen.draw(); } }))),
+        [f && [n, t('active with a license')], f && rate && bought() >= rate && [bought() - rate, t('licenses to assign, out of {n} purchased', { n: num(bought()) })], chat && [activeRows(chat).length, t('active without a license')], f && [median(activeRows(f).map(r => r.activeDays || 0)), t('active days, median')], f && [appsPerPerson(f), t('apps per person, median')], f && [total(f, 'prompts') / Math.max(1, n), t('prompts per person')]],
+        f && !state.domain && h('label', { class: 'field inline' }, h('span', {}, t('Assigned licenses')), h('input', { type: 'number', min: 1, value: state.licenses ?? '', onchange: e => { state.licenses = Math.round(+e.target.value) || null; screen.draw(); } }))),
       card(t('Apps'), null, chart(type => ({ bubbles: [t('Bubbles'), bubbles(appMarks(type))], bars: [t('Bars'), strips(appMarks(type))] }), t('Apps'), { audiences, open: openSheet, tall: true, tabled: true }), appTable(f, chat), sources(f, chat), h('p', { class: 'source' }, t('People who used the app at least once. The export gives no volume per app.'))),
       card(t('Regularity'), null, chart(type => ({ dots: [t('People'), dots(profileGroups(type, tones.profiles))] }), t('Regularity'), { audiences, open: openSheet, tall: true }), h('p', { class: 'source' }, t('Regular: {a} active days or more. Frequent: {b} or more.', { a: config.regularDays, b: config.frequentDays }))),
       f && chat && card(t('Licenses to move'), null, chart({ dots: [t('People'), dots(licenseGroups(tones.profiles[0], tones.usage))] }, t('Licenses to move'), { open: openSheet, tall: true }), group('actions', button(t('List without usage'), seen('yes', PROFILES[0])), button(t('List of candidates'), seen('no', PROFILES[2], PROFILES[3]))), h('p', { class: 'source' }, t('No usage: out of {rows} people followed, former licenses included.', { rows: f.rows.length })))

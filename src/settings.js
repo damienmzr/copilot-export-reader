@@ -11,6 +11,9 @@ export function readSettings(content) {
   try { const o = JSON.parse(inside ? inside[1] : content.replace(/^\uFEFF/, '')); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch { return null; }
 }
 
+// Tabs of version 1.4. Settings saved before `knownTabs` existed never saw the ones added since: they are shown, not left out in silence.
+const FIRST_TABS = ['overview', 'priorities', 'adoption', 'agents', 'credits', 'users', 'cowork'];
+
 // What is unknown or of the wrong type is left out: the current value stays.
 export function mergeSettings(current, saved, tabs, tiles) {
   const next = { ...current }, whole = (v, min) => Number.isInteger(v) && v >= min;
@@ -22,6 +25,6 @@ export function mergeSettings(current, saved, tabs, tiles) {
   for (const [name, min] of [['regularDays', 2], ['frequentDays', 3], ['sharedAgentUsers', 2], ['alertShare', 1]]) if (whole(saved[name], min)) next[name] = saved[name];
   next.colors = { ...current.colors, ...Object.fromEntries(Object.entries(saved.colors || {}).filter(([k, v]) => k in current.colors && HEX_COLOR.test(v) && v !== OLD_COLORS[k])) };
   for (const name of ['icons', 'agentIcons']) next[name] = { ...current[name], ...Object.fromEntries(Object.entries(saved[name] || {}).filter(([, v]) => EMBEDDED.test(v))) };
-  for (const [name, known, clean] of [['tabs', tabs, currentTabs], ['tiles', tiles, x => x]]) if (Array.isArray(saved[name])) { const kept = clean(saved[name]).filter(id => known.includes(id)); if (kept.length) next[name] = kept; }
+  for (const [name, known, clean] of [['tabs', tabs, currentTabs], ['tiles', tiles, x => x]]) if (Array.isArray(saved[name])) { const kept = clean(saved[name]).filter(id => known.includes(id)); if (kept.length) next[name] = name === 'tabs' ? [...kept, ...known.filter(id => !kept.includes(id) && !(Array.isArray(saved.knownTabs) ? saved.knownTabs : FIRST_TABS).includes(id))] : kept; }
   return next;
 }

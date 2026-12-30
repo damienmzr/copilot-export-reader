@@ -1,0 +1,155 @@
+{
+  "id": "pp-inventory",
+  "order": 19,
+  "title": "Power Platform inventory",
+  "family": "inventory",
+  "console": "Power Platform admin center",
+  "path": "Manage > Inventory > Download",
+  "file": "Inventory.csv",
+  "pattern": "^(Inventory|Stock)\\b",
+  "grain": "One row per agent, app, flow or site.",
+  "population": "Every element of every environment that your role can see.",
+  "period": {
+    "origin": "snapshot",
+    "pattern": "(\\d{4}-\\d{2}-\\d{2})",
+    "text": "Not applicable: this is an inventory, not consumption."
+  },
+  "freshness": "The state of the inventory when the file is downloaded.",
+  "learn": "https://learn.microsoft.com/power-platform/admin/power-platform-inventory",
+  "pitfalls": [
+    "An environment without any app, flow or agent has no row: it does not appear.",
+    "The owner is a display name, without an address. Two people with the same name cannot be told apart.",
+    "Model-driven apps have no owner in this export, and agents have no date of last change.",
+    "The owner of a flow is the person who created it. Microsoft states that this column is not updated.",
+    "An AI administrator does not see canvas apps, model-driven apps and cloud flows. A Power Platform administrator or a global reader sees everything.",
+    "Dates follow the language of the console, with a two-digit year. December 3, 2026 is “12/03/26” in English and “03/12/26” in French.",
+    "A French console names the file “Stock.csv” and translates the headers, the types and the statuses."
+  ],
+  "verified": {
+    "date": "2026-12-30",
+    "console": "en, fr",
+    "headers": "en, fr"
+  },
+  "columns": [
+    {
+      "id": "item",
+      "type": "text",
+      "names": ["Item name"],
+      "names_fr": ["Nom de l’élément"],
+      "meaning": "Name of the element."
+    },
+    {
+      "id": "type",
+      "type": "text",
+      "names": ["Item type"],
+      "names_fr": ["Type d’élément"],
+      "meaning": "Agent, canvas app, model-driven app, cloud flow, agent flow, site…"
+    },
+    {
+      "id": "itemId",
+      "type": "identifier",
+      "names": ["Item ID"],
+      "names_fr": ["ID d’élément"],
+      "meaning": "ID of the element. For a Copilot Studio agent, the same as in the credit reports."
+    },
+    {
+      "id": "status",
+      "type": "text",
+      "names": ["Status"],
+      "names_fr": ["Statut"],
+      "meaning": "Status, for example Available, Activated, Suspended or Deactivated."
+    },
+    {
+      "id": "owner",
+      "type": "person",
+      "names": ["Owner"],
+      "names_fr": ["Propriétaire"],
+      "meaning": "Display name of the owner."
+    },
+    {
+      "id": "modifiedOn",
+      "type": "date-local",
+      "names": ["Modified on"],
+      "names_fr": ["Modifié le"],
+      "meaning": "Date of the last change."
+    },
+    {
+      "id": "modifiedBy",
+      "type": "person",
+      "names": ["Last modified by"],
+      "names_fr": ["Auteur de la dernière modification"],
+      "meaning": "Person who made the last change."
+    },
+    {
+      "id": "createdOn",
+      "type": "date-local",
+      "names": ["Created on"],
+      "names_fr": ["Créé le"],
+      "meaning": "Creation date."
+    },
+    {
+      "id": "createdBy",
+      "type": "person",
+      "names": ["Created by"],
+      "names_fr": ["Créé par"],
+      "meaning": "Person who created the element."
+    },
+    {
+      "id": "connectors",
+      "type": "text",
+      "names": ["Connectors"],
+      "names_fr": ["Connecteurs"],
+      "meaning": "Connectors used, separated by commas."
+    },
+    {
+      "id": "environment",
+      "type": "text",
+      "names": ["Environment"],
+      "names_fr": ["Environnement"],
+      "meaning": "Name of the environment."
+    },
+    {
+      "id": "environmentId",
+      "type": "identifier",
+      "names": ["Environment ID"],
+      "names_fr": ["ID d’environnement"],
+      "meaning": "ID of the environment.",
+      "note": "The case of the letters varies from one row to another."
+    },
+    {
+      "id": "environmentType",
+      "type": "text",
+      "names": ["Environment type"],
+      "names_fr": ["Type d’environnement"],
+      "meaning": "Production, default, sandbox, trial, developer or Dataverse for Teams."
+    },
+    {
+      "id": "region",
+      "type": "text",
+      "names": ["Environment region"],
+      "names_fr": ["Région de l’environnement"],
+      "meaning": "Region of the environment."
+    },
+    {
+      "id": "managed",
+      "type": "boolean",
+      "names": ["Managed environment"],
+      "names_fr": ["Environnement géré"],
+      "meaning": "Managed environment or not."
+    },
+    {
+      "id": "environmentGroup",
+      "type": "text",
+      "names": ["Environment group"],
+      "names_fr": ["Groupe d’environnements"],
+      "meaning": "Group of environments."
+    },
+    {
+      "id": "environmentGroupId",
+      "type": "identifier",
+      "names": ["Environment group ID"],
+      "names_fr": ["ID de groupe d’environnements"],
+      "meaning": "ID of the group of environments."
+    }
+  ]
+}

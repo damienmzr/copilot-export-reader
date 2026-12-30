@@ -1,11 +1,13 @@
 // Presentation: full screen, black, one number and one drawing at a time.
 import { t, tx, num } from './i18n.js';
-import { h, state, fileOf, credits, periodText, activeRows, total, button } from './base.js';
+import { h, state, fileOf, credits, periodText, activeRows, total, button, assigned } from './base.js';
 import { palette, figure, small, share, plainShape, numberLines, figuresOnly } from './look.js';
 import { ORIGINS, PUBLISHER_NAMES } from './reader.js';
-import { originImage } from './icons.js';
+import { originImage, kindImage } from './icons.js';
 import { swarm, mix } from './swarm.js';
 import { fleet, fleetGroups, publisherImage } from './views/fleet.js';
+import { elementFacts, elementGroups } from './views/platform.js';
+import { KINDS_OF_ITEM } from './platform.js';
 import { bubbles, tiles, dots, calendar } from './shapes.js';
 import { profileGroups, licenseGroups, appMarks, agentsByUse, agentsByCredits, byCategory, byOrigin, originCounts } from './links.js';
 import { appsPerPerson, sharedAgents, reportedAgents, severalPeople, capacityOf, categoryShares, categoryWord } from './views/overview.js';
@@ -13,22 +15,24 @@ import { appsPerPerson, sharedAgents, reportedAgents, severalPeople, capacityOf,
 const EVERY = 7000;
 function slidesOf(tones) {
   const team = fileOf('copilot-users'), chat = fileOf('chat-users'), used = fileOf('agents-agents'), billed = fileOf('pp-agents'), days = fileOf('pp-environments'), list = [], n = team && activeRows(team).length;
-  const put = (name, title, file, value, options, facts, shape) => list.push({ name, title, period: file && periodText(file), value, options, facts, shape });
+  const put = (name, title, file, value, options, facts, shape) => list.push({ name, title, period: file && [periodText(file), state.domain].filter(Boolean).join(' · '), value, options, facts, shape });
   if (team) {
-    put(t('Licenses'), t('Active licenses'), team, state.licenses ? n / state.licenses * 100 : n, { format: state.licenses ? share : num }, [[n, t('active')], [state.licenses, t('licenses')], [total(team, 'prompts'), t('prompts')]], dots(profileGroups('copilot-users', tones.profiles)));
+    put(t('Licenses'), t('Active licenses'), team, assigned() ? n / assigned() * 100 : n, { format: assigned() ? share : num }, [[n, t('active')], [assigned(), t('licenses')], [total(team, 'prompts'), t('prompts')]], dots(profileGroups('copilot-users', tones.profiles)));
     put(t('Apps'), t('Copilot by app'), team, appsPerPerson(team), { after: t('apps per person, median') }, [], bubbles(appMarks('copilot-users', true)));
   }
   if (team && chat) { const groups = licenseGroups(tones.profiles[0], tones.usage); put(t('Candidates'), t('Candidates for a license'), chat, groups[1].count, {}, [[groups[0].count, t('licensed, no usage')]], dots(groups)); }
   const registry = fleet(), listed = fileOf('registry-agents');
   if (registry) put(t('Agent registry'), t('Agents in the registry'), listed, registry.all.length, {}, registry.publishers.filter(([id]) => id !== 'other').map(([id, agents]) => [agents.length, t(PUBLISHER_NAMES[id]), { icon: publisherImage(id) }]), dots(fleetGroups(registry, 'publisher', c => mix(c, '#ffffff', .3)), { look: 'icon', unit: tx('1 icon = {n} agents') }));
   if (used) put(t('Agents'), t('Agents used'), used, reportedAgents().length, {}, [[sharedAgents(), severalPeople()[0]], [fileOf('agents-users')?.rows.length, t('people')], [total(used, 'responses'), t('responses')], ...originCounts('responses').filter(([o]) => o !== 'unknown').map(([o, n]) => [n, t(ORIGINS[o]), { icon: originImage(o) }])], bubbles(agentsByUse(byOrigin(true))));
-  if (billed) { const parts = categoryShares(billed), colors = [tones.agents, tones.credits, tones.other]; put(t('Credits'), t('Copilot Studio credits'), billed, total(billed, 'credits'), { format: credits }, [1, 0, 2].map(i => [parts[i], categoryWord(i), { format: share, color: colors[i] }]), tiles(agentsByCredits(byCategory(tones)))); }
+  const held = elementFacts();
+  if (held) put(t('Power Platform'), t('Automations, apps and agents'), fileOf('pp-inventory'), held.items.length, {}, [...held.kinds.map(([id, l]) => [l.length, t(KINDS_OF_ITEM[id]), { icon: kindImage(id) }]), [held.environments.length, t('Environments')]], dots(elementGroups(held, 'place', c => mix(c, '#ffffff', .3)), { look: 'icon', unit: tx('1 icon = {n} elements') }));
+  if (billed) { const parts = categoryShares(billed), colors = [tones.agents, tones.credits, tones.other]; put(t('Credits'), t('Copilot Studio credits'), billed, total(billed, 'credits'), { format: credits }, [1, 0, 2].filter(i => parts[i] > 0).map(i => [parts[i], categoryWord(i), { format: share, color: colors[i] }]), tiles(agentsByCredits(byCategory(tones)))); }
   const c = days && capacityOf(days);
   if (c?.days.length) put(t('Capacity'), t('Capacity used, {name}', { name: c.environment }), days, c.limit ? c.used / c.limit * 100 : c.used, { format: c.limit ? share : credits }, [[c.used, t('consumed'), { format: credits }], [c.limit, t('allocated')]], calendar(c.days, { color: tones.credits, line: tones.limit, limitName: t('allocated'), format: credits }));
   return list;
 }
 
-export const canPresent = () => ['copilot-users', 'agents-agents', 'registry-agents', 'pp-agents', 'pp-environments'].some(fileOf);
+export const canPresent = () => ['copilot-users', 'agents-agents', 'registry-agents', 'pp-agents', 'pp-environments', 'pp-inventory'].some(fileOf);
 
 export function present() {
   const tones = palette(true), slides = slidesOf(tones), tip = document.getElementById('tip'); if (!slides.length) return;

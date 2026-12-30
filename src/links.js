@@ -1,19 +1,35 @@
 // What the exports have in common: people, agents and apps, with their links. Computed once per set of files.
-import { t, num } from './i18n.js';
-import { agentsTable, peopleTable, appColumns, appName, profile, profileCounts, isActive, isUsed, HARNESSES, ORIGINS } from './reader.js';
-import { config, state, fileOf, personName, credits } from './base.js';
-import { appImage, appColor, agentImage, originColor } from './icons.js';
+import { t, tx, num } from './i18n.js';
+import { agentsTable, peopleTable, appColumns, appName, profile, profileCounts, isActive, isUsed, normalize, HARNESSES, ORIGINS } from './reader.js';
+import { config, fileOf, personName, credits, once } from './base.js';
+import { platformTable, ITEM_TYPES, ITEM_STATUSES, ENVIRONMENT_TYPES } from './platform.js';
+import { appImage, appColor, agentImage, originColor, itemImage, itemColor, environmentImage, withIcon } from './icons.js';
 import { categoryColor } from './look.js';
 import { mix } from './swarm.js';
 
-const once = compute => {
-  let seen = [], result;
-  return () => { const now = state.files.flatMap(f => [f, f.period.start, f.period.end]); if (!result || now.length !== seen.length || now.some((v, i) => v !== seen[i])) { seen = now; result = compute(state.files); } return result; };
-};
 export const everyone = once(peopleTable);
 export const allAgents = once(agentsTable);
 export const findPerson = user => everyone().rows.find(p => p.user.toLowerCase() === String(user).toLowerCase());
 export const findAgent = id => allAgents().find(a => a.id === id || a.id === `credits:${id}` || a.details.some(r => (r.agentId || r.agent) === id));
+
+// Power Platform: the elements of the inventory and their environments. An agent has the same ID there and in the credit reports.
+export const platform = once(platformTable);
+export const findElement = id => platform().items.find(x => x.id === String(id).toLowerCase());
+export const findEnvironment = id => platform().environments.find(e => e.id === String(id).toLowerCase());
+const idsOfAgent = a => [a.registry?.botId, ...a.details.map(r => r.agentId), a.id.replace(/^\w+:/, '')].filter(Boolean).map(x => x.toLowerCase());
+export const elementsOf = a => { const ids = new Set(idsOfAgent(a)); return platform().items.filter(x => ids.has(x.id)); };
+export const agentOf = x => x.kind === 'agent' || x.credits != null ? allAgents().find(a => idsOfAgent(a).includes(x.id)) : null;
+export const elementName = x => x.name || t('Unnamed');
+export const environmentName = e => e?.name || t('Without an environment');
+export const typeName = type => t(ITEM_TYPES[normalize(type)] || type || tx('not specified'));
+export const itemStatus = status => t(ITEM_STATUSES[normalize(status)] || status || tx('not specified'));
+export const environmentKind = type => t(ENVIRONMENT_TYPES[normalize(type)] || type || tx('not specified'));
+export const environmentLabel = e => withIcon(environmentImage(e?.type), environmentName(e));
+export const elementLabel = (x, name = elementName(x)) => withIcon(itemImage(x), name);
+export const gigabytes = mb => mb / 1024;
+export const storedIn = e => e.storage && ['database', 'file', 'log'].reduce((s, k) => s + (e.storage[k] || 0), 0);
+export const elementOwner = x => x.owner ? personName(x.user || x.owner, x.owner) : null;
+export const elementMark = (x, detail = '') => ({ name: elementName(x), value: 1, icon: itemImage(x), color: itemColor(x.kind), detail, item: { type: 'element', id: x.id } });
 
 export const isShared = a => (a.users ?? a.people.length) >= config.sharedAgentUsers;
 export const agentName = a => a.name || t('Unnamed');

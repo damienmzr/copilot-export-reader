@@ -18,7 +18,7 @@
   "learn": "https://learn.microsoft.com/entra/identity/users/users-bulk-download",
   "pitfalls": [
     "I have not opened a real file: the headers come from the Microsoft documentation.",
-    "Only the account and the department are read and kept. The other columns, such as phone numbers and addresses, are left out.",
+    "Only the account, its ID, the name and the department are read and kept. The other columns, such as phone numbers and addresses, are left out.",
     "The department is only as good as the directory: accounts without a department are listed as such.",
     "Any CSV file with these two columns works, for example a list prepared by your HR team."
   ],
@@ -42,6 +42,22 @@
       "names": ["department", "Division"],
       "names_fr": ["Service", "Direction", "Département"],
       "meaning": "Department written in the directory."
+    },
+    {
+      "id": "name",
+      "type": "person",
+      "names": ["displayName", "Display name"],
+      "meaning": "Display name. It links the owner of a flow or an app to an account.",
+      "names_fr": ["Nom d’affichage", "Nom d'affichage", "Nom complet"],
+      "optional": true
+    },
+    {
+      "id": "userId",
+      "type": "identifier",
+      "names": ["id", "Object ID", "objectId"],
+      "meaning": "ID of the account. It links the Power Platform requests to a person.",
+      "names_fr": ["ID d’objet", "ID d'objet"],
+      "optional": true
     }
   ]
 }

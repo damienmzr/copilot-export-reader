@@ -16,7 +16,7 @@
   "display": "visual",
   "keep": false,
   "logoOnWhite": false,
-  "tabs": ["overview", "priorities", "adoption", "agents", "credits", "users", "cowork"],
-  "tiles": ["rate", "apps", "agents", "credits", "capacity", "licenses", "cowork"],
+  "tabs": ["overview", "priorities", "adoption", "agents", "platform", "credits", "users", "cowork"],
+  "tiles": ["rate", "apps", "agents", "credits", "capacity", "licenses", "cowork", "platform"],
   "note": ""
 }
