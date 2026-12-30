@@ -24,7 +24,7 @@ export const creditsView = {
     const parts = f && categoryShares(f), top = f && data.map(d => d.value).sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0) / (total(f, 'credits') || 1) * 100;
     return [
       f && headline(total(f, 'credits'), { format: credits, after: t('billed credits') }, [...[1, 0, 2].map(i => [parts[i], categoryWord(i), { format: share, color: colors[i] }]), [top, t('for the top 3'), { format: share }]]),
-      f ? card(name, null, chart({ tiles: [t('Tiles'), tiles(data)], bubbles: [t('Bubbles'), bubbles(data)], bars: [t('Bars'), strips(data)] }, name, { open: openSheet, tall: true }), table('items', allAgents().filter(a => a.credits != null), [
+      f ? card(name, null, chart({ tiles: [t('Tiles'), tiles(data)], bubbles: [t('Bubbles'), bubbles(data)], bars: [t('Bars'), strips(data)] }, name, { open: openSheet, tall: true, tabled: true }), table('items', allAgents().filter(a => a.credits != null), [
         { title: t('Name'), get: agentName, show: (x, a) => agentLabel(a, x) }, { title: t('Category'), get: a => t(a.category) }, { title: t('Harness'), get: a => a.harness && t(HARNESSES[a.harness]), show: (_, a) => harnessTag(a.harness) }, { title: t('Environment'), get: a => a.environments.join(', ') }, { title: t('People'), num: 1, get: a => a.people.length || null }, { title: t('Billed'), num: 1, main: 1, get: a => a.credits, show: credits }, { title: t('Non-billed'), num: 1, get: a => a.nonBilled || null, show: credits }], { limit: 10, open: a => openSheet({ type: 'agent', id: a.id }) }), sources(f)) : card(name, null, missingExport('pp-agents')),
       days ? capacityCard(days, tones) : card(t('Capacity used'), null, missingExport('pp-environments')),
       group('pair',

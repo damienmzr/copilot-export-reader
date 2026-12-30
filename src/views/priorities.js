@@ -5,10 +5,9 @@ import { isUsed } from '../reader.js';
 import { h, config, state, schemas, fileOf, credits, button, sources, activeRows, total, goTo } from '../base.js';
 import { allAgents, agentName, agentsByUse, agentsByCredits, licenseGroups, byOrigin, byCategory } from '../links.js';
 import { agentImage } from '../icons.js';
-import { swarm } from '../swarm.js';
 import { dots, tiles, bubbles, calendar } from '../shapes.js';
 import { bars } from '../charts.js';
-import { figure, share, palette } from '../look.js';
+import { figure, share, palette, drawingOf, figuresOnly } from '../look.js';
 import { openSheet } from '../sheet.js';
 import { fleet } from './fleet.js';
 import { capacityOf, reportedAgents } from './overview.js';
@@ -16,6 +15,7 @@ import { capacityOf, reportedAgents } from './overview.js';
 const iconOf = (a, hollow) => ({ name: agentName(a), icon: agentImage(a), hollow, detail: a.responses ? t('{n} responses', { n: a.responses }) : '', item: { type: 'agent', id: a.id } });
 // The agents concerned, facing the others. Same icons as everywhere, faded for the others.
 function facing(list, all, color) {
+  if (figuresOnly()) return { names: true, list: list.map(a => ({ name: agentName(a), value: a.responses || 0, icon: agentImage(a) })) };
   const kept = new Set(list), rest = all.filter(a => !kept.has(a)), byResponses = (a, b) => (b.responses || 0) - (a.responses || 0);
   return dots([{ name: t('concerned'), color, count: list.length, items: [...list].sort(byResponses).map(a => iconOf(a, false)) }, { name: t('the others'), color, count: rest.length, items: rest.sort(byResponses).map(a => iconOf(a, true)) }], { look: 'icon', unit: tx('1 icon = {n} agents') });
 }
@@ -62,7 +62,7 @@ function ruleCard(id, tones) {
   const r = read(files, tones); if (!r || (r.list && !r.list.length)) return null;
   const pick = r.list && [r.list.length === 1 ? t('See the agent') : t('See the {n} agents', { n: r.list.length }), () => { state.pick = { name: t(title), agents: r.list }; goTo('agents'); }];
   return h('section', { class: `card rule rule-${id}` }, h('h3', {}, t(title)), figure(r.value ?? r.list.length, { format: r.format }), h('p', { class: 'rule-facts' }, h('b', {}, r.after), (r.facts || []).filter(Boolean).map(x => h('span', {}, x))),
-    r.body || swarm({ open: openSheet, alive: true }).set(r.shape || facing(r.list, r.all, r.color), t(title)).host, h('div', { class: 'rule-foot' }, button(...(pick || r.go)), sources(...files)));
+    r.body || drawingOf(r.shape || facing(r.list, r.all, r.color), t(title), { open: openSheet }), h('div', { class: 'rule-foot' }, button(...(pick || r.go)), sources(...files)));
 }
 
 export const priorities = {

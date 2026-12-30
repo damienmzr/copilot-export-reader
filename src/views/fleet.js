@@ -4,7 +4,7 @@ import { normalize, registryFacts, isUsed, ORIGINS, PUBLISHER_NAMES } from '../r
 import { h, fileOf, personName, sources } from '../base.js';
 import { allAgents, agentName, useWords } from '../links.js';
 import { appImage, originColor, originImage, originLabel, personLabelled, publisherLabel, statusImage, withIcon } from '../icons.js';
-import { chart, headline } from '../look.js';
+import { chart, headline, visual } from '../look.js';
 import { FADED } from '../swarm.js';
 import { dots } from '../shapes.js';
 import { openSheet, statusOf } from '../sheet.js';
@@ -41,8 +41,9 @@ export function fleetContent(facts, choose) {
   const explain = who => key.replaceChildren(...(words || []).map((name, i) => h('span', {}, fleetGroups(facts, who).slice(0, 5).map(g => h('img', { src: g.icon, alt: '', width: 18, height: 18, style: i ? `opacity:${FADED}` : null })), name))); explain('publisher');
   const person = list => { const r = list[0].registry; return personName(r.owner || r.publisher, r.publisher); };
   return [
-    chart(by, t('All agents'), { audiences: [['publisher', t('By publisher')], ['tool', t('By tool')], ['status', t('By status')]], open: openSheet, changed: explain }),
-    words && key,
+    // The bars below give the same three splits: the drawing is only for the visual level.
+    visual() && chart(by, t('All agents'), { audiences: [['publisher', t('By publisher')], ['tool', t('By tool')], ['status', t('By status')]], open: openSheet, changed: explain }),
+    visual() && words && key,
     h('div', { class: 'splits' },
       split(t('Published by'), facts.publishers.map(([id, list]) => [withIcon(publisherImage(id), t(PUBLISHER_NAMES[id])), list, t(PUBLISHER_NAMES[id])]), n, choose),
       split(t('Status'), facts.statuses.map(([id, list]) => [withIcon(statusImage(statusColor(id)), statusName(id)), list, statusName(id)]), n, choose),

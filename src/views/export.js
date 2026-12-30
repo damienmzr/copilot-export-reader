@@ -1,6 +1,7 @@
-// Clean tables for Excel, Power BI or another application.
-import { t, tx, percent } from '../i18n.js';
+// One Excel workbook with everything linked, and clean tables for Power BI or another application.
+import { t, tx, num, percent } from '../i18n.js';
 import { cleanTables, writeCsv, indicators } from '../reader.js';
+import { workbookSheets, buildWorkbook } from '../workbook.js';
 import { h, config, state, rowCount, button, download, currentAlias, credits, sourceText } from '../base.js';
 
 const CONTENT = {
@@ -30,9 +31,17 @@ export const exportView = {
   draw() {
     const tables = Object.entries(cleanTables(state.files, { alias: currentAlias() })), save = (name, rows) => download(`${name}.csv`, writeCsv(rows));
     const saveAll = async () => { for (const [name, rows] of tables) if (rows.length) { save(name, rows); await new Promise(r => setTimeout(r, 300)); } };
+    const sheets = workbookSheets(), saved = h('p', { class: 'note', role: 'status' }), saveWorkbook = async e => {
+      const b = e.target; b.disabled = true;
+      try { const { name, bytes } = await buildWorkbook(sheets); download(name, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); saved.textContent = t('Downloaded: {file}', { file: name }); }
+      catch { saved.textContent = t('This browser cannot create the workbook. Update it, or use the tables below.'); }
+      b.disabled = false;
+    };
     return [
-      h('div', { class: 'intro' }, h('h2', {}, t('Clean tables for Power BI, Excel or an application')), h('p', {}, t('YYYY-MM-DD dates, decimal point, UTF-8.'), ' ', state.hideNames ? t('People are replaced with a number, valid for this session only.') : t('People are in clear text. Select “Hide names” before you share these files.')), h('div', { class: 'actions' }, button(t('Download everything'), saveAll, 'primary'), button(t('Copy the summary of the month'), e => copy(e.target, monthSummary())), button(t('Print or save as PDF'), () => print()))),
-      h('section', { class: 'card' }, h('ul', { class: 'outputs' }, tables.map(([name, rows]) => h('li', {}, h('div', {}, h('h4', {}, `${name}.csv`), h('p', { class: 'note' }, `${t(CONTENT[name])} ${rowCount(rows.length)}.`)), rows.length ? button(t('Download'), () => save(name, rows)) : h('span', { class: 'note' }, t('empty'))))))
+      h('div', { class: 'intro' }, h('h2', {}, t('Take your numbers with you')), h('p', {}, state.hideNames ? t('People are replaced with a number, valid for this session only.') : t('People are in clear text. Select “Hide names” before you share these files.')), h('div', { class: 'actions' }, button(t('Copy the summary of the month'), e => copy(e.target, monthSummary())), button(t('Print or save as PDF'), () => print()))),
+      sheets.length > 0 && h('section', { class: 'card' }, h('h3', {}, t('One Excel workbook')), h('p', { class: 'note' }, t('Your exports linked together: one table per sheet, ready to filter.')),
+        h('ul', { class: 'sheets' }, sheets.map(s => h('li', {}, h('span', {}, s.name), h('b', {}, num(s.rows.length))))), h('div', { class: 'actions' }, button(t('Download the Excel workbook'), saveWorkbook, 'primary')), saved),
+      h('section', { class: 'card' }, h('h3', {}, t('Tables for Power BI or an application')), h('p', { class: 'note' }, t('CSV files. YYYY-MM-DD dates, decimal point, UTF-8.')), h('div', { class: 'actions' }, button(t('Download everything'), saveAll)), h('ul', { class: 'outputs' }, tables.map(([name, rows]) => h('li', {}, h('div', {}, h('h4', {}, `${name}.csv`), h('p', { class: 'note' }, `${t(CONTENT[name])} ${rowCount(rows.length)}.`)), rows.length ? button(t('Download'), () => save(name, rows)) : h('span', { class: 'note' }, t('empty'))))))
     ];
   }
 };

@@ -49,7 +49,9 @@ Seventeen exports are recognized, with English or French headers: Copilot, Copil
 
 ## Make it yours
 
-**Without code.** Open **Customize**: title, organization, logo, colors, thresholds, tabs, blocks of the overview. Then **Save my page** and share the file with your team.
+**Without code.** Open **Customize**: display, title, organization, logo, colors, thresholds, tabs, blocks of the overview. Then **Save my page** and share the file with your team.
+
+**Three displays, same numbers.** *Visual* draws people, agents and credits. *Classic* uses bars and curves. *Figures* only keeps numbers and tables.
 
 **With a configuration file.** You need [Node.js](https://nodejs.org) 22 or later. There is nothing to install.
 
@@ -67,6 +69,7 @@ Your file only needs what you change from [`config.json`](config.json):
   "logo": "logo.png",
   "colors": { "header": "#0a2540" },
   "licenses": 300,
+  "display": "classic",
   "tabs": ["overview", "priorities", "agents", "credits"],
   "icons": { "Word": "icons/word.svg", "HR Questions": "icons/hr.png" }
 }
@@ -82,6 +85,7 @@ The page comes with its own neutral icons. `icons` replaces them, by name of app
 | `src/reader.js` | Reads and checks the files, computes the numbers |
 | `src/links.js` | Links people, agents, apps and credits |
 | `src/views/` | One file per tab |
+| `src/workbook.js`, `src/xlsx.js` | Sheets of the Excel workbook, and the writer of the file |
 | `src/swarm.js`, `src/shapes.js`, `src/style.css` | Drawings and appearance |
 | `lang/` | One file per language |
 | `examples/` | Fictional exports and the script that writes them |
@@ -105,7 +109,8 @@ With a clone, `git pull` and build again with the same configuration file.
 
 ## Excel, Power BI and other tools
 
-- **Export** gives seven clean CSV tables: ISO dates, decimal points, and a `source_id` that links each row to its export.
+- **Export > Download the Excel workbook** gives one `.xlsx` with everything linked: summary, priorities, one row per person, one row per agent, who uses which agent, apps, credits, costs, registry sessions, hosted apps and sources. One table per sheet, with filters. An export you did not add leaves its sheet out. Instructions, descriptions and file names of the agents stay out of it.
+- **Export** also gives seven clean CSV tables: ISO dates, decimal points, and a `source_id` that links each row to its export.
 - [`powerquery/CopilotExports.pq`](powerquery/CopilotExports.pq) reads a whole folder of exports. Paste it in a blank query named `CopilotExports`, then:
 
   ```powerquery
@@ -120,6 +125,7 @@ With a clone, `git pull` and build again with the same configuration file.
 - Five exports have **English headers taken from the documentation**, never seen in a file: the three Agents reports, spending policies and apps. The [dictionary](docs/dictionary.md) says which. Menu paths in English also come from the documentation.
 - **The origin of an agent** comes from the registry. Without that export it is deduced, and the page says so.
 - **The harness of a Copilot Studio agent** is in no export: it is deduced from the billed features. Without billed or measured credits, nothing is shown.
+- The Excel workbook was opened in Excel for Windows, from the fictional exports. LibreOffice and Google Sheets were not tested.
 - The Power Query function and the measures give the same results as the page in Excel. **Power BI Desktop was not tested.**
 - Exports of the Copilot Dashboard, the Agent Dashboard and Copilot Code are not read yet.
 - Credits and costs are the ones in the exports. **Your Microsoft invoices are authoritative.**

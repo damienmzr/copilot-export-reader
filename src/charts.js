@@ -1,7 +1,7 @@
 // The charts, in HTML and SVG, without any library.
 import { t, num, longDate, shortDate } from './i18n.js';
 import { addDays } from './reader.js';
-import { h, tooltip, credits } from './base.js';
+import { h, config, tooltip, credits } from './base.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 function svg(tag, attributes, ...children) {
@@ -20,7 +20,7 @@ export function bars(rows, series, { format = num, max, label } = {}) {
     h('div', { class: 'bars' }, rows.map(r => [
       h('span', { class: 'name' }, r.name),
       h('span', { class: 'track', tabindex: 0, tip: detail(r) }, series.map(s => r[s.id] > 0 && h('i', { style: `width:${r[s.id] / full * 100}%;background:${r.color || s.color}` }))),
-      h('span', { class: 'num' }, label ? label(r) : format(total(r)))])));
+      h('span', { class: 'num' }, label ? label(r) : config.display === 'figures' && series.length > 1 ? series.map(s => format(r[s.id] || 0)).join(' · ') : format(total(r)))])));
 }
 
 // ---------- time charts

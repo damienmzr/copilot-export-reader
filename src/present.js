@@ -1,7 +1,7 @@
 // Presentation: full screen, black, one number and one drawing at a time.
 import { t, tx, num } from './i18n.js';
 import { h, state, fileOf, credits, periodText, activeRows, total, button } from './base.js';
-import { palette, figure, small, share } from './look.js';
+import { palette, figure, small, share, plainShape, numberLines, figuresOnly } from './look.js';
 import { ORIGINS, PUBLISHER_NAMES } from './reader.js';
 import { originImage } from './icons.js';
 import { swarm, mix } from './swarm.js';
@@ -32,12 +32,12 @@ export const canPresent = () => ['copilot-users', 'agents-agents', 'registry-age
 
 export function present() {
   const tones = palette(true), slides = slidesOf(tones), tip = document.getElementById('tip'); if (!slides.length) return;
-  let at = 0, playing = false, timer; const picture = swarm({ ink: tones.ink, paper: tones.paper, alive: true }), side = h('div', { class: 'side' });
+  let at = 0, playing = false, timer; const picture = figuresOnly() ? { host: h('div', { class: 'numbers' }), set(shape) { this.host.replaceChildren(numberLines(shape)); } } : swarm({ ink: tones.ink, paper: tones.paper, alive: true }), side = h('div', { class: 'side' });
   const play = button(t('Play'), () => { playing = !playing; play.textContent = playing ? t('Pause') : t('Play'); if (playing) turn(at + 1); else clearTimeout(timer); });
   const steps = h('nav', { 'aria-label': t('Slides') }, slides.map((s, i) => h('button', { type: 'button', onclick: () => turn(i) }, s.name)));
   function turn(i) {
     at = (i + slides.length) % slides.length; const s = slides[at]; state.replay = true;
-    side.replaceChildren(h('div', {}, h('h2', {}, s.title), s.period && h('p', {}, s.period)), figure(s.value, { ...s.options, size: s.value >= 10000 ? 'giant long' : 'giant' }), small(s.facts)); picture.set(s.shape, s.title);
+    side.replaceChildren(h('div', {}, h('h2', {}, s.title), s.period && h('p', {}, s.period)), figure(s.value, { ...s.options, size: s.value >= 10000 ? 'giant long' : 'giant' }), small(s.facts)); picture.set(plainShape(s.shape, true), s.title);
     [...steps.children].forEach((b, k) => k === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); steps.scrollTo({ left: steps.children[at].offsetLeft - steps.clientWidth / 2 });
     clearTimeout(timer); if (playing) timer = setTimeout(() => turn(at + 1), EVERY);
   }
